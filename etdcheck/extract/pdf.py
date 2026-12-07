@@ -186,6 +186,19 @@ def load_pdf(path: str) -> Document:
         with pymupdf.open(path) as d2:
             return d2[page_index].get_pixmap(dpi=dpi).tobytes("png")
 
+    holder: dict = {}
+
+    def table_finder(page_index: int) -> list:
+        if "doc" not in holder:
+            holder["doc"] = pymupdf.open(path)
+        pg = holder["doc"][page_index]
+        mat = pg.rotation_matrix
+        found = []
+        for t in pg.find_tables(strategy="lines").tables:
+            if t.row_count >= 2 and t.col_count >= 2:
+                found.append(_transform(t.bbox, mat))
+        return found
+
     meta = dict(doc.metadata or {})
     doc.close()
-    return Document(path=path, pages=pages, metadata=meta, outline=outline, scanned=scanned, renderer=renderer)
+    return Document(path=path, pages=pages, metadata=meta, outline=outline, scanned=scanned, renderer=renderer, table_finder=table_finder)

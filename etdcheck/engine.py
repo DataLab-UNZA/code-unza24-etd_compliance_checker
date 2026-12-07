@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import traceback
-from dataclasses import asdict
 from pathlib import Path
 
 from . import __version__
@@ -57,8 +56,7 @@ def check_document(doc: Document, profile: Profile, programme: str | None = None
     st = detect(doc)
     ctx = Context(doc=doc, structure=st, programme=programme)
     results = [run_rule(spec, ctx) for spec in profile.rules if not only or spec.id in only]
-    structure = asdict(st)
-    structure.pop("abstract_text", None)
+    structure = st.to_dict()
     return Report(
         file=Path(doc.path).name,
         profile=profile.id,

@@ -13,31 +13,10 @@ from etdcheck.profile import load_profile
 from etdcheck.rules import REGISTRY
 
 PENDING = {
-    # session 04: structure detection and dependent rules
+    # session 05: fuzzy matching and text rules (ABS-05 moved from 04: heading-to-title matching is fuzzy)
     **dict.fromkeys(
         [
-            "PRE-01",
-            "PRE-02",
-            "PRE-04",
-            "ABS-02",
-            "ABS-03",
-            "ABS-04",
             "ABS-05",
-            "ABS-06",
-            "TXT-01",
-            "TXT-02",
-            "TXT-03",
-            "PAG-06",
-            "LEN-01",
-            "LNG-07",
-            "LNG-09",
-            "PRD-04",
-        ],
-        4,
-    ),
-    # session 05: fuzzy matching and text rules
-    **dict.fromkeys(
-        [
             "TTL-01",
             "TTL-02",
             "TTL-04",

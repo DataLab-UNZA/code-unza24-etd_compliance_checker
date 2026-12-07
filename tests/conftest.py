@@ -12,11 +12,11 @@ from etdcheck.engine import check_file  # noqa: E402
 
 @pytest.fixture
 def run(tmp_path):
-    """run(rule_id, **spec_overrides) -> Result for that rule on a freshly built synthetic thesis."""
+    """run(rule_id, programme=None, **spec_overrides) -> Result for that rule on a freshly built synthetic thesis."""
 
-    def _run(rule_id: str, **overrides):
+    def _run(rule_id: str, programme: str | None = None, **overrides):
         path = build(tmp_path / f"{rule_id}.pdf", Spec(**overrides))
-        rep = check_file(path, only={rule_id})
+        rep = check_file(path, programme=programme, only={rule_id})
         (res,) = rep.results
         return res
 

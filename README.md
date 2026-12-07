@@ -10,14 +10,14 @@ repository-scale compliance. It reports clause by clause; it never "approves" a 
 A [DataLab Research Group](https://datalab.unza.zm) project. Planned web app:
 https://datalab.unza.zm/apps/etd-compliance/
 
-## Status (v0.1.0)
+## Status (v0.2.0)
 
 | | |
 |---|---|
 | Rule catalogue | 60 rules in `etdcheck/profiles/unza-2024.yaml` (text, clause, severity, parameters) |
-| Implemented | 13 deterministic rules: PRD-01/02/03/05/06, PAG-01/02/03/04/07, ABS-01, TTL-03, CPY-03 |
+| Implemented | 28 rules. Typography and pagination: PRD-01/02/03/04/05/06, PAG-01/02/03/04/06/07, TTL-03, CPY-03. Structure: PRE-01/02/04, ABS-01/02/03/04/06, TXT-01/02/03, LEN-01, LNG-07/09 |
 | Self-confirm | 7 manual rules (paper, binding, gazetteers, ...) are listed for the student to confirm |
-| Pending | 40 rules, reported as `not_implemented` (never silently skipped); see `etdcheck rules --pending` |
+| Pending | 25 rules, reported as `not_implemented` (never silently skipped); see `etdcheck rules --pending` |
 | Input | Digital PDF. Scanned PDFs are reported as not checkable. DOCX comes with the LibreOffice path |
 
 ## Install and run
@@ -51,7 +51,9 @@ etdcheck/
   profiles/   rule catalogues (YAML): text/params/severity live here, not in code
   extract/    PDF -> Document model (PyMuPDF): spans with font/size/bbox, lines, images,
               printed page numbers detected from the page content, running headers, outline;
-              structure.py finds title/copyright/abstract/main-text start
+              structure.py: outline -> on-page headings (fuzzy section names, chapter
+              patterns) -> table of contents (entries resolved to physical pages); gives
+              ordered preliminaries, chapters, references, appendices, captions
   rules/      one function per rule id, registered with @rule("PRD-01")
   engine.py   profile x Document -> Report
   cli.py      etdcheck check | batch | rules

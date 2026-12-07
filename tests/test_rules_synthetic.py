@@ -1,20 +1,79 @@
 """One compliant and at least one violating synthetic fixture per implemented rule."""
 
 import pytest
+from builder import PRELIMS
 
 # rule id -> list of Spec overrides that must make the rule fail (or warn, for warning rules)
+# Physical page indices: 0 title, 1 copyright, 2-8 preliminaries, 9-14 chapters, 15 references, 16-17 appendices.
 VIOLATIONS = {
     "PRD-01": [{"page_size": "letter"}, {"letter_page": 7}],
     "PRD-02": [{"size": 11}, {"size": 14}],
     "PRD-03": [{"font": "helv"}],
-    "PRD-05": [{"left_mm": 30}, {"wide_page": 8}],
+    "PRD-04": [{"line_spacing": 1.15}, {"line_spacing": 1.0}],
+    "PRD-05": [{"left_mm": 30}, {"wide_page": 10}],
     "PRD-06": [{"right_mm": 18}, {"top_mm": 15}, {"bottom_mm": 18}],
     "PAG-01": [{"skip_numbers_on": {8}}, {"prelim_style": "none"}],
     "PAG-02": [{"prelim_style": "arabic"}, {"prelim_style": "roman_upper"}, {"prelim_style": "none"}],
     "PAG-03": [{"main_style": "roman_lower"}, {"main_style": "none"}],
-    "PAG-04": [{"main_restart_at": 9}],
+    "PAG-04": [{"main_restart_at": 11}],
+    "PAG-06": [{"appendices": ["1", "2"]}, {"appendices": ["A", "C"]}, {"appendix_numbered": False}, {"appendix_restart": True}],
     "PAG-07": [{"number_from_bottom_mm": 8}, {"number_offset_mm": 40}, {"number_at_top": True}],
-    "ABS-01": [{"abstract_words": 520, "line_spacing": 1.0}],
+    "ABS-01": [{"abstract_words": 520, "abstract_spacing": 1.0}],
+    "ABS-02": [{"abstract_pages": 2, "abstract_spacing": 2.3}, {"abstract_words": 520, "abstract_spacing": 1.0}],
+    "ABS-03": [{"abstract_paragraphs": 2}, {"abstract_paragraphs": 4}],
+    "ABS-04": [{"abstract_spacing": 1.5}, {"abstract_spacing": 2.0}],
+    "ABS-06": [{"abstract_after_main": True}],
+    "PRE-01": [
+        {
+            "prelims": [
+                "title",
+                "copyright",
+                "declaration",
+                "acknowledgements",
+                "abstract",
+                "contents",
+                "list_of_tables",
+                "list_of_figures",
+                "abbreviations",
+            ]
+        },
+        {
+            "prelims": [
+                "title",
+                "declaration",
+                "copyright",
+                "abstract",
+                "acknowledgements",
+                "contents",
+                "list_of_tables",
+                "list_of_figures",
+                "abbreviations",
+            ]
+        },
+        {
+            "prelims": [
+                "title",
+                "copyright",
+                "declaration",
+                "abstract",
+                "acknowledgements",
+                "list_of_tables",
+                "contents",
+                "list_of_figures",
+                "abbreviations",
+            ]
+        },
+    ],
+    "PRE-02": [
+        {"prelims": [p for p in PRELIMS if p != "acknowledgements"]},
+        {"prelims": [p for p in PRELIMS if p != "list_of_tables"]},
+        {"prelims": [p for p in PRELIMS if p != "list_of_figures"]},
+    ],
+    "PRE-04": [{"toc_offset": 1}, {"toc_offset": -1}, {"lof_offset": 2}],
+    "TXT-01": [{"chapters": ["INTRODUCTION", "LITERATURE REVIEW", "RESULTS", "CONCLUSION"]}, {"drop_chapter": "METHODOLOGY"}],
+    "TXT-02": [{"references": False}, {"appendices_before_refs": True}],
+    "LNG-07": [{"percent_in_text": True}],
+    "LNG-09": [{"table_source": False}, {"figure_source": False}],
     "TTL-03": [{"title_numbered": True}],
     "CPY-03": [{"copyright_numbered": True}],
 }
@@ -48,6 +107,83 @@ def test_copyright_missing_is_not_checkable(run):
 
 
 def test_abstract_word_count(run):
-    res = run("ABS-01", abstract_words=480, line_spacing=1.0)
+    res = run("ABS-01", abstract_words=480, abstract_spacing=1.0)
     assert res.status == "pass"
     assert res.measured["words"] == 480
+
+
+# ---------------------------------------------------------------- session 04 specifics
+
+
+def test_copyright_before_title_accepted(run):
+    # decision December 7, 2026: either title/copyright order passes PRE-01, and the order is reported
+    order = ["copyright", "title"] + PRELIMS[2:]
+    res = run("PRE-01", prelims=order)
+    assert res.status == "pass", res.message
+    assert "precedes the title page" in res.message
+
+
+def test_double_spacing_accepted(run):
+    res = run("PRD-04", line_spacing=2.0)
+    assert res.status == "pass", res.message
+    assert res.measured["spacing"] == "double"
+
+
+def test_percent_inside_ruled_table_ignored(run):
+    res = run("LNG-07")  # the default table holds "45%" cells
+    assert res.status == "pass"
+    assert res.measured["skipped_in_ruled_tables"] == 0  # table rows are not paragraph-like at all
+
+
+def test_list_of_abbreviations_not_needed_without_abbreviations(run):
+    res = run("PRE-02", prelims=[p for p in PRELIMS if p != "abbreviations"])
+    assert res.status == "pass", res.message
+
+
+def test_no_appendices_is_na(run):
+    assert run("PAG-06", appendices=[]).status == "na"
+    assert run("TXT-02", appendices=[]).status == "pass"
+
+
+def test_toc_wrong_page_evidence(run):
+    res = run("PRE-04", toc_offset=1)
+    assert res.measured["wrong_page"] == 1
+    assert "LITERATURE REVIEW" in res.evidence[0].note
+
+
+def test_two_page_abstract_reported(run):
+    res = run("ABS-02", abstract_pages=2, abstract_spacing=2.3)
+    assert res.measured["pages"] == 2
+    assert res.measured["words"] <= 500  # fails on length alone
+
+
+def test_cumulative_structure(run):
+    assert run("TXT-03", programme="phd_cumulative", cumulative=True).status == "pass"
+    res = run("TXT-03", programme="phd_cumulative", cumulative=True, drop_chapter="FUTURE WORK")
+    assert res.status == "fail" and "future work" in res.message
+    res = run(
+        "TXT-03",
+        programme="phd_cumulative",
+        cumulative=True,
+        chapters=[
+            "INTRODUCTION",
+            "SUMMARIES OF INDIVIDUAL PAPERS",
+            "AIMS OF THE STUDY",
+            "METHODOLOGICAL CONSIDERATIONS",
+            "DISCUSSION",
+            "FUTURE WORK",
+        ],
+    )
+    assert res.status == "fail" and "comes before" in res.message
+    assert run("TXT-03", programme="phd").status == "na"
+    assert run("TXT-03").status == "na"
+
+
+def test_length_by_programme(run):
+    assert run("LEN-01").status == "not_checkable"  # programme not given
+    res = run("LEN-01", programme="taught_masters")  # ~3,000 words
+    assert res.status == "warning" and "below" in res.message
+    assert "references and appendices excluded" in res.message
+    res = run("LEN-01", programme="taught_masters", main_pages=60)
+    assert res.status == "pass", res.message
+    assert 20000 <= res.measured["words"] <= 35000

@@ -99,10 +99,23 @@ class Document:
     outline: list[tuple[int, str, int]]  # (level, title, 0-based page index)
     scanned: bool = False
     renderer: Callable[[int, int], bytes] | None = None
+    table_finder: Callable[[int], list[BBox]] | None = None
+    _tables: dict = field(default_factory=dict, repr=False)
 
     @property
     def page_count(self) -> int:
         return len(self.pages)
+
+    def tables(self, page_index: int) -> list[BBox]:
+        """Ruled table regions on a page (PyMuPDF find_tables), computed on demand and cached."""
+        if self.table_finder is None:
+            return []
+        if page_index not in self._tables:
+            try:
+                self._tables[page_index] = self.table_finder(page_index)
+            except Exception:  # table detection is best effort
+                self._tables[page_index] = []
+        return self._tables[page_index]
 
     def render(self, page_index: int, dpi: int = 100) -> bytes:
         """PNG bytes of one page (used by the web UI for highlighting)."""

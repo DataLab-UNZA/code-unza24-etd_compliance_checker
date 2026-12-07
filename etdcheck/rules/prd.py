@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import re
 from collections import Counter
+from statistics import median
 
 from ..extract.model import Page, Span, pt_to_mm
 from .base import Context, ev, failed, not_checkable, page_list, passed, rule
+from .spacing import SINGLE_MAX, describe, page_ratio
 
 KNOWN_SIZES_MM = {
     "A4": (210.0, 297.0),
@@ -219,3 +221,48 @@ def _margin_rule(ctx: Context, spec, sides: tuple[str, ...], label: str, verb: s
         pages_below=len(bad),
         **measured,
     )
+
+
+# ---------------------------------------------------------------- line spacing
+
+
+@rule("PRD-04")
+def body_spacing(ctx: Context, spec) -> object:
+    # Decision (December 7, 2026): double or one-and-a-half spacing accepted (25.6.2 vs 25.2).
+    # Single spacing is allowed for footnotes and indented quotations: only full-width lines at
+    # the body size are measured, so footnotes (smaller) and indented quotations (narrower) drop out.
+    st = ctx.structure
+    pages = body_pages(ctx)
+    if st.main_end is not None:
+        pages = [p for p in pages if p.index <= st.main_end]
+    body = st.body_size
+    per_page = []
+    for p in pages:
+        r, n = page_ratio(p, body)
+        if r is not None and n >= 6:
+            per_page.append((p, r))
+    if not per_page:
+        return not_checkable("Not enough running text to measure line spacing.")
+    overall = round(median(r for _p, r in per_page), 2)
+    single = [(p, r) for p, r in per_page if r <= SINGLE_MAX]
+    measured = {
+        "line_pitch_to_size": overall,
+        "spacing": describe(overall),
+        "pages_measured": len(per_page),
+        "single_spaced_pages": len(single),
+    }
+    if overall <= SINGLE_MAX:
+        return failed(
+            f"Body text is single-spaced (line pitch {overall} x font size on {len(per_page)} measured pages); 1.5 or double spacing required.",
+            [ev(p, note=f"pitch {r:.2f} x size") for p, r in single[:50]],
+            **measured,
+        )
+    limit = max(3, 0.10 * len(per_page))
+    if len(single) >= limit:
+        return failed(
+            f"Body text is {describe(overall)}-spaced overall, but {len(single)} main-text pages are single-spaced; pages {page_list([p for p, _ in single])}.",
+            [ev(p, note=f"pitch {r:.2f} x size") for p, r in single[:50]],
+            **measured,
+        )
+    note = f" ({len(single)} page(s) single-spaced, e.g. block quotations or lists)" if single else ""
+    return passed(f"Body text is {describe(overall)}-spaced (line pitch {overall} x font size){note}.", **measured)
