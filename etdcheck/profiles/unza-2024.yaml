@@ -1,0 +1,532 @@
+# ETD Compliance Checker - rule catalogue (v0.2, approved December 7, 2026)
+# Decisions approved by Lighton Phiri on December 7, 2026: PRE-01 accept either order and report it;
+# ABS-02 enforce both 500 words and one page; PRD-04 accept double or 1.5; DEC-04 information only.
+# Profile: University of Zambia, Regulations and Guidelines for Postgraduate Studies, February 2024
+# Source: https://graduate.unza.zm/images/files/PG_Regulations_Guidelines_rev.pdf
+#         (same text as Drive copy docs-unza24-postgraduate_regulations_and_guidelines.pdf, pp. 70-76)
+#
+# Field meanings
+#   id        stable rule id: <category>-<nn>; never reused once published
+#   clause    clause number exactly as printed in the regulations
+#   text      requirement, paraphrased tightly from the clause (quote marks = verbatim wording)
+#   modality  shall (mandatory) | should | preferred | may  -> drives default severity
+#   check     deterministic | fuzzy | llm | manual
+#               deterministic = read directly from PDF/DOCX structure (fonts, geometry, page labels, counts)
+#               fuzzy         = text matching against prescribed wording / heading names (rapidfuzz)
+#               llm           = needs language understanding; optional layer, OFF by default
+#               manual        = cannot be verified from the file; listed for the student to self-confirm
+#   inputs    what the check needs: pdf_chars, pdf_geometry, pdf_page_labels, pdf_metadata,
+#             docx_styles, docx_sections, text, structure (detected sections), programme (user-supplied)
+#   applies   which document types the rule applies to: masters, phd, phd_cumulative (default: all)
+#   severity  error | warning | info   (error = "shall" broken; warning = should/preferred; info = advisory)
+#   status    implementable (default) | decided (ambiguity in the regulations, resolved December 7, 2026; see notes)
+# Coverage rule: every rule id here must have an implementation registered in etdcheck/rules/,
+# or check: manual. tests/test_coverage.py fails the build otherwise.
+
+profile:
+  id: unza-2024
+  title: UNZA Regulations and Guidelines for Postgraduate Studies (February 2024)
+  sections: ["25", "26"]
+  supersedes: unza-2015   # March 2015 "Regulations for Postgraduate Training", s27 (used by the 2024 capstone)
+
+categories:
+  - {id: PRE,  name: Preliminaries and order,           clause: "25.1"}
+  - {id: TTL,  name: Title page,                        clause: "25.1(a)"}
+  - {id: CPY,  name: Copyright page,                    clause: "25.1(b)"}
+  - {id: DEC,  name: Declaration,                       clause: "25.1(c)"}
+  - {id: ABS,  name: Abstract,                          clause: "25.1(d), 25.7"}
+  - {id: TXT,  name: Main text and end matter,          clause: "25.2, 25.3, 26"}
+  - {id: LNG,  name: Language and style,                clause: "25.4, 25.5"}
+  - {id: PRD,  name: "Typography, spacing and margins", clause: "25.6.1-25.6.4"}
+  - {id: PAG,  name: Pagination,                        clause: "25.6.5"}
+  - {id: REF,  name: Referencing,                       clause: "25.8, Appendix A"}
+  - {id: LEN,  name: Length,                            clause: "3.4.3.3, 3.6.3, 3.8.7.1, 3.8.9.1"}
+  - {id: SUB,  name: Submission and binding (self-confirm), clause: "23.12 [sic]"}
+
+rules:
+
+  # ---------------- PRE: preliminaries and order ----------------
+  - id: PRE-01
+    clause: "25.1"
+    text: Preliminaries appear in the order title page, copyright page, declaration, abstract, acknowledgements, table of contents, list of tables, list of figures/maps/illustrations, list of abbreviations and acronyms.
+    modality: shall
+    check: fuzzy
+    inputs: [structure]
+    applies: [masters, phd]
+    severity: error
+    status: decided
+    notes: 25.1(b) says the copyright page "immediately precedes the title page", contradicting the (a),(b) order. Decide which order the checker enforces (proposal - accept either, report the order found).
+  - id: PRE-02
+    clause: "25.1(e)-(i)"
+    text: Each required preliminary section is present (acknowledgements, table of contents, list of tables, list of figures, list of abbreviations) when the document has tables/figures/abbreviations.
+    modality: shall
+    check: fuzzy
+    inputs: [structure, text]
+    applies: [masters, phd]
+    severity: error
+  - id: PRE-03
+    clause: "25.1(i)"
+    text: Abbreviations referring only to the bibliography may be placed at the head of the bibliography instead.
+    modality: may
+    check: manual
+    inputs: []
+    severity: info
+  - id: PRE-04
+    clause: "25.1(f)-(h)"
+    text: Table of contents, list of tables and list of figures match the actual headings and captions, with correct page numbers.
+    modality: shall   # implied by the purpose of the lists
+    check: deterministic
+    inputs: [structure, pdf_page_labels]
+    severity: warning
+    notes: Not stated explicitly; examiners' most common complaint category in the capstone annotation. Kept as warning.
+
+  # ---------------- TTL: title page ----------------
+  - id: TTL-01
+    clause: "25.1(a)"
+    text: Title page text blocks are placed at about 6 cm, 10 cm, 16 cm and 23 cm from the top of the page.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry]
+    severity: warning
+    params: {block_tops_cm: [6, 10, 16, 23], tolerance_cm: 1.0}
+  - id: TTL-02
+    clause: "25.1(a)"
+    text: Title is centred and in capital letters.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_chars, pdf_geometry]
+    severity: error
+  - id: TTL-03
+    clause: "25.1(a)"
+    text: Title page has no page number.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, pdf_page_labels]
+    severity: error
+  - id: TTL-04
+    clause: "25.1(a)"
+    text: Master's manuscripts are designated DISSERTATION and doctoral manuscripts THESIS.
+    modality: shall
+    check: fuzzy
+    inputs: [text, programme]
+    severity: error
+  - id: TTL-05
+    clause: "25.1(a)"
+    text: 'Title page carries "by" followed by the candidate''s name.'
+    modality: shall
+    check: fuzzy
+    inputs: [text]
+    severity: error
+  - id: TTL-06
+    clause: "25.1(a)"
+    text: 'Submission statement - "A Dissertation submitted to the University of Zambia in partial fulfilment of the requirements for the award of the degree of (degree) in (programme)" or "A Thesis submitted to the University of Zambia in fulfilment of the requirements of the degree of (degree) in (programme)".'
+    modality: shall
+    check: fuzzy
+    inputs: [text, programme]
+    severity: error
+    params: {min_similarity: 0.85, slots: [degree, programme]}
+  - id: TTL-07
+    clause: "25.1(a)"
+    text: '"The University of Zambia" and the date as Month, Year appear at the foot of the title page.'
+    modality: shall
+    check: fuzzy
+    inputs: [text]
+    severity: error
+    notes: 2015 rules required year only and "THE UNIVERSITY OF ZAMBIA LUSAKA" - the unza-2015 profile must differ here.
+
+  # ---------------- CPY: copyright page ----------------
+  - id: CPY-01
+    clause: "25.1(b)"
+    text: 'A copyright page carrying "© <year> by <name>. All rights reserved." is present.'
+    modality: shall
+    check: fuzzy
+    inputs: [text]
+    severity: error
+  - id: CPY-02
+    clause: "25.1(b)"
+    text: Copyright text is centred vertically and horizontally.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry]
+    severity: warning
+  - id: CPY-03
+    clause: "25.1(b)"
+    text: Copyright page has no page number.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, pdf_page_labels]
+    severity: error
+  - id: CPY-04
+    clause: "25.1(b)"
+    text: Name on the copyright page matches the name on the title page.
+    modality: must
+    check: fuzzy
+    inputs: [text]
+    severity: error
+  - id: CPY-05
+    clause: "25.1(b)"
+    text: Copyright year matches the year on the title page.
+    modality: shall   # implied; template shows "© 2024"
+    check: deterministic
+    inputs: [text]
+    severity: warning
+
+  # ---------------- DEC: declaration ----------------
+  - id: DEC-01
+    clause: "25.1(c)"
+    text: A declaration is present stating the work is the student's own and has not previously been submitted for a degree, diploma or other qualification at this or any other university.
+    modality: shall
+    check: fuzzy
+    inputs: [text]
+    severity: error
+    notes: Fuzzy match on the two propositions (own work; not previously submitted); LLM fallback when phrased very differently.
+  - id: DEC-02
+    clause: "25.1(c)"
+    text: Declaration is signed (signature image or signature line with name and date).
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry]
+    severity: warning
+    notes: Detect an image or drawn line on the declaration page; cannot verify a genuine signature.
+  - id: DEC-03
+    clause: "25.1(c)"
+    text: If published work or the candidate's other work is incorporated, the declaration says so.
+    modality: shall
+    check: llm
+    inputs: [text, structure]
+    severity: info
+  - id: DEC-04
+    clause: "none in 2024 (2015 s27 required it)"
+    text: Certificate of Approval page (examiners' signatures). No longer listed in the 2024 preliminaries.
+    modality: none
+    check: fuzzy
+    inputs: [text]
+    severity: info
+    status: decided
+    notes: Report presence as information only, unless DRD confirms it is still required in practice.
+
+  # ---------------- ABS: abstract ----------------
+  - id: ABS-01
+    clause: "25.1(d), 25.7(a)"
+    text: Abstract is not more than 500 words.
+    modality: shall
+    check: deterministic
+    inputs: [structure, text]
+    severity: error
+    params: {max_words: 500}
+  - id: ABS-02
+    clause: "25.1(d), 25.7(a)"
+    text: Abstract is one page in length.
+    modality: shall
+    check: deterministic
+    inputs: [structure, pdf_page_labels]
+    severity: error
+    status: decided
+    notes: 25.1(d) says "not more than 500 words AND must be one page"; 25.7(a) says "500 words OR one page". Proposal - enforce both, as 25.1(d) is the stricter and later-stated requirement.
+  - id: ABS-03
+    clause: "25.1(d)"
+    text: Abstract is a single paragraph.
+    modality: must
+    check: deterministic
+    inputs: [structure, pdf_geometry, docx_styles]
+    severity: error
+  - id: ABS-04
+    clause: "25.1(d), 25.7(b)"
+    text: Abstract is single-spaced.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, docx_styles]
+    severity: error
+  - id: ABS-05
+    clause: "25.7(b)"
+    text: Abstract carries a heading indicating the author and title.
+    modality: should
+    check: fuzzy
+    inputs: [structure, text]
+    severity: warning
+  - id: ABS-06
+    clause: "25.7(a)"
+    text: Abstract precedes the main text.
+    modality: shall
+    check: deterministic
+    inputs: [structure]
+    severity: error
+
+  # ---------------- TXT: main text, end matter, cumulative PhD ----------------
+  - id: TXT-01
+    clause: "25.2"
+    text: Main text is organised into chapters including Introduction, Literature Review, Methodology, Results, Discussion, Conclusion and Recommendations.
+    modality: shall
+    check: fuzzy
+    inputs: [structure]
+    applies: [masters, phd]
+    severity: warning
+    notes: Synonyms allowed (e.g. "Research Methods", "Findings"); merged chapters (Discussion/Conclusion) accepted. LLM fallback maps unusual chapter titles.
+  - id: TXT-02
+    clause: "25.3"
+    text: End matter contains references and appendices, after the main text.
+    modality: shall
+    check: fuzzy
+    inputs: [structure]
+    severity: error
+  - id: TXT-03
+    clause: "26"
+    text: 'PhD by cumulative publications contains, in order - title, acknowledgement, contents, list of papers, abbreviations, abstract, introduction, aims of study, summaries of individual papers, methodological considerations, discussion, future work, references, appendix (the papers).'
+    modality: shall
+    check: fuzzy
+    inputs: [structure]
+    applies: [phd_cumulative]
+    severity: error
+
+  # ---------------- LNG: language and style ----------------
+  - id: LNG-01
+    clause: "25.4"
+    text: Written in formal British English (except sources and quotations).
+    modality: shall
+    check: deterministic
+    inputs: [text]
+    severity: warning
+    notes: Count US-only spellings (e.g. -ize/-ization where the regs use British forms, color, center, program for programme) against a word list; report rate and examples. The regulations themselves use "centred"/"fulfilment".
+  - id: LNG-02
+    clause: "25.5(a)"
+    text: Measurements use metric/SI units unless the context requires otherwise.
+    modality: shall
+    check: deterministic
+    inputs: [text]
+    severity: info
+  - id: LNG-03
+    clause: "25.5(b), (c)"
+    text: Geographical and personal names follow the stated gazetteers and a standard biographical dictionary.
+    modality: shall
+    check: manual
+    inputs: []
+    severity: info
+  - id: LNG-04
+    clause: "25.5(d)"
+    text: Non-English words and phrases are italicised or underlined.
+    modality: shall
+    check: llm
+    inputs: [pdf_chars, text]
+    severity: info
+  - id: LNG-05
+    clause: "25.5(e)"
+    text: 'Numbers are written as words or figures but not both together (not "Ten (10)").'
+    modality: shall
+    check: deterministic
+    inputs: [text]
+    severity: error
+    params: {pattern: '\b(one|two|three|four|five|six|seven|eight|nine|ten|[a-z]+ty(-[a-z]+)?)\s*\(\d+\)'}
+  - id: LNG-06
+    clause: "25.5(e)"
+    text: In general, numbers up to ten are spelled out and numbers over ten written as figures.
+    modality: may
+    check: deterministic
+    inputs: [text]
+    severity: info
+  - id: LNG-07
+    clause: "25.5(f)"
+    text: '"percent" is used in running text; "%" only in tables.'
+    modality: shall
+    check: deterministic
+    inputs: [text, structure]
+    severity: error
+    notes: Requires excluding table regions (pdfplumber table detection / DOCX tables).
+  - id: LNG-08
+    clause: "25.5(g)"
+    text: Exterior quotation marks are single and interior ones double; full stop inside the final quotation mark except when setting off a citation.
+    modality: shall
+    check: deterministic
+    inputs: [text]
+    severity: warning
+  - id: LNG-09
+    clause: "25.5(h)"
+    text: The source of each table and diagram is stated beneath it.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, text, structure]
+    severity: error
+    notes: Look for "Source:" within N lines below each detected table/figure region; LLM fallback for unlabelled source lines.
+
+  # ---------------- PRD: production specifications ----------------
+  - id: PRD-01
+    clause: "25.6.1"
+    text: Pages are A4.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, docx_sections]
+    severity: error
+    params: {width_mm: 210, height_mm: 297, tolerance_mm: 2}
+  - id: PRD-02
+    clause: "25.6.2, 25.2"
+    text: Body text is 12 point.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_chars, docx_styles]
+    severity: error
+    params: {body_size_pt: 12, tolerance_pt: 0.3}
+    notes: Body text = dominant size on main-text pages; headings, captions, footnotes, tables excluded.
+  - id: PRD-03
+    clause: "25.6.2"
+    text: Times New Roman typeface is preferred.
+    modality: preferred
+    check: deterministic
+    inputs: [pdf_chars, docx_styles]
+    severity: warning
+    notes: The capstone tool treated this as mandatory; it is only "preferred".
+  - id: PRD-04
+    clause: "25.6.2, 25.2"
+    text: Body text uses double or one-and-a-half line spacing (single allowed for footnotes and indented quotations).
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, docx_styles]
+    severity: error
+    status: decided
+    notes: 25.2 says 1.5 only; 25.6.2 allows double or 1.5. Proposal - accept both.
+  - id: PRD-05
+    clause: "25.6.3"
+    text: Binding-edge (left) margin is not less than 40 mm.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, docx_sections]
+    severity: error
+    params: {min_mm: 40, tolerance_mm: 1.5}
+  - id: PRD-06
+    clause: "25.6.3"
+    text: Top, bottom and outer margins are not less than 25 mm.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, docx_sections]
+    severity: error
+    params: {min_mm: 25, tolerance_mm: 1.5}
+    notes: In PDFs margins are measured from the text bounding box per page; page numbers and running headers excluded.
+  - id: PRD-07
+    clause: "25.6.4"
+    text: Material larger than A4 is folded in, put in a back pocket or submitted as a separate volume.
+    modality: shall
+    check: manual
+    inputs: [pdf_geometry]
+    severity: info
+    notes: Can flag non-A4 or landscape pages for the student to confirm.
+
+  # ---------------- PAG: pagination ----------------
+  - id: PAG-01
+    clause: "25.6.5(a)"
+    text: Every page is numbered (except title and copyright pages).
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, pdf_page_labels]
+    severity: error
+  - id: PAG-02
+    clause: "25.6.5(a)"
+    text: Preliminaries are numbered in lower-case Roman numerals.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, structure]
+    severity: error
+  - id: PAG-03
+    clause: "25.6.5(a)"
+    text: Main text and end matter are numbered in Arabic numerals.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry, structure]
+    severity: error
+  - id: PAG-04
+    clause: "25.6.5(b)"
+    text: Pages are numbered consecutively, including full-page photographs and diagrams.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry]
+    severity: error
+  - id: PAG-05
+    clause: "25.6.5(c)"
+    text: Multi-volume theses show the volume number with the page number.
+    modality: shall
+    check: manual
+    inputs: []
+    severity: info
+  - id: PAG-06
+    clause: "25.6.5(d)"
+    text: Appendices are named alphabetically (Appendix A, B, ...) and paginated consecutively with the main text.
+    modality: shall
+    check: deterministic
+    inputs: [structure, pdf_geometry]
+    severity: error
+  - id: PAG-07
+    clause: "25.6.5(e)"
+    text: Page numbers are centred at the bottom of the page, about 20 mm above the edge.
+    modality: shall
+    check: deterministic
+    inputs: [pdf_geometry]
+    severity: warning
+    params: {from_bottom_mm: 20, tolerance_mm: 6, centre_tolerance_mm: 10}
+
+  # ---------------- REF: referencing ----------------
+  - id: REF-01
+    clause: "25.8(a), (b)"
+    text: Referencing uses the Harvard system (Appendix A) or a recognised discipline standard agreed with the supervisor.
+    modality: should
+    check: deterministic
+    inputs: [text, structure]
+    severity: warning
+    notes: Detect style (author-date vs numeric vs footnote). Harvard is default; any other recognised style is reported, not failed. The capstone tool checked APA - not what the regulations require.
+  - id: REF-02
+    clause: "25.8(c)"
+    text: The referencing method is used consistently.
+    modality: should
+    check: deterministic
+    inputs: [text]
+    severity: warning
+  - id: REF-03
+    clause: "25.8(c)"
+    text: Referencing is complete - every in-text citation has a reference entry and every entry is cited.
+    modality: should
+    check: fuzzy
+    inputs: [text, structure]
+    severity: warning
+  - id: REF-04
+    clause: "Appendix A (Harvard)"
+    text: Author-date reference list is in alphabetical order of first author's surname.
+    modality: shall
+    check: deterministic
+    inputs: [structure, text]
+    severity: warning
+
+  # ---------------- LEN: length (programme-dependent) ----------------
+  - id: LEN-01
+    clause: "3.4.3.3 / 3.6.3.1 / 3.6.3.2 / 3.8.7.1(c) / 3.8.9.1"
+    text: Word count of the main text falls within the range for the programme type.
+    modality: shall
+    check: deterministic
+    inputs: [text, structure, programme]
+    severity: warning
+    params:
+      ranges:
+        taught_masters:        [20000, 35000]
+        masters_monograph:     [40000, 60000]
+        masters_publication:   [30000, 40000]
+        phd:                   [65000, 90000]
+        phd_cumulative:        [30000, 40000]
+    notes: Programme type is chosen by the user at upload; counted words exclude preliminaries, references and appendices (state this in the report).
+
+  # ---------------- SUB: self-confirm items ----------------
+  - id: SUB-01
+    clause: "25.6.1"
+    text: Printed on white 80 g/m2 paper, one side only.
+    modality: shall
+    check: manual
+    inputs: []
+    severity: info
+  - id: SUB-02
+    clause: "25.7(a)"
+    text: A separate copy of the abstract accompanies each submitted copy.
+    modality: shall
+    check: manual
+    inputs: []
+    severity: info
+  - id: SUB-03
+    clause: "23.12 [sic] (a)-(d)"
+    text: Hard-bound 220 x 307 mm in Zambian Green buckram, spine with name, degree and year in 18 pt copper foil; a soft copy is also submitted.
+    modality: shall
+    check: manual
+    inputs: []
+    severity: info

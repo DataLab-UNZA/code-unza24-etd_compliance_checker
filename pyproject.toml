@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "etdcheck"
+dynamic = ["version"]
+description = "Checks electronic theses and dissertations against postgraduate format regulations (UNZA 2024 profile)."
+readme = "README.md"
+license = {text = "AGPL-3.0-or-later"}
+authors = [{name = "Lighton Phiri", email = "lighton.phiri@unza.zm"}]
+requires-python = ">=3.11"
+dependencies = ["pymupdf>=1.24", "pyyaml>=6", "rapidfuzz>=3"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "ruff>=0.5"]
+
+[project.scripts]
+etdcheck = "etdcheck.cli:main"
+
+[tool.setuptools.dynamic]
+version = {attr = "etdcheck.__version__"}
+
+[tool.setuptools.packages.find]
+include = ["etdcheck*"]
+
+[tool.setuptools.package-data]
+etdcheck = ["profiles/*.yaml"]
+
+[tool.ruff]
+line-length = 140
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B"]
+ignore = ["E501"]  # long f-string messages; the formatter handles code
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["samples: runs on real ETDs in samples/ (skipped when absent)"]

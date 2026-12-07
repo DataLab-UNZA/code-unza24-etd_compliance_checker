@@ -1,0 +1,17 @@
+# real ETDs are copyrighted: never commit them (see samples/SOURCES.md)
+samples/*
+!samples/SOURCES.md
+!samples/fetch_samples.sh
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+build/
+dist/
+results*.jsonl
+*.csv
+.env
+node_modules/
