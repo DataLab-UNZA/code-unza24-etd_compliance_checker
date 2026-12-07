@@ -27,7 +27,8 @@ def test_report_schema(tmp_path):
     by_id = {r["rule"]: r for r in rep["results"]}
     assert by_id["SUB-01"]["status"] == "manual"
     assert by_id["TXT-03"]["status"] == "na"  # cumulative-PhD rule, Master's programme
-    assert by_id["REF-04"]["status"] == "not_implemented"
+    assert by_id["LNG-04"]["status"] == "not_implemented"  # LLM layer, session 08
+    assert not [r["rule"] for r in rep["results"] if r["status"] == "engine_error"]
     json.dumps(rep)
 
 

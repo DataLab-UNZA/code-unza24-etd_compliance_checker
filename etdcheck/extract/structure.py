@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 
 from rapidfuzz import fuzz
 
+from .frontmatter import CopyrightInfo, TitleInfo, parse_copyright_page, parse_title_page
 from .model import BBox, Document, Line, Page
 from .pdf import roman_to_int
 
@@ -262,6 +263,9 @@ class Structure:
     toc_entries: list[TocEntry] = field(default_factory=list)
     list_entries: dict[str, list[TocEntry]] = field(default_factory=dict)  # list_of_tables / list_of_figures
     captions: list[Caption] = field(default_factory=list)
+    title_info: TitleInfo | None = None  # parsed title page (session 05)
+    copyright_info: CopyrightInfo | None = None
+    abstract_header: list[tuple[int, int]] = field(default_factory=list)  # author/title lines after the heading
 
     @property
     def unnumbered_allowed(self) -> set[int]:
@@ -431,6 +435,9 @@ def detect(doc: Document) -> Structure:
     _find_chapters(doc, st, raw)
     _find_end_matter(doc, st, raw)
     _build_preliminaries(doc, st, raw)
+    st.title_info = parse_title_page(doc.pages[st.title_page])
+    if st.copyright_page is not None:
+        st.copyright_info = parse_copyright_page(doc.pages[st.copyright_page])
     _find_abstract(doc, st)
     _find_captions(doc, st)
     _parse_lists(doc, st)
@@ -686,6 +693,9 @@ def _find_abstract(doc: Document, st: Structure) -> None:
                 if _ABSTRACT_RE.match(t) or name_kind(t) == ("abstract", 100.0):
                     started = True
                 continue
+            if not words and len(st.abstract_header) < 4 and _header_line(t, st):
+                st.abstract_header.append((p.index, i))  # 25.7(b) heading: author and title, not abstract text
+                continue
             if _KEYWORDS_RE.match(t):
                 st.abstract_excluded.append(t)
                 stop = True
@@ -699,6 +709,21 @@ def _find_abstract(doc: Document, st: Structure) -> None:
         if stop:
             break
     st.abstract_text = re.sub(r"-\n(?=[a-z])", "", "\n".join(words))
+
+
+def _header_line(text: str, st: Structure) -> bool:
+    """A line right after the abstract heading that repeats the title or the author's name."""
+    ti = st.title_info
+    if ti is None or len(text) > 200:
+        return False
+    t = normalise(text)
+    if len(t) < 4:
+        return False
+    title = normalise(ti.title)
+    if title and len(t) >= 10 and fuzz.partial_ratio(t, title) >= 90:
+        return True
+    name = normalise(ti.name)
+    return bool(name) and fuzz.token_set_ratio(t, name) >= 90 and len(t) <= len(name) + 25
 
 
 def _find_captions(doc: Document, st: Structure) -> None:

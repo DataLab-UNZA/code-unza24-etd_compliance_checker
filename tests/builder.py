@@ -53,6 +53,7 @@ CUMULATIVE_CHAPTERS = [
 ]
 HEADINGS = {
     "declaration": "DECLARATION",
+    "approval": "CERTIFICATE OF APPROVAL",
     "abstract": "ABSTRACT",
     "acknowledgements": "ACKNOWLEDGEMENTS",
     "contents": "TABLE OF CONTENTS",
@@ -111,6 +112,36 @@ class Spec:
     lof_offset: int = 0  # added to the printed page of the Figure 1 entry in the list of figures
     cumulative: bool = False  # PhD by cumulative publications layout (s26)
     drop_chapter: str | None = None  # remove one chapter title from the plan
+    # --- session 05: title page, copyright, declaration, abstract heading
+    title: str = "AUTOMATIC VERIFICATION OF THESIS FORMAT"
+    title_tops_cm: tuple = (6, 10, 16, 23)  # title, by + name, statement, university + date
+    title_offset_mm: float = 0  # horizontal shift of the title lines
+    by_line: bool = True
+    name: str = "Jane Banda"
+    statement: str = (
+        "A Dissertation submitted to the University of Zambia in partial fulfilment of the requirements "
+        "for the award of the degree of Master of Science in Computer Science"
+    )
+    university: str = "The University of Zambia"
+    date: str = "May, 2024"
+    copyright_text: str = "© 2024 by Jane Banda. All rights reserved."
+    copyright_at_top: bool = False
+    declaration_text: str = (
+        "I, Jane Banda, declare that this dissertation represents my own work and that it has not previously been "
+        "submitted for a degree, diploma or other qualification at this or another university."
+    )
+    declaration_signature: bool = True
+    abstract_header: bool = True  # title and author under the ABSTRACT heading (25.7(b))
+    # --- session 05: referencing and language
+    ref_style: str = "harvard"  # harvard | numeric | mixed
+    ref_order: tuple = ("Banda", "Mwale", "Phiri")
+    uncited_reference: bool = False  # adds "Zulu (2019)", never cited
+    missing_reference: bool = False  # cites "Tembo (2017)", which has no entry
+    us_spellings: bool = False
+    imperial_units: bool = False
+    words_and_figures: bool = False  # "ten (10)"
+    small_digits: bool = False  # numbers up to ten as figures in running text
+    quote_style: str = "single"  # single | double | stop_outside
 
 
 # ------------------------------------------------------------------ drawing helpers
@@ -217,6 +248,105 @@ def _figure(w: Writer, source: bool):
         w.line("Source: Author (2024)")
 
 
+def _centred(page, spec: Spec, top_cm: float, text: str, offset_mm: float = 0, width_mm: float | None = None) -> float:
+    """Centred, wrapped block whose first line's top is at top_cm; returns the y of the last baseline."""
+    fs = spec.size
+    maxw = mm_to_pt(width_mm or (PAGE_SIZES[spec.page_size][0] - spec.left_mm - spec.right_mm))
+    lines, cur = [], []
+    for word in text.split():
+        trial = " ".join(cur + [word])
+        if cur and pymupdf.get_text_length(trial, fontname=spec.font, fontsize=fs) > maxw:
+            lines.append(" ".join(cur))
+            cur = []
+        cur.append(word)
+    if cur:
+        lines.append(" ".join(cur))
+    y = mm_to_pt(top_cm * 10) + 0.8 * fs
+    for k, ln in enumerate(lines):
+        tw = pymupdf.get_text_length(ln, fontname=spec.font, fontsize=fs)
+        # centred on the text area between the margins (as Word does), so the binding margin is kept
+        x = mm_to_pt(spec.left_mm) + (maxw - tw) / 2 + mm_to_pt(offset_mm)
+        page.insert_text((x, y + k * fs * 1.5), ln, fontname=spec.font, fontsize=fs)
+    return y + (len(lines) - 1) * fs * 1.5
+
+
+def _title_page(page, spec: Spec):
+    t_title, t_by, t_stmt, t_foot = spec.title_tops_cm
+    _centred(page, spec, t_title, spec.title, spec.title_offset_mm)
+    if spec.by_line:
+        _centred(page, spec, t_by, "by")
+        _centred(page, spec, t_by + 0.8, spec.name)
+    else:
+        _centred(page, spec, t_by, spec.name)
+    if spec.statement:
+        _centred(page, spec, t_stmt, spec.statement)
+    _centred(page, spec, t_foot, spec.university)
+    _centred(page, spec, t_foot + 0.8, spec.date)
+
+
+CITED = {"Banda": 2021, "Mwale": 2020, "Phiri": 2018, "Zulu": 2019}
+REFERENCE_TEXT = {
+    "Banda": "Banda, J. (2021) Thesis formatting in Zambian universities. Lusaka: UNZA Press.",
+    "Mwale": "Mwale, K. (2020) Supervision in Africa. Higher Education, 9(1), pp. 33-48.",
+    "Phiri": "Phiri, L. (2018) Digital libraries and theses. Journal of Libraries, 4(2), pp. 1-20.",
+    "Zulu": "Zulu, M. (2019) Repositories and open access. Lusaka: DataLab.",
+}
+
+
+def _ref_names(spec: Spec) -> list[str]:
+    names = list(spec.ref_order)
+    if spec.uncited_reference:
+        names.append("Zulu")
+    return names
+
+
+def _citation_sentences(spec: Spec, i: int) -> list[str]:
+    """Sentences added to main-text page i (citations and the language knobs)."""
+    numbers = {n: k + 1 for k, n in enumerate(_ref_names(spec))}
+    style = spec.ref_style
+    if style == "mixed":
+        style = "numeric" if i % 2 else "harvard"
+    # vary the wording per page: identical lines at the same place on every page look like running headers
+    adj = ["earlier", "recent", "related", "regional", "national", "comparative", "further", "other"][i % 8]
+    if style == "numeric":
+        out = [
+            f"This {adj} view is supported by work [{numbers['Banda']}] and by studies [{numbers['Mwale']}], while similar {adj} findings were reported in [{numbers['Phiri']}]."
+        ]
+    else:
+        out = [
+            f"This {adj} view is supported by work (Banda, 2021; Mwale, 2020) and by studies of supervision.",
+            f"Phiri (2018) reported similar {adj} findings for theses in digital libraries.",
+        ]
+    if i == 0:
+        if spec.missing_reference:
+            out.append("A further survey of regulations has been reported (Tembo, 2017) for other universities in the region.")
+        if spec.us_spellings:
+            out.append(
+                "The center analyzed the behavior of students and their color preferences, and the behavior of examiners was modeled "
+                "with favorable results; the labeled data and the behavior of the center were analyzed again in the program."
+            )
+        if spec.imperial_units:
+            out.append("The campus covers 25 acres and lies about 12 miles from the city centre of Lusaka in Zambia.")
+        if spec.words_and_figures:
+            out.append("A total of ten (10) schools and twenty (20) departments took part in the survey of thesis formatting.")
+        if spec.small_digits:
+            out.append(
+                "The sample included 3 schools, 4 departments, 2 libraries, 5 examiners, 6 supervisors and 7 students who answered every question of the survey."
+            )
+        # straight quotes: the base-14 Times font used here cannot draw curly ones
+        q = {"single": ("'", "'", "."), "double": ('"', '"', "."), "stop_outside": ("'", "'", "outside")}[spec.quote_style]
+        for _k in range(3):
+            if q[2] == "outside":
+                out.append(
+                    f"One examiner said the guidelines were {q[0]}clear and easy to follow in every school{q[1]}. Another agreed with this view."
+                )
+            else:
+                out.append(
+                    f"One examiner said the guidelines were {q[0]}clear and easy to follow in every school.{q[1]} Another agreed with this view."
+                )
+    return out
+
+
 # ------------------------------------------------------------------ plan
 
 
@@ -303,23 +433,21 @@ def build(path: Path, spec: Spec | None = None) -> Path:
         kind = item["kind"]
         w = Writer(page, spec, left_mm=spec.left_mm - 15 if spec.wide_page == idx else None)
         if kind == "title":
-            for top_cm, text in (
-                (6, "AUTOMATIC VERIFICATION OF THESIS FORMAT"),
-                (10, "by"),
-                (12, "Jane Banda"),
-                (23, "The University of Zambia"),
-            ):
-                y = mm_to_pt(top_cm * 10)
-                tw = pymupdf.get_text_length(text, fontname=spec.font, fontsize=spec.size)
-                page.insert_text(((page.rect.width - tw) / 2, y), text, fontname=spec.font, fontsize=spec.size)
-            page.insert_text((page.rect.width / 2 - 30, mm_to_pt(250)), "May, 2024", fontname=spec.font, fontsize=spec.size)
+            _title_page(page, spec)
         elif kind == "copyright":
-            text = "© 2024 by Jane Banda. All rights reserved."
-            tw = pymupdf.get_text_length(text, fontname=spec.font, fontsize=spec.size)
-            page.insert_text(((page.rect.width - tw) / 2, page.rect.height / 2), text, fontname=spec.font, fontsize=spec.size)
+            _centred(page, spec, 3.0 if spec.copyright_at_top else 14.5, spec.copyright_text)
+        elif kind == "approval":
+            w.heading("CERTIFICATE OF APPROVAL")
+            w.sentence("This dissertation of Jane Banda is approved as fulfilling the requirements for the award of the degree.")
         elif kind == "abstract":
             if item["part"] == 0:
                 w.heading("ABSTRACT")
+                if spec.abstract_header:
+                    for t in (spec.title, spec.name):
+                        tw = pymupdf.get_text_length(t, fontname="tibo", fontsize=spec.size)
+                        w.y += spec.size * 1.3
+                        w.text((page.rect.width - tw) / 2, w.y, t, bold=True)
+                    w.y += spec.size * 0.5
             if spec.abstract_pages > 1 and item["part"] == 0:
                 w.para(words, None, spacing=spec.abstract_spacing)
             elif spec.abstract_pages > 1:
@@ -366,13 +494,22 @@ def build(path: Path, spec: Spec | None = None) -> Path:
             w.heading("LIST OF PAPERS")
             for i in range(1, 4):
                 w.line(f"Paper {int_to_roman(i).upper()}: Banda J. (2023) A study of thesis formatting, part {i}.")
-        elif kind in ("declaration", "acknowledgements"):
+        elif kind == "declaration":
+            w.heading(HEADINGS[kind])
+            w.sentence(spec.declaration_text)
+            if spec.declaration_signature:
+                w.y += spec.size * 2
+                w.line("Signature: ..............................      Date: ..............................")
+        elif kind == "acknowledgements":
             w.heading(HEADINGS[kind])
             w.para(words, 120)
         elif kind == "main":
             if item.get("title"):
                 w.heading(_chapter_heading(spec, chap_k, item["title"]))
                 chap_k += 1
+            w.para(words, 20 + 9 * item["i"])
+            for sent in _citation_sentences(spec, item["i"]):
+                w.sentence(sent)
             if idx == res_idx and (spec.table or spec.figure):
                 w.para(words, 40)
                 if spec.table:
@@ -386,11 +523,10 @@ def build(path: Path, spec: Spec | None = None) -> Path:
             w.para(words)
         elif kind == "references":
             w.heading("REFERENCES")
-            for ref in (
-                "Banda, J. (2021) Thesis formatting in Zambian universities. Lusaka: UNZA Press.",
-                "Phiri, L. (2018) Digital libraries and theses. Journal of Libraries, 4(2), pp. 1-20.",
-            ):
-                w.line(ref)
+            for k, name in enumerate(_ref_names(spec)):
+                ref = REFERENCE_TEXT[name]
+                w.line(f"[{k + 1}] {ref}" if spec.ref_style == "numeric" else ref)
+                w.y += spec.size * 0.6
         elif kind == "appendix":
             w.heading(f"APPENDIX {item['id']}: QUESTIONNAIRE")
             w.para(words, 150)

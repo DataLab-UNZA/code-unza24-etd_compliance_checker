@@ -13,35 +13,6 @@ from etdcheck.profile import load_profile
 from etdcheck.rules import REGISTRY
 
 PENDING = {
-    # session 05: fuzzy matching and text rules (ABS-05 moved from 04: heading-to-title matching is fuzzy)
-    **dict.fromkeys(
-        [
-            "ABS-05",
-            "TTL-01",
-            "TTL-02",
-            "TTL-04",
-            "TTL-05",
-            "TTL-06",
-            "TTL-07",
-            "CPY-01",
-            "CPY-02",
-            "CPY-04",
-            "CPY-05",
-            "DEC-01",
-            "DEC-02",
-            "DEC-04",
-            "REF-01",
-            "REF-02",
-            "REF-03",
-            "REF-04",
-            "LNG-01",
-            "LNG-02",
-            "LNG-05",
-            "LNG-06",
-            "LNG-08",
-        ],
-        5,
-    ),
     # session 08: optional LLM layer (off by default)
     **dict.fromkeys(["DEC-03", "LNG-04"], 8),
 }
@@ -70,7 +41,9 @@ def test_registry_has_no_unknown_rules():
     assert not set(REGISTRY) - ids
 
 
-@pytest.mark.xfail(strict=True, reason="Full coverage is reached in session 05/08; remove this marker then.")
+@pytest.mark.xfail(
+    strict=True, reason="Full coverage is reached in session 08 (DEC-03, LNG-04: optional LLM layer); remove this marker then."
+)
 @pytest.mark.parametrize("profile", PROFILES)
 def test_full_coverage(profile):
     prof = load_profile(profile)

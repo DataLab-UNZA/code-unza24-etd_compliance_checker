@@ -31,6 +31,7 @@ class Context:
     doc: Document
     structure: Structure
     programme: str | None = None
+    cache: dict = field(default_factory=dict)  # shared parses (reference list, citations) across rules
 
 
 @dataclass

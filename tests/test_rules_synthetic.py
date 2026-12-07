@@ -76,6 +76,47 @@ VIOLATIONS = {
     "LNG-09": [{"table_source": False}, {"figure_source": False}],
     "TTL-03": [{"title_numbered": True}],
     "CPY-03": [{"copyright_numbered": True}],
+    # ---------------- session 05: fuzzy and text rules
+    "TTL-01": [{"title_tops_cm": (3, 10, 16, 23)}, {"title_tops_cm": (6, 10, 13, 19)}],
+    "TTL-02": [{"title": "Automatic Verification of Thesis Format"}, {"title_offset_mm": 30}],
+    "TTL-04": [
+        {
+            "statement": "A Thesis submitted to the University of Zambia in partial fulfilment of the requirements for the award of the degree of Master of Science in Computer Science"
+        },
+        {
+            "statement": "Submitted to the University of Zambia in partial fulfilment of the requirements for the award of the degree of Master of Science in Computer Science"
+        },
+    ],
+    "TTL-05": [{"by_line": False}],
+    "TTL-06": [
+        {"statement": "A Dissertation submitted in fulfilment of a degree of Master of Science in Computer Science"},
+        {"statement": ""},
+    ],
+    "TTL-07": [{"date": "2024"}, {"university": "Lusaka"}],
+    "CPY-01": [{"copyright_text": "© Jane Banda, 2024"}, {"include_copyright": False}],
+    "CPY-02": [{"copyright_at_top": True}],
+    "CPY-04": [{"copyright_text": "© 2024 by John Phiri. All rights reserved."}],
+    "CPY-05": [{"copyright_text": "© 2023 by Jane Banda. All rights reserved."}],
+    "DEC-01": [
+        {
+            "declaration_text": "I, Jane Banda, declare that this dissertation has not previously been submitted for a degree at this or another university."
+        },
+        {
+            "declaration_text": "I, Jane Banda, declare that this dissertation represents my own work and that all sources have been acknowledged."
+        },
+        {"prelims": [p for p in PRELIMS if p != "declaration"]},
+    ],
+    "DEC-02": [{"declaration_signature": False}],
+    "ABS-05": [{"abstract_header": False}],
+    "REF-01": [{"ref_style": "numeric"}],
+    "REF-02": [{"ref_style": "mixed"}],
+    "REF-03": [{"uncited_reference": True}, {"missing_reference": True}],
+    "REF-04": [{"ref_order": ("Phiri", "Banda", "Mwale")}],
+    "LNG-01": [{"us_spellings": True}],
+    "LNG-02": [{"imperial_units": True}],
+    "LNG-05": [{"words_and_figures": True}],
+    "LNG-06": [{"small_digits": True}],
+    "LNG-08": [{"quote_style": "double"}, {"quote_style": "stop_outside"}],
 }
 
 
@@ -187,3 +228,48 @@ def test_length_by_programme(run):
     res = run("LEN-01", programme="taught_masters", main_pages=60)
     assert res.status == "pass", res.message
     assert 20000 <= res.measured["words"] <= 35000
+
+
+# ---------------------------------------------------------------- session 05 specifics
+
+
+def test_designation_follows_programme(run):
+    assert run("TTL-04", programme="phd").status == "fail"  # default title page says Dissertation
+    res = run("TTL-04")
+    assert res.status == "pass" and res.measured["level_from"] == "degree named on the title page"
+
+
+def test_statement_slots_and_similarity(run):
+    res = run("TTL-06")
+    assert res.measured["similarity"] == 1.0
+    assert res.measured["degree"] == "Master of Science in Computer Science"
+    phd = (
+        "A Thesis submitted to the University of Zambia in fulfilment of the requirements of the degree of "
+        "Doctor of Philosophy in Computer Science"
+    )
+    assert run("TTL-06", programme="phd", statement=phd).status == "pass"
+
+
+def test_copyright_before_title_parsed(run):
+    order = ["copyright", "title"] + PRELIMS[2:]
+    assert run("CPY-04", prelims=order).status == "pass"
+
+
+def test_certificate_of_approval_is_information_only(run):
+    assert run("DEC-04").measured["present"] is False
+    res = run("DEC-04", prelims=PRELIMS[:3] + ["approval"] + PRELIMS[3:])
+    assert res.status == "pass" and res.measured["present"] is True
+
+
+def test_abstract_heading_not_counted_as_abstract_words(run):
+    assert run("ABS-01", abstract_words=480, abstract_spacing=1.0).measured["words"] == 480
+
+
+def test_numeric_list_is_not_alphabetised(run):
+    assert run("REF-04", ref_style="numeric", ref_order=("Phiri", "Banda", "Mwale")).status == "na"
+    assert run("REF-03", ref_style="numeric").status == "pass"
+
+
+def test_ize_is_oxford_british(run):
+    res = run("LNG-01")
+    assert res.status == "pass" and res.measured["us_spellings"] == 0

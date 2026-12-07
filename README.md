@@ -10,14 +10,14 @@ repository-scale compliance. It reports clause by clause; it never "approves" a 
 A [DataLab Research Group](https://datalab.unza.zm) project. Planned web app:
 https://datalab.unza.zm/apps/etd-compliance/
 
-## Status (v0.2.0)
+## Status (v0.3.0)
 
 | | |
 |---|---|
 | Rule catalogue | 60 rules in `etdcheck/profiles/unza-2024.yaml` (text, clause, severity, parameters) |
-| Implemented | 28 rules. Typography and pagination: PRD-01/02/03/04/05/06, PAG-01/02/03/04/06/07, TTL-03, CPY-03. Structure: PRE-01/02/04, ABS-01/02/03/04/06, TXT-01/02/03, LEN-01, LNG-07/09 |
+| Implemented | 51 rules. Typography and pagination: PRD-01/02/03/04/05/06, PAG-01/02/03/04/06/07. Structure: PRE-01/02/04, ABS-01/02/03/04/06, TXT-01/02/03, LEN-01. Title, copyright and declaration (fuzzy wording): TTL-01 to TTL-07, CPY-01 to CPY-05, DEC-01/02/04, ABS-05. Referencing: REF-01 to REF-04. Language: LNG-01/02/05/06/07/08/09 |
 | Self-confirm | 7 manual rules (paper, binding, gazetteers, ...) are listed for the student to confirm |
-| Pending | 25 rules, reported as `not_implemented` (never silently skipped); see `etdcheck rules --pending` |
+| Pending | 2 rules (DEC-03, LNG-04: optional LLM layer), reported as `not_implemented` (never silently skipped); see `etdcheck rules --pending` |
 | Input | Digital PDF. Scanned PDFs are reported as not checkable. DOCX comes with the LibreOffice path |
 
 ## Install and run

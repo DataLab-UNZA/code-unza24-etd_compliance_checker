@@ -158,7 +158,17 @@ def body_font(ctx: Context, spec) -> object:
 def _content_box(p: Page) -> tuple[float, float, float, float] | None:
     boxes = [s.bbox for s in body_spans(p)]
     page_area = p.width * p.height
-    boxes += [b for b in p.images if (b[2] - b[0]) * (b[3] - b[1]) < 0.9 * page_area]
+    # images that touch the page edge are full-bleed backgrounds or borders, not content set inside the margins (8478)
+    edge = 1.0
+    boxes += [
+        b
+        for b in p.images
+        if (b[2] - b[0]) * (b[3] - b[1]) < 0.9 * page_area
+        and b[0] > edge
+        and b[1] > edge
+        and b[2] < p.width - edge
+        and b[3] < p.height - edge
+    ]
     boxes = [b for b in boxes if b[2] > 0 and b[3] > 0 and b[0] < p.width and b[1] < p.height]
     if not boxes:
         return None
