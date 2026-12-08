@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock-up 0.8.0 r1 — "Report a wrong result" form</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, "Segoe UI", Arial, sans-serif; background: #f8fafc; color: #0f172a; }
+  header { background: #0f172a; color: #fff; display: flex; align-items: center; gap: 14px; padding: 12px 20px; }
+  .logo { background: #ea580c; border-radius: 8px; width: 32px; height: 32px; display: grid; place-items: center; font-weight: 700; font-size: 14px; }
+  header b { font-size: 17px; } header .grp { color: #94a3b8; border-left: 1px solid #475569; padding-left: 12px; font-size: 14px; }
+  header nav { margin-left: auto; display: flex; gap: 20px; font-size: 14px; color: #e2e8f0; }
+  .wrap { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; max-width: 1240px; margin: 0 auto; padding: 28px 20px; }
+  .caption { font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: #94a3b8; font-weight: 700; margin-bottom: 8px; }
+  .panel { background: #fff; border: 1px solid #e2e8f0; border-radius: 12px; padding: 16px; }
+  .issue { border-left: 4px solid #b91c1c; padding: 10px 12px; background: #fef2f2; border-radius: 6px; margin-top: 10px; font-size: 14px; }
+  .issue.w { border-color: #b45309; background: #fffbeb; }
+  .issue b { display: block; } .muted { color: #64748b; font-size: 13px; }
+  .link { color: #0f766e; font-size: 13px; text-decoration: underline; margin-top: 6px; display: inline-block; }
+  .new { outline: 3px solid #f59e0b; outline-offset: 3px; border-radius: 4px; }
+  .tag { display: inline-block; background: #f59e0b; color: #fff; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 4px; margin-left: 6px; }
+  .modal { background: #fff; border: 1px solid #cbd5e1; border-radius: 14px; box-shadow: 0 20px 40px rgba(15,23,42,.18); padding: 22px; }
+  .modal h2 { margin: 0; font-size: 20px; }
+  .ctx { background: #f1f5f9; border-radius: 8px; padding: 10px 12px; font-size: 13px; margin-top: 12px; line-height: 1.6; }
+  label { display: block; font-weight: 600; margin-top: 14px; font-size: 14px; }
+  .hint { font-weight: 400; color: #64748b; font-size: 13px; }
+  .radios { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+  .radios span { border: 1px solid #cbd5e1; border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+  .radios span.on { border: 2px solid #0f766e; background: #f0fdfa; }
+  textarea, input[type=text] { width: 100%; margin-top: 6px; border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px; font: inherit; font-size: 14px; }
+  textarea { height: 86px; }
+  .check { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; margin-top: 12px; font-weight: 400; }
+  .box { width: 16px; height: 16px; border: 2px solid #0f766e; border-radius: 3px; background: #0f766e; flex: none; margin-top: 1px; }
+  .btns { display: flex; gap: 10px; margin-top: 18px; }
+  .btn { background: #0f766e; color: #fff; border-radius: 8px; padding: 10px 20px; font-weight: 500; }
+  .btn2 { border: 1px solid #cbd5e1; border-radius: 8px; padding: 10px 20px; }
+  .done { margin-top: 18px; background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 10px; padding: 12px 14px; font-size: 14px; }
+  .email { margin-top: 18px; background: #fff; border: 1px dashed #94a3b8; border-radius: 10px; padding: 12px 14px; font-family: ui-monospace, Menlo, monospace; font-size: 12px; white-space: pre-wrap; line-height: 1.5; }
+</style>
+</head>
+<body>
+<header><div class="logo">EC</div><b>ETD Compliance Checker</b><span class="grp">DataLab Research Group</span><nav><span>New check</span><span>About</span><span class="new">Report a problem<span class="tag">NEW</span></span></nav></header>
+<div class="wrap">
+  <div>
+    <div class="caption">1. Issue panel (summary and document view): a link under every finding</div>
+    <div class="panel">
+      <b>Title page</b>
+      <div class="issue"><b>TTL-03 · 25.1(a) · fail</b>The page number is printed on the title page.<br><span class="muted">Fix: remove the page number from the title page.</span><br><span class="link new">Is this wrong? Tell us</span></div>
+      <div class="issue w"><b>TTL-06 · 25.1(a) · warning</b>The statement “A thesis submitted to the University of Zambia…” was not found above “by”.<br><span class="link new">Is this wrong? Tell us</span></div>
+    </div>
+    <div class="caption" style="margin-top:22px">3. What arrives (to datalab@unza.zm and lighton.phiri@unza.ac.zm)</div>
+    <div class="email">From: ETD Compliance Checker &lt;sending address to be agreed&gt;
+To: datalab@unza.zm, lighton.phiri@unza.ac.zm
+Reply-To: student@example.com   (only if they gave one)
+Subject: [ETD Checker] Wrong result: TTL-06 (unza-2024, phd) — job 7f3c…
+
+Kind: The check is wrong (the thesis does comply)
+Rule: TTL-06, clause 25.1(a), status warning
+Message shown: The statement “A thesis submitted…” was not found above “by”.
+Regulations: February 2024 · Programme: PhD (monograph)
+File: thesis_final.pdf (page 1) · Checker v0.8.0 · job 7f3c…
+
+Their words:
+My statement is above my name but split over two lines.
+
+The thesis itself is not attached. The job and its files are deleted 24 hours after upload.</div>
+  </div>
+  <div>
+    <div class="caption">2. The form (opens over the page; also from “Report a problem” in the header, without a rule filled in)</div>
+    <div class="modal">
+      <h2>Tell us about a wrong result</h2>
+      <div class="muted" style="margin-top:4px">Your message goes to the DataLab team. It helps us correct the checker.</div>
+      <div class="ctx"><b>TTL-06</b> · clause 25.1(a) · warning · page 1<br>thesis_final.pdf · February 2024 regulations · PhD (monograph)</div>
+      <label>What is wrong?</label>
+      <div class="radios"><span class="on">The check is wrong (my thesis complies)</span><span>It missed a problem</span><span>The message or fix is unclear</span><span>Something else</span></div>
+      <label>Tell us more <span class="hint">(required, up to 2,000 characters)</span></label>
+      <textarea>My statement is above my name but split over two lines.</textarea>
+      <label>Your email <span class="hint">(optional, only if you would like a reply)</span></label>
+      <input type="text" value="student@example.com">
+      <div class="check"><div class="box"></div><div>Include this finding and the file name with my message. Your thesis itself is never sent.</div></div>
+      <div class="btns"><span class="btn">Send</span><span class="btn2">Cancel</span></div>
+      <div class="done">After sending: “Thank you. Your message has been sent to the DataLab team.” If sending fails: “We could not send this now. Please email lighton.phiri@unza.ac.zm.”</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

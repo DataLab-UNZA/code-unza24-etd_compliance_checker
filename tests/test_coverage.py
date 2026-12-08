@@ -12,12 +12,9 @@ import pytest
 from etdcheck.profile import load_profile
 from etdcheck.rules import REGISTRY
 
-PENDING = {
-    # session 08: optional LLM layer (off by default)
-    **dict.fromkeys(["DEC-03", "LNG-04"], 8),
-}
+PENDING: dict[str, int] = {}  # empty since session 10 (DEC-03, LNG-04: rule-based first pass + optional LLM layer)
 
-PROFILES = ["unza-2024"]
+PROFILES = ["unza-2024", "unza-2015"]
 
 
 @pytest.mark.parametrize("profile", PROFILES)
@@ -41,29 +38,19 @@ def test_registry_has_no_unknown_rules():
     assert not set(REGISTRY) - ids
 
 
-@pytest.mark.xfail(
-    strict=True, reason="Full coverage is reached in session 08 (DEC-03, LNG-04: optional LLM layer); remove this marker then."
-)
 @pytest.mark.parametrize("profile", PROFILES)
 def test_full_coverage(profile):
     prof = load_profile(profile)
     assert all(r.check == "manual" or r.id in REGISTRY for r in prof.rules)
 
 
-def test_about_page_counts_match_the_profile():
-    """web/src/app/about/counts.json (the About page table) must follow the profile and REGISTRY."""
+def test_about_page_counts_match_the_profiles():
+    """web/src/app/about/counts.json (the About page tables) must equal `etdcheck about-counts` (regenerate it)."""
     import json
     from pathlib import Path
 
-    prof = load_profile("unza-2024")
+    from etdcheck.cli import about_counts
+
     shown = json.loads((Path(__file__).parents[1] / "web/src/app/about/counts.json").read_text(encoding="utf-8"))
-    assert shown["profile"] == "unza-2024"
-    assert [c["id"] for c in shown["categories"]] == [c["id"] for c in prof.categories]
-    for c in shown["categories"]:
-        rs = [r for r in prof.rules if r.id.startswith(c["id"] + "-")]
-        expected = (
-            sum(r.id in REGISTRY for r in rs),
-            sum(r.check == "manual" for r in rs),
-            sum(r.check != "manual" and r.id not in REGISTRY for r in rs),
-        )
-        assert (c["checked"], c["manual"], c["pending"]) == expected, f"About page counts for {c['id']} are out of date"
+    assert shown == about_counts(), "About page counts are out of date: python -m etdcheck.cli about-counts > web/src/app/about/counts.json"
+    assert [p["profile"] for p in shown["profiles"]] == ["unza-2024", "unza-2015"]

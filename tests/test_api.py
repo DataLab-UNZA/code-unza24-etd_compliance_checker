@@ -214,3 +214,29 @@ def test_annotated_pdf_download(env, tmp_path):
     assert client.get(f"/jobs/{job}/files/nope/annotated.pdf").status_code == 404
     store.cleanup(older_than_s=0, now=time.time() + 1)  # deleted with the job
     assert not store.file_dir(job, fid).exists()
+
+
+def test_profiles_and_recheck(env, thesis_pdf):
+    client, store, _ = env
+    body = client.get("/profiles").json()["profiles"]
+    assert [(p["id"], p["short"], p["rules"], p["default"]) for p in body] == [
+        ("unza-2024", "February 2024", 60, True),
+        ("unza-2015", "March 2015", 50, False),
+    ]
+    assert len(client.get("/rules", params={"profile": "unza-2015"}).json()["rules"]) == 50
+
+    r = _post(client, [("a.pdf", thesis_pdf, "application/pdf")])
+    job = r.json()["job"]
+    run_once(store)
+    again = client.post(f"/jobs/{job}/recheck", data={"profile": "unza-2015"})
+    assert again.status_code == 202
+    new = again.json()["job"]
+    assert new != job and store.get_job(new)["created"] == store.get_job(job)["created"]  # same 24-hour clock
+    run_once(store)
+    q = client.get(f"/jobs/{new}").json()
+    assert q["profile"] == "unza-2015" and q["programme"] == "taught_masters"
+    assert q["files"][0]["report"]["profile"] == "unza-2015" and len(q["files"][0]["report"]["results"]) == 50
+    assert client.post(f"/jobs/{job}/recheck", data={"profile": "nope"}).status_code == 422
+    assert client.post("/jobs/doesnotexist123/recheck", data={"profile": "unza-2015"}).status_code == 404
+    store.delete_job(job)
+    store.delete_job(new)

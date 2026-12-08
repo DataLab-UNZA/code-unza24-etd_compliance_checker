@@ -27,6 +27,7 @@
 profile:
   id: unza-2024
   title: UNZA Regulations and Guidelines for Postgraduate Studies (February 2024)
+  short: February 2024
   sections: ["25", "26"]
   supersedes: unza-2015   # March 2015 "Regulations for Postgraduate Training", s27 (used by the 2024 capstone)
 
@@ -216,7 +217,7 @@ rules:
     inputs: [text, structure]
     severity: info
   - id: DEC-04
-    clause: "none in 2024 (2015 s27 required it)"
+    clause: "none in 2024 (2015 26.2(d) required it)"
     text: Certificate of Approval page (examiners' signatures). No longer listed in the 2024 preliminaries.
     fix: "The 2024 regulations no longer list a Certificate of Approval; check with your school whether it is still required."
     modality: none

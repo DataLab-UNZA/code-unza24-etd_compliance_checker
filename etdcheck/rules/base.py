@@ -32,6 +32,7 @@ class Context:
     structure: Structure
     programme: str | None = None
     cache: dict = field(default_factory=dict)  # shared parses (reference list, citations) across rules
+    llm: object | None = None  # optional etdcheck.llm.LLMClient (FR-47); never set by the web service
 
 
 @dataclass

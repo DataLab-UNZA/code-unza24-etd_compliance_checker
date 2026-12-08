@@ -8,7 +8,7 @@
 | Repository | DataLab-UNZA/code-unza24-etd_compliance_checker |
 | Address | https://datalab.unza.zm/apps/etd-compliance/ (live since December 8, 2026) |
 | Owner | Lighton Phiri (Principal Investigator) |
-| Current version | 1.1, December 8, 2026 (software v0.7.0). Next FR-50, next NFR-16. |
+| Current version | 1.2, December 8, 2026 (software v0.8.0). Next FR-52, next NFR-17. |
 
 ## Change history
 
@@ -16,6 +16,7 @@
 |---|---|---|
 | 1.0 | December 8, 2026 | Session 08: first version, written after the fact from the decisions of tool sessions 02 to 08 (the approved architecture and development plan, the rule catalogue and the build notes) so that from now on every change is recorded here. FR-1 to FR-48, NFR-1 to NFR-14. Requirements met by v0.1.0 to v0.6.0 are marked with the version that met them. |
 | 1.1 | December 8, 2026 | Session 09: deployed on the DataLab server (Apache, systemd); FR-44 and FR-45 met; FR-49 (200 MB per check) added; NFR-1 clean-up timer every 15 minutes; NFR-13 upload limits decided; NFR-15 (shared-server resource limits) added. Software v0.7.0. |
+| 1.2 | December 8, 2026 | Session 10: FR-46 (unza-2015 profile and the regulations chooser, mock-up 0.8.0 r1), FR-47 (DEC-03 and LNG-04: rule-based first pass, optional LLM second opinion) and FR-48 (repository batch run) met; FR-50 (Change regulations) and FR-51 (Report a wrong result form, planned) added; NFR-16 (no LLM in the web service) added; DEC-04's clause note corrected to 2015 26.2(d). Full coverage in both profiles. Software v0.8.0. |
 
 How this document is kept: every session that adds or changes behaviour adds requirements here (next free number, who decided and when, the version that meets it) and a line in this change history, in the same commit as the code. Requirements are never renumbered; a dropped requirement is struck through with the reason.
 
@@ -25,14 +26,14 @@ How this document is kept: every session that adds or changes behaviour adds req
 This SRS states what the ETD Compliance Checker must do. It is written for Lighton Phiri (owner), developers of later sessions, the paper track (etdcheckpaper26), which uses the checker's output for its evaluation, and any future maintainer (for example the DataLab server administrator).
 
 ### 1.2 Scope
-The checker reads an electronic thesis or dissertation (ETD) as a PDF or Word (.docx) file and reports, clause by clause, how far its format follows the University of Zambia "Regulations and Guidelines for Postgraduate Studies" (February 2024), sections 25 and 26 and the programme word limits in section 3. It is a self-check for students before submission and a batch tool for research; it never approves a thesis. In scope: the rule catalogue, the checking engine, a command line, a web service with a job queue, a web interface (summary, document view, batch table) and an annotated PDF. Out of scope for version 1: user accounts, checking content quality or plagiarism, OCR of scanned theses, and paid AI services.
+The checker reads an electronic thesis or dissertation (ETD) as a PDF or Word (.docx) file and reports, clause by clause, how far its format follows the University of Zambia "Regulations and Guidelines for Postgraduate Studies" (February 2024), sections 25 and 26 and the programme word limits in section 3, or, for older theses, the March 2015 "Regulations for Postgraduate Training", section 26. It is a self-check for students before submission and a batch tool for research; it never approves a thesis. In scope: the rule catalogue, the checking engine, a command line, a web service with a job queue, a web interface (summary, document view, batch table) and an annotated PDF. Out of scope for version 1: user accounts, checking content quality or plagiarism, OCR of scanned theses, and paid AI services.
 
 ### 1.3 Definitions
 | Term | Meaning |
 |---|---|
 | ETD | Electronic thesis or dissertation |
 | Rule | One requirement of the regulations, with an id (e.g. PRD-05), the clause it comes from, a check type and a severity, kept in a profile |
-| Profile | A versioned YAML rule catalogue for one edition of the regulations (`unza-2024`; `unza-2015` planned) |
+| Profile | A versioned YAML rule catalogue for one edition of the regulations (`unza-2024`, the default, and `unza-2015`; a rule that says the same thing in both keeps the same id) |
 | Finding | The result of one rule on one file: pass, fail, warning, needs your check (manual), does not apply (na), could not check (not_checkable), not checked yet (not_implemented) or checker error (engine_error) |
 | Issue | A finding with status fail or warning; issues are numbered in report order |
 | Evidence | Where a finding was found: physical page index, printed page label and, where known, a box on the page |
@@ -44,7 +45,7 @@ The checker reads an electronic thesis or dissertation (ETD) as a PDF or Word (.
 2. University of Zambia, Regulations for Postgraduate Training, March 2015. https://graduate.unza.zm/images/files/pg_regulations.pdf
 3. Chibesa, Shansonga, Muwele, Mooka and Phiri, Automatic Electronic Thesis and Dissertation Guidelines Verification (ICT 4014 capstone, 2024). https://datalab.unza.zm/publications/85
 4. ISO/IEC/IEEE 29148:2018, Systems and software engineering — Life cycle processes — Requirements engineering.
-5. Rule catalogue: `etdcheck/profiles/unza-2024.yaml` (60 rules; part of this specification, see section 3.2).
+5. Rule catalogues: `etdcheck/profiles/unza-2024.yaml` (60 rules) and `etdcheck/profiles/unza-2015.yaml` (50 rules); part of this specification, see section 3.2.
 6. Existing checkers analysed in session 02 (veraPDF https://docs.verapdf.org/validation/, PAC https://pac.pdf-accessibility.org, Adobe Acrobat accessibility checker) and Turnitin Feedback Studio (session 08, https://help.turnitin.com/feedback-studio/lti/instructor/feedback-studio-navigation/using-feedback-studio.htm).
 
 ## 2. Overall description
@@ -127,13 +128,15 @@ Priorities use MoSCoW: M = must, S = should, C = could, W = won't in version 1. 
 | FR-43 | Summary page buttons "View in document", "Download annotated PDF" and "Print summary"; a "Marked PDF" link per file in the batch table (plan approved, December 8, 2026). | M | 0.6.0 |
 | FR-44 | Deployment at https://datalab.unza.zm/apps/etd-compliance/ with the API under /apps/etd-compliance/api/ (plan, December 7, 2026; deployment plan approved by Lighton, December 8, 2026). | M | 0.7.0 |
 | FR-45 | An About page: what the checker checks, which regulations, that it does not approve a thesis, and the privacy policy (plan section 5, December 7, 2026; mock-up 0.7.0 r1 approved by Lighton, December 8, 2026). Linked from the header of every page and from the DataLab Apps page (Lighton, December 8, 2026). Its rule counts follow the profile (tested). | S | 0.7.0 |
-| FR-46 | A profile for the March 2015 regulations (unza-2015) selectable for older theses (session 02, December 7, 2026). | S | planned |
-| FR-47 | Optional LLM layer behind a flag for DEC-03 and LNG-04, using free open-weight models only, off in the deployed tool (Lighton, December 7, 2026). | C | planned |
-| FR-48 | Repository batch run over a sample of UNZA theses for the paper track (plan, December 7, 2026). | S | planned |
+| FR-46 | A profile for the March 2015 regulations (unza-2015, section 26) selectable for older theses: chosen on the upload page ("Which regulations?", February 2024 by default; mock-up 0.8.0 r1, plan approved by Lighton, December 8, 2026), with `--profile` in the command line and `profile` in the API; the edition is shown on the results, the print summary and the annotated PDF cover; the About page gives the counts for both editions (session 02, December 7, 2026; session 10). | S | 0.8.0 |
+| FR-47 | DEC-03 and LNG-04 are checked by a rule-based first pass everywhere (published-work signals vs the declaration; roman-type loan phrases and Bantu-shaped words not in the English word list), with an optional LLM second opinion behind `--llm URL#MODEL` (OpenAI-style endpoint: Ollama, vLLM, llama.cpp), free open-weight models only (default Qwen3-8B), never in the web service (NFR-16) (Lighton, December 7, 2026; plan approved December 8, 2026). | C | 0.8.0 |
+| FR-48 | Repository batch run for the paper track: a stratified sample of UNZA theses from the national ETD portal (`analysis/sample_repository.py`, 20 per year 2015-2025, up to 4 doctoral, fixed seed), each read once and checked against both editions (`etdcheck batch --manifest --profile unza-2024,unza-2015`), summarised by rule, year and level (`analysis/summarise_batch.py`) (plan, December 7, 2026; session 10). | S | 0.8.0 |
 | FR-49 | A check is refused, with nothing kept, when its files together exceed 200 MB; the upload page warns before sending and explains the web server's refusal in plain words (Lighton approved, December 8, 2026). | M | 0.7.0 |
+| FR-50 | "Change regulations": the files of a check can be checked again against the other edition without uploading them again (`POST /jobs/{id}/recheck`); the new check keeps the original upload time, so the files are still deleted 24 hours after upload (Lighton approved the plan, December 8, 2026). | S | 0.8.0 |
+| FR-51 | "Report a wrong result": a form under every finding and in the header sends the rule, clause, status, message, file name, edition, programme and the user's words (and optional reply address) by email to datalab@unza.zm and lighton.phiri@unza.ac.zm; the thesis is never sent (Lighton, December 8, 2026; mock-up 0.8.0 r1 awaiting approval; sending account to be agreed). | S | planned |
 
 ### 3.2 Rule requirements
-The 60 rules of `etdcheck/profiles/unza-2024.yaml` are requirements of this SRS by reference (reference 5): their ids, clauses, text, check types, severities, programmes and fixes are the specification of what is checked. Status at v0.6.0: 51 implemented, 7 manual (self-confirm), 2 pending (DEC-03, LNG-04; FR-47). Sections: PRE Preliminaries and order (25.1); TTL Title page (25.1(a)); CPY Copyright page (25.1(b)); DEC Declaration (25.1(c)); ABS Abstract (25.1(d), 25.7); TXT Main text and end matter (25.2, 25.3, 26); LNG Language and style (25.4, 25.5); PRD Typography, spacing and margins (25.6.1 to 25.6.4); PAG Pagination (25.6.5); REF Referencing (25.8, Appendix A); LEN Length (3.4.3.3, 3.6.3, 3.8.7.1, 3.8.9.1); SUB Submission and binding (self-confirm). A change to rule text requires a brief to the paper track.
+The 60 rules of `etdcheck/profiles/unza-2024.yaml` are requirements of this SRS by reference (reference 5): their ids, clauses, text, check types, severities, programmes and fixes are the specification of what is checked. Status at v0.8.0: 53 implemented, 7 manual (self-confirm), 0 pending. The 50 rules of `unza-2015.yaml` (reference 2, section 26) are requirements in the same way: 43 implemented, 7 manual; the header of that file lists what was dropped or changed from 2024. Sections: PRE Preliminaries and order (25.1); TTL Title page (25.1(a)); CPY Copyright page (25.1(b)); DEC Declaration (25.1(c)); ABS Abstract (25.1(d), 25.7); TXT Main text and end matter (25.2, 25.3, 26); LNG Language and style (25.4, 25.5); PRD Typography, spacing and margins (25.6.1 to 25.6.4); PAG Pagination (25.6.5); REF Referencing (25.8, Appendix A); LEN Length (3.4.3.3, 3.6.3, 3.8.7.1, 3.8.9.1); SUB Submission and binding (self-confirm). A change to rule text requires a brief to the paper track.
 
 ### 3.3 Non-functional requirements
 
@@ -154,6 +157,7 @@ The 60 rules of `etdcheck/profiles/unza-2024.yaml` are requirements of this SRS 
 | NFR-13 | Upload limits: 50 MB per file, 20 files and 200 MB per check (FR-49), enforced by the API; Apache refuses requests over 210 MB as a backstop (session 07; decided with Lighton, December 8, 2026: the server is too small for 1 GB uploads, and 20 typical theses of 2 to 15 MB still fit). | M | 0.7.0 |
 | NFR-14 | Documentation: this SRS, the SDD and the mock-up record (docs/MOCKUPS.md) are updated in the same commit as each change; mock-ups are shown to Lighton before a new screen is built (Lighton, December 8, 2026). | M | 0.6.0 |
 | NFR-15 | Shared server: the checker must not starve the DataLab website or the other apps on the 1-core, 2 GB server. The API and the worker run at the lowest CPU and I/O priority with memory caps (API 600 MB, worker 900 MB including LibreOffice) and are the first to be stopped under memory pressure; one check runs at a time (session 09, December 8, 2026). | M | 0.7.0 |
+| NFR-16 | The web service never calls a language model: the worker builds no LLM client, so every website report is rule-based and the same file always gets the same report; LLM output appears only in command-line runs that ask for it, and the report says which model was used (Lighton, December 7, 2026; session 10). | M | 0.8.0 |
 
 ## 4. Verification
 Each FR and NFR is verified by the tests named in SDD section 10 (traceability) and, for screens, by the built-screen captures in `docs/mockups/` (see docs/MOCKUPS.md).

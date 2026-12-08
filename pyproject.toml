@@ -10,7 +10,7 @@ readme = "README.md"
 license = {text = "AGPL-3.0-or-later"}
 authors = [{name = "Lighton Phiri", email = "lighton.phiri@unza.zm"}]
 requires-python = ">=3.11"
-dependencies = ["pymupdf>=1.24", "pyyaml>=6", "rapidfuzz>=3", "python-docx>=1.1"]  # DOCX also needs LibreOffice (soffice) on PATH
+dependencies = ["pymupdf>=1.24", "pyyaml>=6", "rapidfuzz>=3", "python-docx>=1.1", "pyspellchecker>=0.8"]  # DOCX also needs LibreOffice (soffice) on PATH
 
 [project.optional-dependencies]
 api = ["fastapi>=0.110", "uvicorn[standard]>=0.29", "python-multipart>=0.0.9"]

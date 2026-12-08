@@ -11,6 +11,10 @@ From session 09 on, a mock-up of any new or changed screen is shown to Lighton a
 | 0.7.0 | `0.7.0-about_page` | `mockup-0.7.0-about_page_r1.html` (+ `-desktop.png`, `-phone.png`): About page. Shown to Lighton and approved, December 8, 2026 (built as drawn; the approval line names "examiners and the University" rather than an office) | — | FR-45 |
 | 0.7.0 | `0.7.0-deployment_built` | — (deployment plan shared in text and approved, December 8, 2026) | 8, captured on the live site https://datalab.unza.zm/apps/etd-compliance/ with `shots09.py`: upload, About (full page), summary (PhD unza-9165), document view, batch (unza-7245, unza-9276, unza-9382), DOCX document view, About on a phone, DataLab Apps page entry | FR-17, FR-20 to FR-45, FR-49 |
 
+| 0.8.0 | `0.8.0-regulations_chooser` | `mockup-0.8.0-regulations_chooser_r1.html` (+ `-desktop.png`, `-phone.png`): "Which regulations?" on the upload page, edition chip and "Change regulations" on the results. Plan approved by Lighton, December 8, 2026 | — | FR-46, FR-50 |
+| 0.8.0 | `0.8.0-regulations_built` | — | 5, captured on a local copy with `shots10.py`: upload with March 2015 chosen, summary (unza-9016, 2015), summary after Change regulations (2024), About with both editions (not drawn separately: the existing table gained a second edition's columns), upload on a phone | FR-45, FR-46, FR-50 |
+| 0.8.0 | `0.8.0-feedback_form` | `mockup-0.8.0-feedback_form_r1.html` (+ `-desktop.png`): "Is this wrong? Tell us" under each finding, "Report a problem" in the header, the form, and the email that arrives. Shown to Lighton, December 8, 2026; awaiting approval and a sending account | — | FR-51 |
+
 Annotated PDF from the live site (0.7.0, unza-9165, 225 pages, 170 marks): sent to Lighton in session 09 as `etdcheck09-annotated_live-unza-9165.pdf`, not committed.
 
 Annotated PDF sample for 0.6.0 (not committed, as it is a real thesis): sent to Lighton in session 08 as `etdcheck08-annotated_sample-unza-9165.pdf`.

@@ -135,11 +135,25 @@ def _examples(c: Counter, n: int = 6) -> str:
     return ", ".join(f"{w} ({k})" for w, k in c.most_common(n))
 
 
+_ENGLISH_COMMON = frozenset(
+    "the of and to in a is that for are was with as by on be this were from or which at an not have it their these has been".split()
+)
+
+
 @rule("LNG-01")
 def british_english(ctx: Context, spec):
     texts = _texts(ctx)
     if not texts:
         return not_checkable("Main text not found.")
+    if spec.params.get("variety") == "any":  # 2015 26.5.1: English, no variety prescribed
+        sample = " ".join(t for _, t in texts[:40]).lower().split()
+        share = sum(w in _ENGLISH_COMMON for w in sample) / max(len(sample), 1)
+        measured = {"common_english_share": round(share, 3), "words_sampled": len(sample)}
+        if share >= 0.15:
+            return passed("Written in English (no particular spelling variety is required by 26.5.1).", **measured)
+        return failed(
+            "The main text does not read as English; 26.5.1 requires English unless the Board approved another language.", **measured
+        )
     hits: Counter = Counter()
     ize: Counter = Counter()
     words = 0

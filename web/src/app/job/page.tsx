@@ -18,9 +18,11 @@ function JobPage() {
   const [rules, setRules] = useState<Rules | null>(null);
   const [error, setError] = useState<string | null>(null);
 
+  const profile = job?.profile;
   useEffect(() => {
-    getRules().then(setRules).catch((e) => setError(String(e.message ?? e)));
-  }, []);
+    if (!profile) return;
+    getRules(profile).then(setRules).catch((e) => setError(String(e.message ?? e)));
+  }, [profile]);
 
   useEffect(() => {
     if (!id) return;

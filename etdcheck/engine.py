@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 import traceback
 from pathlib import Path
 
@@ -27,6 +28,15 @@ def _result(spec: RuleSpec, status: str, message: str, measured=None, evidence=N
     )
 
 
+def translate_clauses(message: str, mapping: dict[str, str]) -> str:
+    """Rule code cites 2024 clause numbers in its messages; another edition maps them to its own (one pass)."""
+    if not mapping:
+        return message
+    keys = sorted(mapping, key=len, reverse=True)
+    pat = re.compile(r"(?<![\d.])(" + "|".join(re.escape(k) for k in keys) + r")(?![\d])")
+    return pat.sub(lambda m: mapping[m.group(1)], message)
+
+
 def run_rule(spec: RuleSpec, ctx: Context) -> Result:
     if ctx.programme and spec.applies and PROGRAMMES[ctx.programme] not in spec.applies:
         return _result(spec, "na", f"Does not apply to {ctx.programme.replace('_', ' ')}.")
@@ -50,12 +60,14 @@ def run_rule(spec: RuleSpec, ctx: Context) -> Result:
     return _result(spec, status, out.message, out.measured, out.evidence)
 
 
-def check_document(doc: Document, profile: Profile, programme: str | None = None, only: set[str] | None = None) -> Report:
+def check_document(doc: Document, profile: Profile, programme: str | None = None, only: set[str] | None = None, llm=None) -> Report:
     if programme is not None and programme not in PROGRAMMES:
         raise ValueError(f"Unknown programme {programme!r}; choose from {', '.join(PROGRAMMES)}")
     st = detect(doc)
-    ctx = Context(doc=doc, structure=st, programme=programme)
+    ctx = Context(doc=doc, structure=st, programme=programme, llm=llm)
     results = [run_rule(spec, ctx) for spec in profile.rules if not only or spec.id in only]
+    for r in results:
+        r.message = translate_clauses(r.message, profile.message_clauses)
     structure = st.to_dict()
     return Report(
         file=Path(doc.path).name,
@@ -67,12 +79,18 @@ def check_document(doc: Document, profile: Profile, programme: str | None = None
         structure=structure,
         results=results,
         source_format=doc.source_format,
-        notes=list(doc.notes),
+        notes=list(doc.notes) + ([f"LLM second opinion for DEC-03 and LNG-04: {llm.model} at {llm.base_url}"] if llm else []),
     )
 
 
 def check_file(
-    path: str | Path, profile: str | Profile = "unza-2024", programme: str | None = None, only: set[str] | None = None
+    path: str | Path, profile: str | Profile = "unza-2024", programme: str | None = None, only: set[str] | None = None, llm=None
 ) -> Report:
     prof = load_profile(profile) if isinstance(profile, str) else profile
-    return check_document(load(path), prof, programme, only)
+    return check_document(load(path), prof, programme, only, llm)
+
+
+def check_file_profiles(path: str | Path, profiles: list[str], programme: str | None = None, llm=None) -> list[Report]:
+    """Read a file once and check it against several editions (the repository batch run, FR-48)."""
+    doc = load(path)
+    return [check_document(doc, load_profile(p), programme, None, llm) for p in profiles]

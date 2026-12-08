@@ -98,10 +98,11 @@ class Store:
         return d / "render.pdf" if f.format == "docx" else d / "upload.pdf"
 
     # ---- jobs --------------------------------------------------------------------------------
-    def create_job(self, programme: str, profile: str) -> str:
+    def create_job(self, programme: str, profile: str, created: float | None = None) -> str:
+        """``created`` is the upload time; a re-check keeps the original one so the 24-hour deletion still holds."""
         job_id = new_id()
         with self._conn() as c:
-            c.execute("INSERT INTO jobs VALUES (?, ?, ?, ?)", (job_id, time.time(), programme, profile))
+            c.execute("INSERT INTO jobs VALUES (?, ?, ?, ?)", (job_id, created or time.time(), programme, profile))
         self.job_dir(job_id).mkdir(parents=True, exist_ok=True)
         return job_id
 

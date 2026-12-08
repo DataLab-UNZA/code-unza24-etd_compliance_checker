@@ -23,15 +23,35 @@ async function json<T>(res: Response): Promise<T> {
   return res.json() as Promise<T>;
 }
 
-export const getRules = () => fetch(`${API}/rules`).then((r) => json<Rules>(r));
+export const getRules = (profile = "unza-2024") => fetch(`${API}/rules?profile=${encodeURIComponent(profile)}`).then((r) => json<Rules>(r));
+
+/** Regulation editions (FR-46); the API's /profiles gives the same list with rule counts. */
+export const EDITIONS: { id: string; short: string; title: string; blurb: string }[] = [
+  {
+    id: "unza-2024", short: "February 2024", title: "Regulations and Guidelines for Postgraduate Studies",
+    blurb: "Sections 25 and 26. Use this for any thesis you are submitting now.",
+  },
+  {
+    id: "unza-2015", short: "March 2015", title: "Regulations for Postgraduate Training",
+    blurb: "Section 26. For older theses, e.g. checking repository copies or theses submitted before 2024.",
+  },
+];
+export const editionName = (id: string) => EDITIONS.find((e) => e.id === id)?.short ?? id;
+
+export async function recheck(job: string, profile: string): Promise<{ job: string }> {
+  const fd = new FormData();
+  fd.append("profile", profile);
+  return json(await fetch(`${API}/jobs/${encodeURIComponent(job)}/recheck`, { method: "POST", body: fd }));
+}
 export const getJob = (id: string) => fetch(`${API}/jobs/${encodeURIComponent(id)}`, { cache: "no-store" }).then((r) => json<Job>(r));
 export const pageUrl = (job: string, file: string, index: number) => `${API}/jobs/${job}/files/${file}/pages/${index}.png`;
 export const annotatedUrl = (job: string, file: string, query = "") => `${API}/jobs/${job}/files/${file}/annotated.pdf${query}`;
 export const downloadUrl = (job: string, kind: "csv" | "json") => `${API}/jobs/${job}/results.${kind}`;
 
-export async function createJob(files: File[], programme: string): Promise<{ job: string }> {
+export async function createJob(files: File[], programme: string, profile = "unza-2024"): Promise<{ job: string }> {
   const fd = new FormData();
   for (const f of files) fd.append("files", f, f.name);
   fd.append("programme", programme);
+  fd.append("profile", profile);
   return json(await fetch(`${API}/jobs`, { method: "POST", body: fd }));
 }

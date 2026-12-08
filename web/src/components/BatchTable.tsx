@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import EditionChip from "@/components/EditionChip";
 import { annotatedUrl, downloadUrl, type Job, type Rules } from "@/lib/api";
 import { categoryCounts, formatBytes } from "@/lib/group";
 
@@ -22,6 +23,7 @@ export default function BatchTable({ job, rules }: { job: Job; rules: Rules }) {
     <div>
       <div className="flex flex-wrap items-center gap-3">
         <h1 className="text-xl font-semibold">{job.files.length} files</h1>
+        <EditionChip job={job.job} profile={job.profile} />
         <span className="text-sm text-muted">{done} checked{job.done ? "" : ", the rest are in the queue"}</span>
         <div className="ml-auto flex gap-2 text-sm">
           <a href={downloadUrl(job.job, "csv")} className="rounded-lg border border-rule bg-panel px-3 py-1.5 hover:bg-parchment">Download CSV</a>

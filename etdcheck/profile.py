@@ -47,6 +47,8 @@ class Profile:
     title: str
     categories: list[dict]
     rules: list[RuleSpec]
+    short: str = ""  # e.g. "March 2015", shown in the web app
+    message_clauses: dict[str, str] = field(default_factory=dict)  # 2024 clause cited in rule code -> this edition's
 
     def rule(self, rule_id: str) -> RuleSpec:
         for r in self.rules:
@@ -92,4 +94,11 @@ def load_profile(name_or_path: str = "unza-2024") -> Profile:
             )
         )
     prof = raw["profile"]
-    return Profile(id=prof["id"], title=prof["title"], categories=raw["categories"], rules=rules)
+    return Profile(
+        id=prof["id"],
+        title=prof["title"],
+        categories=raw["categories"],
+        rules=rules,
+        short=prof.get("short", ""),
+        message_clauses=raw.get("message_clauses") or {},
+    )

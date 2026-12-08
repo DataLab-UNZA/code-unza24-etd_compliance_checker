@@ -7,11 +7,11 @@ export const metadata: Metadata = {
   description: "What the ETD Compliance Checker checks, which UNZA regulations it follows, and how uploaded files are handled",
 };
 
-// counts.json is checked against the profile by tests/test_coverage.py, so the table cannot drift.
-const rows = counts.categories;
-const sum = (k: "checked" | "manual" | "pending") => rows.reduce((n, r) => n + r[k], 0);
-const checked = sum("checked"), manual = sum("manual"), pending = sum("pending");
-const total = checked + manual + pending;
+// counts.json is `python -m etdcheck.cli about-counts`; tests/test_coverage.py checks it, so the tables cannot drift.
+type Row = { id: string; name: string; clause: string; checked: number; manual: number; pending: number };
+const editions = counts.profiles as { profile: string; short: string; title: string; categories: Row[] }[];
+const total = (rows: Row[], k: "checked" | "manual" | "pending") => rows.reduce((n, r) => n + r[k], 0);
+const [current, older] = editions;
 
 const VIEWS = [
   ["Summary", "Each group, with fails first, the clause, what was found and a one-line fix."],
@@ -40,42 +40,63 @@ export default function AboutPage() {
 
       <h2 className="mt-9 mb-2 text-lg font-semibold">Which regulations</h2>
       <p>
-        The University of Zambia <em>Regulations and Guidelines for Postgraduate Studies</em> (February 2024): sections 25 (format of
-        theses and dissertations) and 26 (end matter), Appendix A (referencing) and the word limits for each programme type (3.4.3.3,
-        3.6.3, 3.8.7.1 and 3.8.9.1).
+        By default, the University of Zambia <em>Regulations and Guidelines for Postgraduate Studies</em> (February 2024): sections 25
+        (format of theses and dissertations) and 26 (end matter), Appendix A (referencing) and the word limits for each programme type
+        (3.4.3.3, 3.6.3, 3.8.7.1 and 3.8.9.1).
+      </p>
+      <p className="mt-2">
+        Older theses can be checked against the <em>Regulations for Postgraduate Training</em> (March 2015), section 26, which differ: a
+        Certificate of Approval is required, the title page ends with &ldquo;THE UNIVERSITY OF ZAMBIA, LUSAKA&rdquo; and the year, the
+        copyright declaration has no set wording, and the limits are 60,000 words (Master&apos;s) and 100,000 words (doctorate). Choose the
+        edition when you upload, or use &ldquo;Change regulations&rdquo; on the results.
       </p>
 
       <h2 className="mt-9 mb-2 text-lg font-semibold">What it checks</h2>
       <p>
-        {total} requirements in {rows.length} groups. {checked} are checked automatically; {manual} cannot be seen in a file (binding,
-        paper, signatures and so on) and are listed for you to tick off
-        {pending > 0 && <>; {pending} that need a reading of the text are not checked yet</>}.
+        {total(current.categories, "checked") + total(current.categories, "manual")} requirements in the {current.short} regulations
+        ({older.short}: {total(older.categories, "checked") + total(older.categories, "manual")}). Most are checked automatically; the rest
+        cannot be seen in a file (binding, paper and so on) and are listed for you to tick off.
       </p>
       <div className="mt-3 overflow-x-auto rounded-xl border border-rule bg-panel shadow-card">
         <table className="w-full text-sm">
           <thead className="bg-parchment text-left text-[13px]">
             <tr>
-              <th className="px-3 py-2 font-semibold">Group</th>
-              <th className="px-3 py-2 font-semibold">Clause</th>
-              <th className="px-3 py-2 font-semibold text-center">Checked</th>
-              <th className="px-3 py-2 font-semibold text-center">You check</th>
+              <th className="px-3 py-2 font-semibold" rowSpan={2}>Group</th>
+              {editions.map((e) => (
+                <th key={e.profile} className="px-3 pt-2 font-semibold text-center border-l border-rule" colSpan={3}>{e.short}</th>
+              ))}
+            </tr>
+            <tr>
+              {editions.map((e) => [
+                <th key={e.profile + "c"} className="px-3 pb-2 font-normal text-center border-l border-rule">Clause</th>,
+                <th key={e.profile + "k"} className="px-2 pb-2 font-normal text-center">Checked</th>,
+                <th key={e.profile + "m"} className="px-2 pb-2 font-normal text-center">You check</th>,
+              ])}
             </tr>
           </thead>
           <tbody className="divide-y divide-rule">
-            {rows.map((r) => (
-              <tr key={r.id}>
-                <td className="px-3 py-2">{r.name}</td>
-                <td className="px-3 py-2">{r.clause}</td>
-                <td className="px-3 py-2 text-center">{r.checked || "–"}</td>
-                <td className="px-3 py-2 text-center">{r.manual || "–"}</td>
-              </tr>
-            ))}
+            {current.categories.map((r) => {
+              const o = older.categories.find((x) => x.id === r.id);
+              return (
+                <tr key={r.id}>
+                  <td className="px-3 py-2">{r.name}</td>
+                  {[r, o].map((x, i) => [
+                    <td key={i + "c"} className="px-3 py-2 text-center border-l border-rule">{x?.clause ?? "–"}</td>,
+                    <td key={i + "k"} className="px-2 py-2 text-center">{x?.checked || "–"}</td>,
+                    <td key={i + "m"} className="px-2 py-2 text-center">{x?.manual || "–"}</td>,
+                  ])}
+                </tr>
+              );
+            })}
           </tbody>
           <tfoot className="bg-parchment font-semibold">
             <tr>
-              <td className="px-3 py-2" colSpan={2}>Total{pending > 0 && ` (plus ${pending} not yet checked)`}</td>
-              <td className="px-3 py-2 text-center">{checked}</td>
-              <td className="px-3 py-2 text-center">{manual}</td>
+              <td className="px-3 py-2">Total</td>
+              {editions.map((e) => [
+                <td key={e.profile + "c"} className="border-l border-rule" />,
+                <td key={e.profile + "k"} className="px-2 py-2 text-center">{total(e.categories, "checked")}</td>,
+                <td key={e.profile + "m"} className="px-2 py-2 text-center">{total(e.categories, "manual")}</td>,
+              ])}
             </tr>
           </tfoot>
         </table>
@@ -111,7 +132,8 @@ export default function AboutPage() {
           Automatic Electronic Thesis and Dissertation Guidelines Verification
         </a>
         , and was rebuilt from scratch in 2026 to cover every format requirement. It uses fixed rules, not artificial intelligence, so the
-        same file always gets the same report.
+        same file always gets the same report. (A research version can ask a free, open-weight language model for a second opinion on
+        two rules; this website does not.)
       </p>
       <p className="mt-2">
         Found a wrong result? Email <a className="text-brand underline" href="mailto:lighton.phiri@unza.ac.zm">lighton.phiri@unza.ac.zm</a>{" "}

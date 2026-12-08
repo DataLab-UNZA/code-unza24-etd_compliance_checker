@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
-import { createJob } from "@/lib/api";
+import { EDITIONS, createJob } from "@/lib/api";
 import { PROGRAMMES, formatBytes } from "@/lib/group";
 
 const MAX_BYTES = 50 * 1024 * 1024;
@@ -15,6 +15,7 @@ export default function UploadPage() {
   const input = useRef<HTMLInputElement>(null);
   const [files, setFiles] = useState<File[]>([]);
   const [programme, setProgramme] = useState("");
+  const [profile, setProfile] = useState("unza-2024");
   const [drag, setDrag] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export default function UploadPage() {
     setBusy(true);
     setError(null);
     try {
-      const { job } = await createJob(files, programme);
+      const { job } = await createJob(files, programme, profile);
       router.push(`/job/?id=${job}`);
     } catch (e) {
       setError(e instanceof Error ? e.message : String(e));
@@ -50,9 +51,8 @@ export default function UploadPage() {
     <div className="max-w-3xl w-full mx-auto px-4 py-8 sm:py-12">
       <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Check your thesis or dissertation</h1>
       <p className="mt-2 text-muted">
-        Upload the final PDF (or Word .docx) to see how it measures up against the format requirements in the UNZA{" "}
-        <em>Regulations and Guidelines for Postgraduate Studies</em> (February 2024, sections 25 and 26): title page, copyright page,
-        declaration, abstract, typography, margins, pagination, referencing and length.
+        Upload the final PDF (or Word .docx) to see how it measures up against the format requirements in the UNZA postgraduate
+        regulations: title page, copyright page, declaration, abstract, typography, margins, pagination, referencing and length.
       </p>
 
       <div
@@ -83,6 +83,34 @@ export default function UploadPage() {
           ))}
         </ul>
       )}
+
+      <fieldset className="mt-6">
+        <legend className="font-medium">Which regulations?</legend>
+        <span className="block text-sm text-muted">Check against the edition that applied when the thesis was submitted.</span>
+        <div className="mt-2 grid gap-3 sm:grid-cols-2">
+          {EDITIONS.map((e) => (
+            <label
+              key={e.id}
+              className={`flex cursor-pointer gap-3 rounded-xl border p-3.5 ${
+                profile === e.id ? "border-2 border-brand bg-teal-50" : "border-slate-300 bg-panel hover:border-brand"
+              }`}
+            >
+              <input type="radio" name="profile" value={e.id} checked={profile === e.id} onChange={() => setProfile(e.id)} className="mt-1 accent-teal-700" />
+              <span>
+                <b className="block">{e.short}{e.id === "unza-2024" && " (current)"}</b>
+                <span className="block text-sm text-muted">
+                  <em>{e.title}</em>. {e.blurb}
+                </span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {profile === "unza-2015" && (
+          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            The 2015 regulations require a Certificate of Approval; the title page, copyright declaration and word limits differ from 2024.
+          </p>
+        )}
+      </fieldset>
 
       <label className="block mt-6">
         <span className="font-medium">Programme type</span>

@@ -18,6 +18,7 @@ TEMPLATES = {
     "phd": "A Thesis submitted to the University of Zambia in fulfilment of the requirements of the degree of",
 }
 DESIGNATION = {"masters": "DISSERTATION", "phd": "THESIS"}
+_WORDING = {"masters": "Master's", "phd": "doctoral", "partial": "'partial fulfilment'", "full": "'in fulfilment'"}
 _DEGREE_RE = re.compile(
     r"\b(master|masters|doctor|doctorate|bachelor|postgraduate|m\.?\s?sc|m\.?\s?a\b|m\.?\s?ed|mba|m\.?\s?phil|ph\.?\s?d|ll\.?\s?m)",
     re.IGNORECASE,
@@ -109,6 +110,7 @@ def title_centred_caps(ctx: Context, spec):
             shorter = w0 - (r.bbox[2] - r.bbox[0])
             if shorter >= 5 * mm and abs(r.bbox[0] - widest.bbox[0]) <= 1.5 * mm:
                 off.append(r)
+    need_caps = spec.params.get("capitals", True)
     caps = _is_upper(ti.title)
     measured = {"title": ti.title[:200], "capitals": caps, "lines_not_centred": len(off)}
     problems = []
@@ -116,7 +118,7 @@ def title_centred_caps(ctx: Context, spec):
         problems.append(
             "not centred (" + "; ".join(f"'{r.text[:40]}' at {pt_to_mm(r.bbox[0]):.0f}-{pt_to_mm(r.bbox[2]):.0f} mm" for r in off[:3]) + ")"
         )
-    if not caps:
+    if need_caps and not caps:
         problems.append("not in capital letters")
     if problems:
         return failed(
@@ -124,7 +126,7 @@ def title_centred_caps(ctx: Context, spec):
             [ev(page, r.bbox) for r in (off or ti.title_rows[:1])],
             **measured,
         )
-    return passed("Title is centred and in capital letters.", **measured)
+    return passed("Title is centred and in capital letters." if need_caps else "Title is centred.", **measured)
 
 
 @rule("TTL-04")
@@ -202,13 +204,16 @@ def submission_statement(ctx: Context, spec):
         )
     m = _DEGREE_RE.search(stmt)
     prefix, slot = (stmt[: m.start()], stmt[m.start() :]) if m else (stmt, "")
+    templates = spec.params.get("templates") or TEMPLATES
+    any_designation = spec.params.get("any_designation", False)  # 2015: "A thesis/dissertation submitted ..."
+    norm = (lambda t: _norm_stmt(t).replace("dissertation", "thesis")) if any_designation else _norm_stmt
     level, source = _level(ctx, ti)
-    candidates = [level] if level else list(TEMPLATES)
-    scored = sorted(((fuzz.ratio(_norm_stmt(prefix), _norm_stmt(TEMPLATES[k])) / 100, k) for k in candidates), reverse=True)
+    candidates = [level] if level and level in templates else list(templates)
+    scored = sorted(((fuzz.ratio(norm(prefix), norm(templates[k])) / 100, k) for k in candidates), reverse=True)
     score, k = scored[0]
     threshold = spec.params.get("min_similarity", 0.85)
     measured = {"statement": stmt[:300], "similarity": round(score, 2), "template": k, "degree": slot.strip(" .")[:120]}
-    missing, extra = _missing_words(_norm_stmt(prefix), _norm_stmt(TEMPLATES[k]))
+    missing, extra = _missing_words(norm(prefix), norm(templates[k]))
     # The wording is prescribed verbatim (25.1(a)): beyond the similarity threshold, any missing or
     # replaced word other than an article fails (accuracy spot-check, session 06: annotators flagged
     # 'for the Degree of', 'at the Graduate School of Business' and a missing 'degree of').
@@ -223,7 +228,7 @@ def submission_statement(ctx: Context, spec):
             else ""
         )
         return passed(
-            f"Submission statement matches the {'Master' if k == 'masters' else 'doctoral'} wording (similarity {score:.2f}); degree: '{slot.strip(' .')[:80]}'{diff}.",
+            f"Submission statement matches the {_WORDING.get(k, k)} wording (similarity {score:.2f}); degree: '{slot.strip(' .')[:80]}'{diff}.",
             **measured,
         )
     detail = []
@@ -236,7 +241,7 @@ def submission_statement(ctx: Context, spec):
     ev_rows = [ev(page, r.bbox) for r in ti.statement_rows[:3]]
     return failed(
         f"Submission statement differs from the prescribed wording (similarity {score:.2f}): {'; '.join(detail)}. "
-        f"Prescribed: '{TEMPLATES[k]} (degree) in (programme)'.",
+        f"Prescribed: '{templates[k].replace('A Dissertation', 'A thesis/dissertation') if any_designation else templates[k]} (degree) in (programme)'.",
         ev_rows,
         **measured,
     )
@@ -248,6 +253,8 @@ def university_and_date(ctx: Context, spec):
     if ti is None or not ti.rows:
         return not_checkable("Title page not found.")
     page = _page(ctx, ti.page)
+    if spec.params.get("edition") == 2015:
+        return _foot_2015(ti, page)
     problems, notes = [], []
     uni = ti.university_row
     measured = {"university": uni.text if uni else None, "date": ti.date_row.text if ti.date_row else None}
@@ -270,6 +277,31 @@ def university_and_date(ctx: Context, spec):
     return passed(msg + (f"; note: {notes[0]}" if notes else "") + ".", **measured)
 
 
+def _foot_2015(ti, page):
+    """26.2(a)(vi)-(vii): THE UNIVERSITY OF ZAMBIA / LUSAKA and the date (year only)."""
+    uni = ti.university_row
+    measured = {"university": uni.text if uni else None, "date": ti.date_row.text if ti.date_row else None}
+    problems, notes = [], []
+    if uni is None:
+        problems.append("'THE UNIVERSITY OF ZAMBIA' not found after the submission statement")
+    else:
+        if uni.bbox[1] < 0.5 * page.height:
+            problems.append(f"'{uni.text}' is in the upper half of the page ({_cm(uni.bbox[1])} cm), not at the foot")
+        below = " ".join(r.text for r in ti.rows if r.bbox[1] >= uni.bbox[1] - 2)
+        if not re.search(r"\blusaka\b", below, re.IGNORECASE):
+            problems.append("'LUSAKA' not found with the university name")
+    if ti.date_row is None:
+        problems.append("no year at the foot")
+    elif ti.month:
+        notes.append(f"date given as '{ti.date_row.text}'; 26.2(a)(vii) asks for the year only")
+    if problems:
+        return failed(
+            "Title page foot: " + "; ".join(problems + notes) + ".", [ev(page, (uni or ti.date_row or ti.rows[-1]).bbox)], **measured
+        )
+    msg = f"'{uni.text}', Lusaka and the date '{ti.date_row.text}' at the foot of the title page"
+    return passed(msg + (f"; note: {notes[0]}" if notes else "") + ".", **measured)
+
+
 # ------------------------------------------------------------------ CPY
 
 _CPY_RE = re.compile(r"^©\s*(19|20)\d{2}\s+by\s+[^.]+?(\.\s*|\s+)all rights reserved\.?$", re.IGNORECASE)
@@ -279,9 +311,14 @@ _CPY_RE = re.compile(r"^©\s*(19|20)\d{2}\s+by\s+[^.]+?(\.\s*|\s+)all rights res
 def copyright_line(ctx: Context, spec):
     st = ctx.structure
     if st.copyright_page is None or st.copyright_info is None:
+        if spec.params.get("any_form"):
+            return failed("No copyright declaration found among the preliminaries (26.2(b)).")
         return failed("No copyright page found; 25.1(b) requires '© <year> by <name>. All rights reserved.'")
     ci = st.copyright_info
     page = _page(ctx, ci.page)
+    if spec.params.get("any_form"):  # 2015: a "Copyright Declaration", wording not prescribed
+        found = re.sub(r"\s+", " ", ci.line or "").strip()
+        return passed(f"Copyright declaration found on page {page.label}" + (f": '{found[:120]}'." if found else "."), line=found or None)
     if not ci.line:
         return failed("Copyright page has no '©' line; the prescribed text is '© <year> by <name>. All rights reserved.'", [ev(page)])
     line = re.sub(r"\s+", " ", ci.line).strip()
@@ -475,6 +512,8 @@ def approval_page(ctx: Context, spec):
     st = ctx.structure
     sec = st.prelim("approval")
     listed = next((e for e in st.toc_entries if (name_kind(e.title) or ("",))[0] == "approval"), None)
+    if spec.params.get("required"):
+        return _approval_required(ctx, spec, sec, listed)
     if sec is None and listed is not None:
         return passed(
             f"Certificate of Approval listed in the contents (page {listed.page_text}); information only, not required by the 2024 regulations.",
@@ -488,6 +527,40 @@ def approval_page(ctx: Context, spec):
         f"Certificate of Approval found on page {page.label} (required by the 2015 rules, not listed in 2024; information only).",
         {"present": True},
         [ev(page)],
+    )
+
+
+def _approval_required(ctx: Context, spec, sec, listed):
+    """2015 26.2(d): the Certificate of Approval is required, with the approval statement and spaces to sign and date."""
+    if sec is None:
+        where = f" (the contents list it on page {listed.page_text}, but the page itself was not found)" if listed else ""
+        return failed(f"No Certificate of Approval found among the preliminaries{where}; 26.2(d) requires one.", present=False)
+    text, pages = _section_text(ctx, sec)
+    low = re.sub(r"\s+", " ", text.lower())
+    wording = spec.params.get("wording", "has been approved as")
+    probe = low.find("approved")
+    window = low[max(0, probe - 60) : probe + 200] if probe >= 0 else low[:300]
+    score = fuzz.partial_ratio(wording.lower(), window) / 100 if window else 0.0
+    signs = len(re.findall(r"(examiner|signature|signed|_{5,}|\.{8,})", low))
+    dated = bool(re.search(r"\bdate\b", low))
+    measured = {"present": True, "similarity": round(score, 2), "signature_marks": signs, "date_space": dated}
+    problems = []
+    if probe < 0 or score < 0.6:
+        problems.append(
+            "the approval statement ('This thesis/dissertation of ... has been approved as fulfilling the requirements ...') was not found"
+        )
+    if signs < 2:
+        problems.append("no spaces for the examiners' signatures")
+    if not dated:
+        problems.append("no space for the date of approval")
+    first = pages[0]
+    if problems:
+        return failed(f"Certificate of Approval on page {first.label}: " + "; ".join(problems) + ".", [ev(first)], **measured)
+    return Outcome(
+        True,
+        f"Certificate of Approval on page {first.label} with the approval statement and spaces to sign and date.",
+        measured,
+        [ev(first)],
     )
 
 

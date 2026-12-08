@@ -7,6 +7,8 @@ Routes are relative to the API root; on the server nginx maps /apps/etd-complian
   GET  /jobs/{job}/files/{file}/annotated.pdf?statuses=fail,warning&categories=TTL,PRD
                                           the thesis with every issue marked (layers = filters)
   GET  /jobs/{job}/results.json | results.csv       batch download
+  GET  /profiles                          regulation editions (id, title, short name, rule count, default)
+  POST /jobs/{id}/recheck                 the same files against another edition (form: profile); keeps the upload time
   GET  /rules?profile=                    categories and rules (clause, text, fix)
   GET  /health
 For local testing, ETDCHECK_WEB_DIR=web/out serves the static UI at /apps/etd-compliance/ and
@@ -18,6 +20,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import shutil
 import zipfile
 from functools import lru_cache
 from pathlib import Path
@@ -34,6 +37,7 @@ from .report import batch_csv
 
 MAX_BYTES = 50 * 1024 * 1024
 MAX_FILES = 20
+DEFAULT_PROFILE = "unza-2024"
 MAX_TOTAL = 200 * 1024 * 1024  # per check; the web server refuses larger requests (NFR-13, session 09)
 DPI = 110
 CHUNK = 1024 * 1024
@@ -78,6 +82,39 @@ def create_app(store: Store | None = None) -> FastAPI:
     @app.get("/health")
     def health():
         return {"ok": True, "version": __version__}
+
+    @app.get("/profiles")
+    def profiles():
+        """Regulation editions the checker can use (the web app's chooser and the About page counts)."""
+        out = []
+        for pid in sorted(available_profiles(), reverse=True):
+            p = _profile(pid)
+            out.append({"id": p.id, "title": p.title, "short": p.short, "rules": len(p.rules), "default": pid == DEFAULT_PROFILE})
+        return {"profiles": out}
+
+    @app.post("/jobs/{job_id}/recheck", status_code=202)
+    def recheck(request: Request, job_id: str, profile: Annotated[str, Form()]):
+        """Check the files of a job again against another edition, without uploading them again (FR-50)."""
+        store = st(request)
+        job = _job_or_404(store, job_id)
+        if profile not in available_profiles():
+            raise HTTPException(422, f"Unknown profile {profile}")
+        new = store.create_job(job["programme"], profile, created=job["created"])
+        out = []
+        for f in store.files(job_id):
+            src = store.upload_path(f)
+            if not src.exists():
+                continue
+            g = store.add_file(new, f.seq, f.name, f.format, f.bytes)
+            try:
+                os.link(src, store.upload_path(g))
+            except OSError:
+                shutil.copyfile(src, store.upload_path(g))
+            out.append({"id": g.id, "name": g.name, "format": g.format})
+        if not out:
+            store.delete_job(new)
+            raise HTTPException(410, "The files of this check have been deleted; upload them again")
+        return {"job": new, "files": out}
 
     @app.get("/rules")
     def rules(profile: str = "unza-2024"):

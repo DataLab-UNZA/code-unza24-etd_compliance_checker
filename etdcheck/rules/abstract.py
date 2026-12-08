@@ -59,7 +59,12 @@ def abstract_words(ctx: Context, spec):
     note = " (keywords line not counted)" if st.abstract_excluded else ""
     if n <= limit:
         return passed(f"Abstract has {n} words{note}; limit {limit}.", **measured)
-    return failed(f"Abstract has {n} words{note}; at most {limit} allowed.", [ev(p) for p in pages], **measured)
+    if spec.params.get("or_one_page") and len(pages) == 1:  # 2015 26.9.1: "500 words or one page"
+        return passed(f"Abstract has {n} words{note} but fits on one page; 500 words or one page is allowed.", **measured)
+    alt = " or one page" if spec.params.get("or_one_page") else ""
+    return failed(
+        f"Abstract has {n} words{note} over {len(pages)} pages; at most {limit} words{alt} allowed.", [ev(p) for p in pages], **measured
+    )
 
 
 @rule("ABS-02")

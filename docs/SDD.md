@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.1, December 8, 2026 (software v0.7.0). Next D20. |
+| Current version | 1.2, December 8, 2026 (software v0.8.0). Next D24. |
 
 ## Change history
 
@@ -13,6 +13,7 @@
 |---|---|---|
 | 1.0 | December 8, 2026 | Session 08: first version, written after the fact from the approved architecture (session 02) and the build notes of sessions 03 to 08. D1 to D15. |
 | 1.1 | December 8, 2026 | Session 09: deployment as built (D16 to D19); section 8 rewritten from the plan to the live server; sections 6.3, 9 and 10 updated. |
+| 1.2 | December 8, 2026 | Session 10: the 2015 edition, re-checking, the text-reading rules and the batch run (D20 to D23); sections 6.1 to 6.3 and 10 updated. |
 
 How this document is kept: every session that changes the design adds a numbered decision (next free D number, the version and FRs it serves) and updates the views it touches, in the same commit as the code.
 
@@ -77,6 +78,18 @@ The repository is private and the server has no GitHub access or Node. A release
 ### D19. systemd units with shared-server limits and a private state folder (0.7.0; NFR-1, NFR-15)
 `etdcheck-api.service` (uvicorn, one process, port 8003), `etdcheck-worker.service` (`Restart=always`) and `etdcheck-cleanup.timer` (every 15 minutes, not hourly, so nothing outlives the 24-hour promise by more than a quarter of an hour). Data in `/var/lib/etdcheck` (systemd `StateDirectory`, mode 0700, `UMask=0077`, so files are readable only by `etdcheck`). `Nice=19`, `CPUWeight=20`, idle I/O, `MemoryHigh`/`MemoryMax` (API 450/600 MB, worker 750/900 MB), `OOMScoreAdjust=900`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`, `NoNewPrivileges`, following potholes-api.service.
 
+### D20. A second edition as a derived profile with the same rule ids (0.8.0; FR-46)
+`unza-2015.yaml` is generated from `unza-2024.yaml` and the March 2015 text by a one-off script (kept with the session 10 notes): a rule that says the same thing keeps its id, clause, text and fix follow 2015, ten rules with no 2015 basis are dropped, and edition-specific behaviour is a parameter of the shared code (`capitals`, `templates` and `any_designation`, `edition: 2015`, `any_form`, `required`, `or_one_page`, `variety`, `order`, LEN ranges), not a second implementation. Rule code cites 2024 clause numbers in its messages; the profile's `message_clauses` map turns them into 2015 numbers when the report is built (`engine.translate_clauses`). Same ids let the paper track join results across editions. Alternative rejected: separate 2015 rule functions (duplicated logic, two places to fix).
+
+### D21. Text-reading rules: a rule-based first pass, the LLM only as an optional second opinion (0.8.0; FR-47, NFR-16)
+DEC-03 looks for places where the thesis says its work was published or submitted (not citations of others) and checks that the declaration mentions publication; with no such sign it does not apply. LNG-04 lists roman-type loan phrases (in situ, per se, ...) and lower-case words that are not in the English word list (pyspellchecker, MIT; British spellings mapped first) and are shaped like Zambian Bantu-language words; technical terms, Roman numerals, prefixes and name fragments are skipped. With `--llm URL#MODEL` (`etdcheck/llm.py`, OpenAI-style chat endpoint, temperature 0, JSON answer, `<think>` stripped) the model judges the broader list or the declaration, and its answer and model name go into `measured` and the report notes. Free open-weight models only (default Qwen3-8B, Apache-2.0); the worker never builds a client (tested). Lighton approved the plan, December 8, 2026.
+
+### D22. Re-checking against another edition copies the job, not the clock (0.8.0; FR-50, NFR-1)
+`POST /jobs/{id}/recheck` creates a new job whose `created` time is the original upload time and hard-links (or copies) the uploaded files into it, so the worker treats it like any job and the clean-up still deletes everything 24 hours after the upload. The web app shows the edition as a chip with "Change regulations" on the summary and batch views.
+
+### D23. Batch: read once, check against several editions; a manifest carries per-thesis data (0.8.0; FR-48)
+`etdcheck batch --profile a,b` loads each file once and runs each profile on the same Document (`engine.check_file_profiles`); `--manifest` gives each file its programme and copies other columns (portal id, year, level, faculty) into the line's `meta`, so the paper track can group results without another join. The sample is drawn by `analysis/sample_repository.py` (fixed seed) and summarised by `analysis/summarise_batch.py`; PDFs and the full JSON lines are not committed.
+
 ## 3. Context view
 
 ```mermaid
@@ -137,8 +150,9 @@ Issue (web and PDF): a result with status fail or warning plus its number `n` (D
 ### 6.1 Command line
 | Command | Purpose |
 |---|---|
-| `etdcheck check FILE [--programme P] [--profile ID] [--format text\|json] [--out F] [--only IDS] [--strict] [--annotate OUT.pdf] [--layers fail,warning]` | One file |
-| `etdcheck batch DIR [--out results.jsonl] [--csv F] [--jobs N] [--recursive]` | Folder to JSON lines |
+| `etdcheck check FILE [--programme P] [--profile unza-2024\|unza-2015] [--llm URL#MODEL] [--format text\|json] [--out F] [--only IDS] [--strict] [--annotate OUT.pdf] [--layers fail,warning]` | One file |
+| `etdcheck batch DIR [--profile ID[,ID]] [--manifest CSV] [--llm URL#MODEL] [--out results.jsonl] [--csv F] [--jobs N] [--recursive]` | Folder to JSON lines, one line per file and edition |
+| `etdcheck about-counts` | The About page counts (web/src/app/about/counts.json) |
 | `etdcheck rules [--pending] [--format json]` | Catalogue and status |
 | `python -m etdcheck.worker [--once] [--poll S] [--cleanup] [--data DIR]` | Worker; 24-hour clean-up |
 
@@ -150,14 +164,17 @@ Issue (web and PDF): a result with status fail or warning plus its number `n` (D
 | `GET /jobs/{job}/files/{file}/pages/{index}.png` | page image (0-based index), cached |
 | `GET /jobs/{job}/files/{file}/annotated.pdf?statuses=fail,warning&categories=TTL,PRD` | annotated PDF of the layers chosen; 404 until done; 422 unknown status or section |
 | `GET /jobs/{job}/results.json`, `results.csv` | batch downloads |
+| `GET /profiles` | editions: id, title, short name, rule count, default |
+| `POST /jobs/{job}/recheck` | form `profile`; the same files against another edition; 202 `{job, files}`; 410 if the files are gone |
 | `GET /rules?profile=` | sections and rules (clause, text, fix) |
 | `GET /health`, `/docs` | health, Swagger |
 
 ### 6.3 Screens
 | Screen | Route | FRs | Built screens |
 |---|---|---|---|
-| Upload | `/` | FR-17, FR-49 | `docs/mockups/0.7.0-deployment_built/` (live) |
-| About | `/about/` | FR-45 | mock-up `docs/mockups/0.7.0-about_page/`; built `docs/mockups/0.7.0-deployment_built/` (live) |
+| Upload (with "Which regulations?") | `/` | FR-17, FR-46, FR-49 | mock-up `docs/mockups/0.8.0-regulations_chooser/`; built `docs/mockups/0.8.0-regulations_built/` |
+| About (both editions) | `/about/` | FR-45, FR-46 | mock-up `docs/mockups/0.7.0-about_page/`; built `docs/mockups/0.8.0-regulations_built/` |
+| Edition chip and Change regulations (summary and batch) | `/job/` | FR-46, FR-50 | mock-up `docs/mockups/0.8.0-regulations_chooser/`; built `docs/mockups/0.8.0-regulations_built/` |
 | Summary tab | `/job/?id=&file=` | FR-20 to FR-24, FR-43 | `docs/mockups/0.6.0-document_view_built/` |
 | Document view tab | `/job/?id=&file=&view=document` | FR-27 to FR-35, FR-40 | `docs/mockups/0.6.0-document_view_built/` |
 | Batch table | `/job/?id=` (several files) | FR-25, FR-43 | `docs/mockups/0.6.0-document_view_built/` |
@@ -220,5 +237,9 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-36 to FR-40, FR-43, NFR-4 | D13, D14 | annotate.py, api.py | test_annotate.py, test_api.py::test_annotated_pdf_download |
 | NFR-14 | D15 | docs/ | review at each commit |
 | FR-44, NFR-1, NFR-13, NFR-15 | D16 to D19 | deploy/ | live smoke test, session 09 (docs/mockups/0.7.0-deployment_built/shots09.py) |
-| FR-45 | D9 | web/src/app/about/page.tsx, about/counts.json | test_coverage.py::test_about_page_counts_match_the_profile |
+| FR-45 | D9 | web/src/app/about/page.tsx, about/counts.json | test_coverage.py::test_about_page_counts_match_the_profiles |
+| FR-46 | D20 | profiles/unza-2015.yaml, engine.py, rules/, web/src/app/page.tsx, components/EditionChip.tsx | test_editions_llm.py, test_api.py::test_profiles_and_recheck, shots10.py |
+| FR-47, NFR-16 | D21 | rules/textread.py, llm.py | test_editions_llm.py |
+| FR-48 | D23 | cli.py, engine.py, analysis/ | test_editions_llm.py (engine), the session 10 run |
+| FR-50 | D22 | api.py, jobs.py, components/EditionChip.tsx | test_api.py::test_profiles_and_recheck, shots10.py |
 | FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

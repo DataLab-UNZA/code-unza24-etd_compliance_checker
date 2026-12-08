@@ -54,21 +54,24 @@ def prelim_order(ctx: Context, spec):
     st = ctx.structure
     if st.main_start is None:
         return not_checkable("Start of the main text not found, so the preliminaries cannot be delimited.")
-    seq = [s for s in st.preliminaries if s.kind in PRE_ORDER]
+    order = PRE_ORDER
+    if spec.params.get("order"):  # 2015: a strict order that includes the certificate of approval
+        order = {k: i for i, k in enumerate(spec.params["order"])}
+    seq = [s for s in st.preliminaries if s.kind in order]
     if len(seq) < 2:
         return not_checkable("Fewer than two of the listed preliminary sections were found.")
     found = " > ".join(KIND_LABEL[s.kind] for s in seq)
-    others = sorted({KIND_LABEL[s.kind] for s in st.preliminaries if s.kind not in PRE_ORDER})
+    others = sorted({KIND_LABEL[s.kind] for s in st.preliminaries if s.kind not in order})
     tp, cp = st.title_page, st.copyright_page
     order_note = ""
-    if tp is not None and cp is not None:
+    if tp is not None and cp is not None and order["title"] == order["copyright"]:
         order_note = " Copyright page " + ("follows" if cp > tp else "precedes") + " the title page (either order accepted)."
     measured = {"order_found": [s.kind for s in seq]}
     if others:
         measured["not_ranked"] = others
     out = []
     for k, s in enumerate(seq):
-        later_lower = [t for t in seq[k + 1 :] if PRE_ORDER[t.kind] < PRE_ORDER[s.kind]]
+        later_lower = [t for t in seq[k + 1 :] if order[t.kind] < order[s.kind]]
         if later_lower:
             out.append((s, later_lower[0]))
     extra = f" Not ranked by 25.1: {', '.join(others)}." if others else ""
@@ -507,7 +510,8 @@ def length(ctx: Context, spec):
     )
     measured = {"words": n, "range": [lo, hi], "programme": ctx.programme, "first_page": pages[a].label, "last_page": pages[b].label}
     prog = ctx.programme.replace("_", " ")
+    limit = f"limit of {hi:,}" if lo == 0 else f"range of {lo:,}-{hi:,}"
     if lo <= n <= hi:
-        return passed(f"About {n:,} words ({scope}); {prog} range {lo:,}-{hi:,}.", **measured)
+        return passed(f"About {n:,} words ({scope}); {prog} {limit}.", **measured)
     side = "below" if n < lo else "above"
-    return failed(f"About {n:,} words ({scope}), {side} the {prog} range of {lo:,}-{hi:,}.", **measured)
+    return failed(f"About {n:,} words ({scope}), {side} the {prog} {limit}.", **measured)

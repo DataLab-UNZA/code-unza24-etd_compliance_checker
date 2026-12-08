@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { annotatedUrl, type JobFile, type Rules } from "@/lib/api";
+import EditionChip from "@/components/EditionChip";
 import { LABEL, PROGRAMMES, groupReport, pageName, type Result, type Status } from "@/lib/group";
 import PageViewer from "./PageViewer";
 import StatusBadge, { TONE } from "./StatusBadge";
@@ -47,6 +48,9 @@ export default function ReportView({ job, file, rules }: { job: string; file: Jo
             <p className="text-sm text-muted">
               {report.pages} pages · {PROGRAMMES[report.programme ?? ""] ?? report.programme} · {rules.title} · checker v{report.engine_version}
             </p>
+            <div className="mt-2">
+              <EditionChip job={job} profile={report.profile} file={file.id} />
+            </div>
           </div>
           <div className="flex flex-wrap gap-2 print:hidden">
             <Link href={`/job/?id=${job}&file=${file.id}&view=document`} className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:opacity-90">
