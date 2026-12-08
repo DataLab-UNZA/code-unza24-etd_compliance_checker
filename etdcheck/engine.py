@@ -66,6 +66,8 @@ def check_document(doc: Document, profile: Profile, programme: str | None = None
         scanned=doc.scanned,
         structure=structure,
         results=results,
+        source_format=doc.source_format,
+        notes=list(doc.notes),
     )
 
 

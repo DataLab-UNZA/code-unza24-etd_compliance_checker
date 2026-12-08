@@ -8,6 +8,7 @@ from statistics import median
 from ..extract.model import Line
 from ..extract.structure import name_kind
 from .base import Context, ev, failed, not_checkable, passed, rule
+from .declared import with_declared
 from .spacing import SINGLE_MAX, describe, pitches
 
 WORD_RE = re.compile(r"[A-Za-z0-9À-ɏ]+(?:['’\-][A-Za-z0-9À-ɏ]+)*")
@@ -128,6 +129,7 @@ def abstract_single_paragraph(ctx: Context, spec):
 
 
 @rule("ABS-04")
+@with_declared("abstract_spacing")
 def abstract_single_spaced(ctx: Context, spec):
     st = ctx.structure
     if not st.abstract_pages:

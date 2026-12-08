@@ -78,7 +78,17 @@ VIOLATIONS = {
     "CPY-03": [{"copyright_numbered": True}],
     # ---------------- session 05: fuzzy and text rules
     "TTL-01": [{"title_tops_cm": (3, 10, 16, 23)}, {"title_tops_cm": (6, 10, 13, 19)}],
-    "TTL-02": [{"title": "Automatic Verification of Thesis Format"}, {"title_offset_mm": 30}],
+    "TTL-02": [
+        {"title": "Automatic Verification of Thesis Format"},
+        {"title_offset_mm": 30},
+        # session 06: flush-left multi-line title whose lines sit near the centre anyway
+        {
+            "title": "AUTOMATIC VERIFICATION OF THESIS FORMAT AGAINST THE POSTGRADUATE REGULATIONS OF ZAMBIA",
+            "title_left": True,
+            "title_offset_mm": 20,
+            "title_width_mm": 120,
+        },
+    ],
     "TTL-04": [
         {
             "statement": "A Thesis submitted to the University of Zambia in partial fulfilment of the requirements for the award of the degree of Master of Science in Computer Science"
@@ -91,6 +101,10 @@ VIOLATIONS = {
     "TTL-06": [
         {"statement": "A Dissertation submitted in fulfilment of a degree of Master of Science in Computer Science"},
         {"statement": ""},
+        # session 06: wording is verbatim; a dropped "award of the" fails even at high similarity
+        {
+            "statement": "A Dissertation submitted to the University of Zambia in partial fulfilment of the requirements for the degree of Master of Science in Computer Science"
+        },
     ],
     "TTL-07": [{"date": "2024"}, {"university": "Lusaka"}],
     "CPY-01": [{"copyright_text": "© Jane Banda, 2024"}, {"include_copyright": False}],
@@ -273,3 +287,31 @@ def test_numeric_list_is_not_alphabetised(run):
 def test_ize_is_oxford_british(run):
     res = run("LNG-01")
     assert res.status == "pass" and res.measured["us_spellings"] == 0
+
+
+def test_statement_tolerates_spelling_and_preposition(run):
+    us = (
+        "A Dissertation submitted to the University of Zambia in partial fulfillment of the requirements "
+        "for the award of the degree of Master of Science in Computer Science"
+    )
+    assert run("TTL-06", statement=us).status == "pass"
+    phd_for = (
+        "A Thesis submitted to the University of Zambia in fulfilment of the requirements for the degree of "
+        "Doctor of Philosophy in Computer Science"
+    )
+    res = run("TTL-06", programme="phd", statement=phd_for)
+    assert res.status == "pass" and "missing 'of'" in res.message
+
+
+def test_declaration_neither_nor_wording(run):
+    text = (
+        "I, Jane Banda, declare that this study is my own piece of work and that neither I nor anyone at this "
+        "University nor any other institution submitted this study for degree purposes."
+    )
+    assert run("DEC-01", declaration_text=text).status == "pass"
+
+
+def test_unlettered_appendix_heading_fails(run):
+    res = run("PAG-06", appendices=[""])
+    assert res.status == "fail", res.message
+    assert "carries no letter" in res.message

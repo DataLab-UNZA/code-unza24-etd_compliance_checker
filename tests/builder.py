@@ -116,6 +116,8 @@ class Spec:
     title: str = "AUTOMATIC VERIFICATION OF THESIS FORMAT"
     title_tops_cm: tuple = (6, 10, 16, 23)  # title, by + name, statement, university + date
     title_offset_mm: float = 0  # horizontal shift of the title lines
+    title_width_mm: float | None = None  # wrap width of the title block (None = text area)
+    title_left: bool = False  # title lines flush left instead of centred (session 06)
     by_line: bool = True
     name: str = "Jane Banda"
     statement: str = (
@@ -248,7 +250,7 @@ def _figure(w: Writer, source: bool):
         w.line("Source: Author (2024)")
 
 
-def _centred(page, spec: Spec, top_cm: float, text: str, offset_mm: float = 0, width_mm: float | None = None) -> float:
+def _centred(page, spec: Spec, top_cm: float, text: str, offset_mm: float = 0, width_mm: float | None = None, left: bool = False) -> float:
     """Centred, wrapped block whose first line's top is at top_cm; returns the y of the last baseline."""
     fs = spec.size
     maxw = mm_to_pt(width_mm or (PAGE_SIZES[spec.page_size][0] - spec.left_mm - spec.right_mm))
@@ -265,14 +267,14 @@ def _centred(page, spec: Spec, top_cm: float, text: str, offset_mm: float = 0, w
     for k, ln in enumerate(lines):
         tw = pymupdf.get_text_length(ln, fontname=spec.font, fontsize=fs)
         # centred on the text area between the margins (as Word does), so the binding margin is kept
-        x = mm_to_pt(spec.left_mm) + (maxw - tw) / 2 + mm_to_pt(offset_mm)
+        x = mm_to_pt(spec.left_mm) + (0 if left else (maxw - tw) / 2) + mm_to_pt(offset_mm)
         page.insert_text((x, y + k * fs * 1.5), ln, fontname=spec.font, fontsize=fs)
     return y + (len(lines) - 1) * fs * 1.5
 
 
 def _title_page(page, spec: Spec):
     t_title, t_by, t_stmt, t_foot = spec.title_tops_cm
-    _centred(page, spec, t_title, spec.title, spec.title_offset_mm)
+    _centred(page, spec, t_title, spec.title, spec.title_offset_mm, width_mm=spec.title_width_mm, left=spec.title_left)
     if spec.by_line:
         _centred(page, spec, t_by, "by")
         _centred(page, spec, t_by + 0.8, spec.name)
@@ -528,7 +530,7 @@ def build(path: Path, spec: Spec | None = None) -> Path:
                 w.line(f"[{k + 1}] {ref}" if spec.ref_style == "numeric" else ref)
                 w.y += spec.size * 0.6
         elif kind == "appendix":
-            w.heading(f"APPENDIX {item['id']}: QUESTIONNAIRE")
+            w.heading(f"APPENDIX {item['id']}: QUESTIONNAIRE" if item["id"] else "APPENDIX")  # "" = unlettered heading
             w.para(words, 150)
         if item["label"] and item["print"] and idx not in spec.skip_numbers_on:
             _number(page, spec, item["label"])

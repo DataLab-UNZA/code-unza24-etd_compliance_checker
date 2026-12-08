@@ -97,6 +97,18 @@ def title_centred_caps(ctx: Context, spec):
     centre = page.width / 2
     tol = 12 / 25.4 * 72  # 12 mm: centred on the page or on the text area (40/25 mm margins shift it 7.5 mm)
     off = [r for r in ti.title_rows if abs((r.bbox[0] + r.bbox[2]) / 2 - centre) > tol]
+    # Left-aligned or justified titles (accuracy spot-check, session 06): a line clearly shorter than the
+    # widest title line but starting at the same left edge is not centred, however near the centre it falls.
+    if len(ti.title_rows) >= 2:
+        widest = max(ti.title_rows, key=lambda r: r.bbox[2] - r.bbox[0])
+        w0 = widest.bbox[2] - widest.bbox[0]
+        mm = 72 / 25.4
+        for r in ti.title_rows:
+            if r is widest or r in off:
+                continue
+            shorter = w0 - (r.bbox[2] - r.bbox[0])
+            if shorter >= 5 * mm and abs(r.bbox[0] - widest.bbox[0]) <= 1.5 * mm:
+                off.append(r)
     caps = _is_upper(ti.title)
     measured = {"title": ti.title[:200], "capitals": caps, "lines_not_centred": len(off)}
     problems = []
@@ -167,8 +179,12 @@ def _missing_words(found: str, template: str) -> tuple[list[str], list[str]]:
     return missing, extra
 
 
+TRIVIAL_WORDS = {"the", "a", "an"}  # dropped articles are reported but do not fail TTL-06
+
+
 def _norm_stmt(text: str) -> str:
     t = text.lower().replace("’", "'")
+    t = re.sub(r"fulfill?ment", "fulfilment", t)  # US/UK spelling of the same word
     t = re.sub(r"[^a-z' ]+", " ", t)
     return re.sub(r"\s+", " ", t).strip()
 
@@ -193,7 +209,14 @@ def submission_statement(ctx: Context, spec):
     threshold = spec.params.get("min_similarity", 0.85)
     measured = {"statement": stmt[:300], "similarity": round(score, 2), "template": k, "degree": slot.strip(" .")[:120]}
     missing, extra = _missing_words(_norm_stmt(prefix), _norm_stmt(TEMPLATES[k]))
-    if score >= threshold and slot:
+    # The wording is prescribed verbatim (25.1(a)): beyond the similarity threshold, any missing or
+    # replaced word other than an article fails (accuracy spot-check, session 06: annotators flagged
+    # 'for the Degree of', 'at the Graduate School of Business' and a missing 'degree of').
+    real_missing = [m for m in missing if set(m.split()) - TRIVIAL_WORDS]
+    real_extra = [e for e in extra if set(e.split()) - TRIVIAL_WORDS]
+    if sorted(real_missing + real_extra) == ["for", "of"]:
+        real_missing, real_extra = [], []  # "requirements for/of the degree": one preposition swapped, reported only
+    if score >= threshold and slot and not real_missing and not real_extra:
         diff = (
             ("; small differences: " + ", ".join([f"missing '{m}'" for m in missing[:2]] + [f"'{e}'" for e in extra[:2]]))
             if missing or extra
@@ -212,7 +235,7 @@ def submission_statement(ctx: Context, spec):
         detail.append("no degree named")
     ev_rows = [ev(page, r.bbox) for r in ti.statement_rows[:3]]
     return failed(
-        f"Submission statement differs from the prescribed wording (similarity {score:.2f} < {threshold}): {'; '.join(detail)}. "
+        f"Submission statement differs from the prescribed wording (similarity {score:.2f}): {'; '.join(detail)}. "
         f"Prescribed: '{TEMPLATES[k]} (degree) in (programme)'.",
         ev_rows,
         **measured,
@@ -356,7 +379,8 @@ _OWN_RE = re.compile(
     re.IGNORECASE,
 )
 _PRIOR_RE = re.compile(
-    r"\b(not|never)\b[^.;]{0,90}?\b(submitted|presented|accepted|offered|used)\b|\bno\s+material\b[^.;]{0,80}?\b(accepted|submitted|presented)\b",
+    r"\b(not|never)\b[^.;]{0,90}?\b(submitted|presented|accepted|offered|used)\b|\bno\s+material\b[^.;]{0,80}?\b(accepted|submitted|presented)\b"
+    r"|\bneither\b[^.;]{0,140}?\bnor\b[^.;]{0,140}?\b(submitted|presented)\b",
     re.IGNORECASE,
 )
 _OWN_PROTO = ["this is my own work", "represents my own work", "is my original work", "is the result of my own research"]

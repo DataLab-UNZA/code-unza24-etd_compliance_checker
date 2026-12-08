@@ -122,8 +122,16 @@ def parse_title_page(page: Page) -> TitleInfo:
         ),
         None,
     )
+    if stmt_idx is None and by_idx is not None:
+        # statement placed above "by" (e.g. title, statement, "By: name"): accept a row that says "submitted"
+        stmt_idx = next(
+            (i for i in range(by_idx) if re.search(r"\bsubmitted\b", rows[i].text, re.I) and _STATEMENT_RE.search(rows[i].text)),
+            None,
+        )
     # title: the rows before "by" (or before the statement), minus institution lines and "SUBMITTED"
     stop = by_idx if by_idx is not None else (stmt_idx if stmt_idx is not None else len(rows))
+    if stmt_idx is not None and stop is not None and stmt_idx < stop:
+        stop = stmt_idx
     cand = [
         i for i in range(stop) if not _INSTITUTION_RE.search(rows[i].text) and rows[i].text.lower().strip(" .") not in ("submitted", "a")
     ]
@@ -153,7 +161,7 @@ def parse_title_page(page: Page) -> TitleInfo:
         for i in [i for i in blk if i >= stmt_idx]:
             t = rows[i].text
             wording = _STATEMENT_RE.search(t) or _DEGREE_WORDS_RE.search(t)
-            if i > stmt_idx and ((_INSTITUTION_RE.search(t) and not wording) or _YEAR_RE.fullmatch(t.strip(" .,"))):
+            if i > stmt_idx and ((_INSTITUTION_RE.search(t) and not wording) or _YEAR_RE.fullmatch(t.strip(" .,")) or i == by_idx):
                 break
             info.statement_rows.append(rows[i])
     # foot: university line and date (after the statement when there is one)

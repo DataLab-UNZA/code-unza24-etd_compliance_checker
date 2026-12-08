@@ -18,7 +18,7 @@ def load(path: str | Path) -> Document:
     if suffix == ".pdf":
         return load_pdf(path)
     if suffix == ".docx":
-        raise UnsupportedFormat(
-            "DOCX support (LibreOffice conversion + python-docx styles) arrives in a later version; export to PDF for now."
-        )
+        from .docx import load_docx
+
+        return load_docx(path)
     raise UnsupportedFormat(f"Unsupported file type: {suffix or 'none'}")

@@ -33,6 +33,10 @@ Session 05 (December 7, 2026), fuzzy and text rules, checked on the page images 
 - Declaration: 7245 puts the declaration wording under "Preface" (accepted, reported); 9276 does
   not say the work is the candidate's own (DEC-01); 9016's "Signed: Date:" has no line (DEC-02).
 - ABS-05: none of the eight repeats the author and title in the abstract heading.
+Session 06 (December 8, 2026), after the accuracy spot-check on 10 annotated ETDs, checked on the text:
+- TTL-06 now fails any missing or replaced word other than an article (a lone for/of swap is only
+  reported): 9016 omits "the degree of", 9165 has "in fulfilment of the award of" (no "requirements"),
+  9382 omits "award of the"; 8478 ("requirements for the degree", PhD template "of") still passes.
 - Referencing: 7245, 8802 and 9382 use numeric citations (REF-01 warns: Harvard is the default);
   8802 cites [179] although its list ends at [137]; 9382 never cites [4], [11], [19], [23], [24],
   [34], [37]; 9180 numbers a Harvard list and mixes "(2023)." and ", 2013." entries (REF-02), and
@@ -255,7 +259,7 @@ EXPECTED = {
         "TTL-03": "pass",
         "TTL-04": "pass",
         "TTL-05": "pass",
-        "TTL-06": "pass",
+        "TTL-06": "fail",
         "TTL-07": "fail",
         "TXT-01": "pass",
         "TXT-02": "pass",
@@ -307,7 +311,7 @@ EXPECTED = {
         "TTL-03": "fail",
         "TTL-04": "pass",
         "TTL-05": "pass",
-        "TTL-06": "pass",
+        "TTL-06": "fail",
         "TTL-07": "fail",
         "TXT-01": "pass",
         "TXT-02": "pass",
@@ -463,7 +467,7 @@ EXPECTED = {
         "TTL-03": "pass",
         "TTL-04": "pass",
         "TTL-05": "pass",
-        "TTL-06": "pass",
+        "TTL-06": "fail",
         "TTL-07": "fail",
         "TXT-01": "warning",
         "TXT-02": "fail",

@@ -414,6 +414,19 @@ def appendix_naming(ctx: Context, spec):
     st = ctx.structure
     appx = [a for a in st.appendices if a.kind == "appendix" and a.letter]
     if not appx:
+        bare = [
+            a
+            for a in st.appendices
+            if a.kind == "appendices" and re.fullmatch(r"\s*(appendix|annex(ure)?)\s*[:.]?\s*", a.title or "", re.I)
+        ]
+        if bare:
+            # a single heading "APPENDIX" with no letter (accuracy spot-check, session 06): 25.6.5(d) names them Appendix A, B, ...
+            pg = ctx.doc.pages[bare[0].start]
+            return failed(
+                f"Appendix heading '{bare[0].title.strip()}' on page {pg.label} carries no letter; appendices are named Appendix A, B, C, ...",
+                [ev(pg, bare[0].bbox)],
+                appendices=[],
+            )
         if st.appendices:
             return not_checkable("An appendices section was found but no 'Appendix X' headings could be read.")
         return not_applicable("No appendices detected.")

@@ -1,6 +1,6 @@
 """Format-neutral document model.
 
-Every extractor (PDF now, DOCX via LibreOffice later) produces a ``Document``.
+Every extractor (PDF; DOCX via a LibreOffice rendering plus declared settings) produces a ``Document``.
 Coordinates are PDF points (1/72 inch) in the page's displayed orientation,
 origin at the top-left corner, y growing downwards.
 """
@@ -100,6 +100,10 @@ class Document:
     scanned: bool = False
     renderer: Callable[[int, int], bytes] | None = None
     table_finder: Callable[[int], list[BBox]] | None = None
+    source_format: str = "pdf"  # pdf | docx
+    rendered_pdf: str | None = None  # DOCX: the LibreOffice rendering the layout rules ran on
+    docx: object | None = None  # DOCX: extract.docx.DocxInfo (declared page setup, fonts, spacing)
+    notes: list[str] = field(default_factory=list)  # report-level notes (e.g. DOCX rendering caveat)
     _tables: dict = field(default_factory=dict, repr=False)
 
     @property

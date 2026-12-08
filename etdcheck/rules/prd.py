@@ -2,12 +2,13 @@
 
 from __future__ import annotations
 
-import re
 from collections import Counter
 from statistics import median
 
 from ..extract.model import Page, Span, pt_to_mm
 from .base import Context, ev, failed, not_checkable, page_list, passed, rule
+from .declared import with_declared
+from .prd_names import TNR, TNR_EQUIVALENTS, font_family  # noqa: F401
 from .spacing import SINGLE_MAX, describe, page_ratio
 
 KNOWN_SIZES_MM = {
@@ -29,6 +30,7 @@ def _size_name(w_mm: float, h_mm: float) -> str:
 
 
 @rule("PRD-01")
+@with_declared("page_size")
 def a4_pages(ctx: Context, spec) -> object:
     w0, h0, tol = spec.params["width_mm"], spec.params["height_mm"], spec.params["tolerance_mm"]
     bad = []
@@ -79,6 +81,7 @@ def _dominant(counter: Counter) -> tuple[object, float]:
 
 
 @rule("PRD-02")
+@with_declared("body_size")
 def body_size(ctx: Context, spec) -> object:
     target, tol = spec.params["body_size_pt"], spec.params["tolerance_pt"]
     pages = body_pages(ctx)
@@ -119,18 +122,8 @@ def body_size(ctx: Context, spec) -> object:
     return passed(f"Body text is {size:g} pt{note}.", off_pages=len(off_pages), **measured)
 
 
-def font_family(font: str) -> str:
-    f = font.split("+", 1)[-1]
-    f = re.split(r"[,\-]", f, maxsplit=1)[0]
-    f = re.sub(r"(PSMT|MT|PS)$", "", f)
-    return re.sub(r"[^a-z0-9]", "", f.lower())
-
-
-TNR = {"timesnewroman", "timesnewromanps"}
-TNR_EQUIVALENTS = {"times", "timesroman", "nimbusromno9l", "nimbusroman", "texgyretermes", "liberationserif", "tinos", "stixtwotext"}
-
-
 @rule("PRD-03")
+@with_declared("body_font")
 def body_font(ctx: Context, spec) -> object:
     c: Counter = Counter()
     raw: Counter = Counter()
@@ -192,11 +185,13 @@ def _portrait_pages(ctx: Context) -> list[Page]:
 
 
 @rule("PRD-05")
+@with_declared("left_margin")
 def binding_margin(ctx: Context, spec) -> object:
     return _margin_rule(ctx, spec, ("left",), "Left (binding) margin", "is")
 
 
 @rule("PRD-06")
+@with_declared("other_margins")
 def other_margins(ctx: Context, spec) -> object:
     return _margin_rule(ctx, spec, ("top", "bottom", "right"), "Top, bottom and outer margins", "are")
 
@@ -237,6 +232,7 @@ def _margin_rule(ctx: Context, spec, sides: tuple[str, ...], label: str, verb: s
 
 
 @rule("PRD-04")
+@with_declared("body_spacing")
 def body_spacing(ctx: Context, spec) -> object:
     # Decision (December 7, 2026): double or one-and-a-half spacing accepted (25.6.2 vs 25.2).
     # Single spacing is allowed for footnotes and indented quotations: only full-width lines at

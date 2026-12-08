@@ -43,6 +43,8 @@ class Report:
     scanned: bool
     structure: dict
     results: list[Result]
+    source_format: str = "pdf"
+    notes: list[str] = field(default_factory=list)
 
     @property
     def summary(self) -> dict:
@@ -54,7 +56,19 @@ class Report:
     def to_dict(self) -> dict:
         d = asdict(self)
         d["summary"] = self.summary
-        order = ["file", "profile", "programme", "engine_version", "pages", "scanned", "summary", "structure", "results"]
+        order = [
+            "file",
+            "profile",
+            "programme",
+            "engine_version",
+            "pages",
+            "scanned",
+            "summary",
+            "source_format",
+            "notes",
+            "structure",
+            "results",
+        ]
         return {k: d[k] for k in order}
 
     def to_json(self, indent: int | None = 2) -> str:
