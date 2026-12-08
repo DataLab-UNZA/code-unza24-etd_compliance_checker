@@ -1,9 +1,10 @@
 "use client";
 
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import BatchTable from "@/components/BatchTable";
+import DocumentView from "@/components/DocumentView";
 import ReportView from "@/components/ReportView";
 import { getJob, getRules, type Job, type Rules } from "@/lib/api";
 
@@ -11,6 +12,8 @@ function JobPage() {
   const params = useSearchParams();
   const id = params.get("id") ?? "";
   const fileParam = params.get("file");
+  const view = params.get("view") === "document" ? "document" : "summary";
+  const router = useRouter();
   const [job, setJob] = useState<Job | null>(null);
   const [rules, setRules] = useState<Rules | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -53,13 +56,37 @@ function JobPage() {
   const expires = new Date(job.expires * 1000).toLocaleString("en-GB", { dateStyle: "long", timeStyle: "short" });
 
   return (
-    <div className="max-w-5xl w-full mx-auto px-4 py-6 space-y-4">
+    <div className={`${view === "document" && chosen?.status === "done" ? "max-w-7xl" : "max-w-5xl"} w-full mx-auto px-4 py-6 space-y-4`}>
       {fileParam && job.files.length > 1 && (
         <Link href={`/job/?id=${job.job}`} className="text-sm text-brand hover:underline print:hidden">‹ All {job.files.length} files</Link>
       )}
       {chosen ? (
         chosen.status === "done" ? (
-          <ReportView job={job.job} file={chosen} rules={rules} />
+          <>
+            <div role="tablist" className="flex gap-1 border-b border-rule print:hidden">
+              {(["summary", "document"] as const).map((v) => (
+                <button
+                  key={v}
+                  role="tab"
+                  aria-selected={view === v}
+                  onClick={() => {
+                    const q = new URLSearchParams({ id: job.job });
+                    if (fileParam) q.set("file", fileParam);
+                    if (v === "document") q.set("view", "document");
+                    router.replace(`/job/?${q.toString()}`);
+                  }}
+                  className={`-mb-px rounded-t-lg border px-4 py-2 text-sm font-medium ${view === v ? "border-rule border-b-paper bg-paper text-ink" : "border-transparent text-muted hover:text-ink"}`}
+                >
+                  {v === "summary" ? "Summary" : "Document view"}
+                </button>
+              ))}
+            </div>
+            {view === "document" ? (
+              <DocumentView job={job.job} file={chosen} rules={rules} />
+            ) : (
+              <ReportView job={job.job} file={chosen} rules={rules} />
+            )}
+          </>
         ) : chosen.status === "error" ? (
           <div className="rounded-xl border border-red-200 bg-red-50 p-5">
             <p className="font-medium text-red-800">{chosen.name} could not be checked.</p>

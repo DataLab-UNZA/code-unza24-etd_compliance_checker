@@ -5,3 +5,5 @@
 html, body { -webkit-font-smoothing: antialiased; }
 .scroll-thin::-webkit-scrollbar { width: 8px; } .scroll-thin::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 @media print { @page { size: A4; margin: 15mm; } body { background: #fff; } }
+@keyframes mark-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
+.mark-pulse { animation: mark-pulse .7s ease-in-out 3; }

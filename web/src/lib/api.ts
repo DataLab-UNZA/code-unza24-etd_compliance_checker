@@ -23,6 +23,7 @@ async function json<T>(res: Response): Promise<T> {
 export const getRules = () => fetch(`${API}/rules`).then((r) => json<Rules>(r));
 export const getJob = (id: string) => fetch(`${API}/jobs/${encodeURIComponent(id)}`, { cache: "no-store" }).then((r) => json<Job>(r));
 export const pageUrl = (job: string, file: string, index: number) => `${API}/jobs/${job}/files/${file}/pages/${index}.png`;
+export const annotatedUrl = (job: string, file: string, query = "") => `${API}/jobs/${job}/files/${file}/annotated.pdf${query}`;
 export const downloadUrl = (job: string, kind: "csv" | "json") => `${API}/jobs/${job}/results.${kind}`;
 
 export async function createJob(files: File[], programme: string): Promise<{ job: string }> {

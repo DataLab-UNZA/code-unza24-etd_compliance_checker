@@ -4,6 +4,8 @@ Routes are relative to the API root; on the server nginx maps /apps/etd-complian
   POST /jobs                              1..20 PDF/DOCX files (<= 50 MB each), programme, profile
   GET  /jobs/{job}                        status of each file; report + page sizes once done
   GET  /jobs/{job}/files/{file}/pages/{index}.png   page render (index is 0-based, as in evidence)
+  GET  /jobs/{job}/files/{file}/annotated.pdf?statuses=fail,warning&categories=TTL,PRD
+                                          the thesis with every issue marked (layers = filters)
   GET  /jobs/{job}/results.json | results.csv       batch download
   GET  /rules?profile=                    categories and rules (clause, text, fix)
   GET  /health
@@ -192,6 +194,34 @@ def create_app(store: Store | None = None) -> FastAPI:
             tmp.write_bytes(png)
             tmp.replace(cache)
         return FileResponse(cache, media_type="image/png", headers={"Cache-Control": "private, max-age=86400"})
+
+    @app.get("/jobs/{job_id}/files/{file_id}/annotated.pdf")
+    def annotated_pdf(request: Request, job_id: str, file_id: str, statuses: str = "", categories: str = ""):
+        from .annotate import ISSUE_STATUSES, annotate, annotated_name
+
+        store = st(request)
+        job = _job_or_404(store, job_id)
+        f = store.get_file(job_id, file_id)
+        if f is None or f.status != "done":
+            raise HTTPException(404, "File not checked yet")
+        prof = _profile(job["profile"])
+        sts = sorted({x for x in statuses.split(",") if x}) or list(ISSUE_STATUSES)
+        cats = sorted({x for x in categories.split(",") if x})
+        known = {c["id"] for c in prof.categories}
+        if any(x not in ISSUE_STATUSES for x in sts) or any(x not in known for x in cats):
+            raise HTTPException(422, "Unknown status or category")
+        d = store.file_dir(job_id, f.id)
+        key = "-".join(sts) + ("_" + "-".join(cats) if cats else "")
+        cache = d / "annotated" / f"{key}.pdf"
+        if not cache.exists():
+            report = json.loads((d / "report.json").read_text())
+            pdf = annotate(store.render_source(f), report, prof, set(sts), set(cats) or None)
+            cache.parent.mkdir(exist_ok=True)
+            tmp = cache.with_suffix(".tmp")
+            tmp.write_bytes(pdf)
+            tmp.replace(cache)
+        name = annotated_name(f.name)
+        return FileResponse(cache, media_type="application/pdf", headers={"Content-Disposition": f'attachment; filename="{name}"'})
 
     def _reports(store: Store, job_id: str) -> list[dict]:
         reps = []

@@ -1,7 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import type { JobFile, Rules } from "@/lib/api";
+import Link from "next/link";
+import { annotatedUrl, type JobFile, type Rules } from "@/lib/api";
 import { LABEL, PROGRAMMES, groupReport, pageName, type Result, type Status } from "@/lib/group";
 import PageViewer from "./PageViewer";
 import StatusBadge, { TONE } from "./StatusBadge";
@@ -47,9 +48,17 @@ export default function ReportView({ job, file, rules }: { job: string; file: Jo
               {report.pages} pages · {PROGRAMMES[report.programme ?? ""] ?? report.programme} · {rules.title} · checker v{report.engine_version}
             </p>
           </div>
-          <button onClick={() => window.print()} className="rounded-lg border border-rule px-3 py-1.5 text-sm hover:bg-parchment print:hidden">
-            Print / save as PDF
-          </button>
+          <div className="flex flex-wrap gap-2 print:hidden">
+            <Link href={`/job/?id=${job}&file=${file.id}&view=document`} className="rounded-lg bg-brand px-3 py-1.5 text-sm font-medium text-white hover:opacity-90">
+              View in document
+            </Link>
+            <a href={annotatedUrl(job, file.id)} className="rounded-lg border border-rule px-3 py-1.5 text-sm hover:bg-parchment">
+              Download annotated PDF
+            </a>
+            <button onClick={() => window.print()} className="rounded-lg border border-rule px-3 py-1.5 text-sm hover:bg-parchment">
+              Print summary
+            </button>
+          </div>
         </div>
         <div className="mt-3 flex flex-wrap gap-2">
           {SHOWN.filter((k) => s[k]).map((k) => (

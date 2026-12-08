@@ -184,3 +184,25 @@ def test_upload_stream_is_bytesio_safe(env):
     job, fid = r.json()["job"], r.json()["files"][0]["id"]
     f = store.get_file(job, fid)
     assert store.upload_path(f).stat().st_size == len(data)
+
+
+def test_annotated_pdf_download(env, tmp_path):
+    client, store, _ = env
+    bad = build(tmp_path / "bad.pdf", Spec(left_mm=30, size=11)).read_bytes()
+    r = _post(client, [("Bad thesis.pdf", bad, "application/pdf")])
+    job, fid = r.json()["job"], r.json()["files"][0]["id"]
+    url = f"/jobs/{job}/files/{fid}/annotated.pdf"
+    assert client.get(url).status_code == 404  # not checked yet
+    run_once(store)
+    got = client.get(url)
+    assert got.status_code == 200 and got.content.startswith(b"%PDF-")
+    assert 'filename="Bad thesis-annotated.pdf"' in got.headers["content-disposition"]
+    cached = list((store.file_dir(job, fid) / "annotated").iterdir())
+    assert [p.name for p in cached] == ["fail-warning.pdf"]
+    assert client.get(url, params={"statuses": "fail", "categories": "PRD"}).status_code == 200
+    assert (store.file_dir(job, fid) / "annotated" / "fail_PRD.pdf").exists()
+    assert client.get(url, params={"statuses": "pass"}).status_code == 422
+    assert client.get(url, params={"categories": "XYZ"}).status_code == 422
+    assert client.get(f"/jobs/{job}/files/nope/annotated.pdf").status_code == 404
+    store.cleanup(older_than_s=0, now=time.time() + 1)  # deleted with the job
+    assert not store.file_dir(job, fid).exists()

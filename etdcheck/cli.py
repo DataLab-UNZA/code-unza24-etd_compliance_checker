@@ -9,7 +9,8 @@ from concurrent.futures import ProcessPoolExecutor, as_completed
 from pathlib import Path
 
 from . import __version__
-from .engine import check_file
+from .engine import check_document, check_file
+from .extract import load
 from .profile import PROGRAMMES, available_profiles, load_profile
 from .report import batch_csv, to_text
 from .rules import REGISTRY
@@ -26,12 +27,21 @@ def _check_one(args: tuple[str, str, str | None]) -> dict:
 
 
 def cmd_check(a) -> int:
-    rep = check_file(a.file, a.profile, a.programme, set(a.only.split(",")) if a.only else None)
+    only = set(a.only.split(",")) if a.only else None
+    doc = load(a.file)
+    rep = check_document(doc, load_profile(a.profile), a.programme, only)
     out = rep.to_json() if a.format == "json" else to_text(rep, load_profile(a.profile).categories)
     if a.out:
         Path(a.out).write_text(out + "\n", encoding="utf-8")
     else:
         print(out)
+    if a.annotate:
+        from .annotate import annotate
+
+        src = doc.rendered_pdf or a.file  # DOCX: mark the LibreOffice rendering the rules ran on
+        layers = set(a.layers.split(",")) if a.layers else None
+        Path(a.annotate).write_bytes(annotate(src, rep.to_dict(), a.profile, layers))
+        print(f"Annotated PDF written to {a.annotate}", file=sys.stderr)
     return 1 if a.strict and rep.summary["fail"] else 0
 
 
@@ -89,6 +99,8 @@ def main(argv: list[str] | None = None) -> int:
     c.add_argument("--format", choices=["text", "json"], default="text")
     c.add_argument("--out", help="write the report to this file")
     c.add_argument("--only", help="comma-separated rule ids")
+    c.add_argument("--annotate", metavar="OUT.pdf", help="also write the thesis with every issue marked")
+    c.add_argument("--layers", help="with --annotate: fail, warning or fail,warning (default both)")
     c.add_argument("--strict", action="store_true", help="exit 1 if any rule fails")
     c.set_defaults(fn=cmd_check)
 

@@ -10,7 +10,7 @@ repository-scale compliance. It reports clause by clause; it never "approves" a 
 A [DataLab Research Group](https://datalab.unza.zm) project. Planned web app:
 https://datalab.unza.zm/apps/etd-compliance/
 
-## Status (v0.5.0)
+## Status (v0.6.0)
 
 | | |
 |---|---|
@@ -18,7 +18,8 @@ https://datalab.unza.zm/apps/etd-compliance/
 | Implemented | 51 rules. Typography and pagination: PRD-01/02/03/04/05/06, PAG-01/02/03/04/06/07. Structure: PRE-01/02/04, ABS-01/02/03/04/06, TXT-01/02/03, LEN-01. Title, copyright and declaration (fuzzy wording): TTL-01 to TTL-07, CPY-01 to CPY-05, DEC-01/02/04, ABS-05. Referencing: REF-01 to REF-04. Language: LNG-01/02/05/06/07/08/09 |
 | Self-confirm | 7 manual rules (paper, binding, gazetteers, ...) are listed for the student to confirm |
 | Pending | 2 rules (DEC-03, LNG-04: optional LLM layer), reported as `not_implemented` (never silently skipped); see `etdcheck rules --pending` |
-| Web | FastAPI service with a SQLite job queue and one worker process; Next.js static front end (upload, grouped results, page viewer with the region boxed, "Needs your check" tick list, batch table with CSV/JSON download, print summary). Uploads are deleted after 24 hours |
+| Web | FastAPI service with a SQLite job queue and one worker process; Next.js static front end (upload, grouped results, page viewer with the region boxed, "Needs your check" tick list, batch table with CSV/JSON download, print summary) and a Turnitin-style document view (whole thesis, numbered highlights, issue panel linked both ways, layer toggles, bottom sheet on phones). Uploads are deleted after 24 hours |
+| Annotated PDF | The thesis with every fail/warning marked (highlight or rectangle, numbered flag in the margin, a note per issue with rule, clause, message and fix) and a "Compliance summary" cover page; from the web page (follows the layers shown), the API or `etdcheck check --annotate` |
 | Input | Digital PDF and DOCX. Scanned PDFs are reported as not checkable. DOCX is rendered to PDF with LibreOffice (headless) so every rule runs on one path, and the settings declared in the file (section page size and margins, body font, size and line spacing) decide PRD-01 to PRD-06 and ABS-04; reports note that LibreOffice may lay out slightly differently from Word |
 
 ## Install and run
@@ -32,6 +33,8 @@ etdcheck check thesis.pdf                            # grouped text summary
 etdcheck check thesis.pdf --format json --out r.json  # full JSON report
 etdcheck check thesis.pdf --programme taught_masters  # programme-specific rules
 etdcheck check thesis.docx                           # DOCX (LibreOffice rendering + declared settings)
+etdcheck check thesis.pdf --annotate marked.pdf      # also write the thesis with every issue marked
+etdcheck check thesis.pdf --annotate m.pdf --layers fail   # fails only
 etdcheck batch theses/ --jobs 4 --out results.jsonl --csv results.csv
 etdcheck rules                                       # catalogue + implementation status
 ```
@@ -58,7 +61,8 @@ http://localhost:8765/apps/etd-compliance/ with a worker running.
 
 API: `POST /jobs` (multipart `files` 1..20 PDF/DOCX, 50 MB each, `programme`, optional `profile`),
 `GET /jobs/{id}` (status per file, report and page sizes once done), `GET /jobs/{id}/files/{file}/pages/{index}.png`,
-`GET /jobs/{id}/results.csv|results.json`, `GET /rules`, `GET /health`. Job ids are random 128-bit
+`GET /jobs/{id}/files/{file}/annotated.pdf?statuses=fail,warning&categories=TTL,PRD` (annotated PDF of
+the layers chosen; cached per layer set and deleted with the job), `GET /jobs/{id}/results.csv|results.json`, `GET /rules`, `GET /health`. Job ids are random 128-bit
 tokens; there are no accounts. Each rule in the profile carries a one-line `fix` shown in the UI.
 
 ## Report
@@ -85,6 +89,8 @@ etdcheck/
   rules/      one function per rule id, registered with @rule("PRD-01")
   engine.py   profile x Document -> Report
   cli.py      etdcheck check | batch | rules
+  annotate.py annotated PDF; issue numbering shared with web/src/lib/issues.ts
+              (tests/fixtures/issues_report.json keeps the two in step)
   api.py      FastAPI service; jobs.py SQLite queue + storage; worker.py job worker and clean-up
 web/          Next.js static front end (same stack as Road Condition Monitor)
 tests/        synthetic PDFs built per test (one compliant, one violating per rule),

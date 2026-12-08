@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { downloadUrl, type Job, type Rules } from "@/lib/api";
+import { annotatedUrl, downloadUrl, type Job, type Rules } from "@/lib/api";
 import { categoryCounts, formatBytes } from "@/lib/group";
 
 function Cell({ c }: { c?: { fail: number; warning: number; pass: number } }) {
@@ -40,6 +40,7 @@ export default function BatchTable({ job, rules }: { job: Job; rules: Rules }) {
                 <th key={c.id} className="px-1.5 py-2 text-center font-medium" title={c.name}>{c.id}</th>
               ))}
               <th className="px-3 py-2 text-center font-medium">Fails</th>
+              <th className="px-3 py-2 text-center font-medium">Marked PDF</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-rule">
@@ -64,6 +65,11 @@ export default function BatchTable({ job, rules }: { job: Job; rules: Rules }) {
                     </td>
                   )}
                   <td className="px-3 py-2 text-center font-semibold">{f.report ? f.report.summary.fail : ""}</td>
+                  <td className="px-3 py-2 text-center">
+                    {f.status === "done" && (
+                      <a href={annotatedUrl(job.job, f.id)} className="text-brand hover:underline" title={`${f.name} with every issue marked`}>PDF</a>
+                    )}
+                  </td>
                 </tr>
               );
             })}
