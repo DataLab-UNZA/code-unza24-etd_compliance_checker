@@ -100,6 +100,12 @@ tests/        synthetic PDFs built per test (one compliant, one violating per ru
 `tests/test_coverage.py` fails if any catalogue rule has no implementation, is not manual and
 is not scheduled in its `PENDING` list.
 
+## Documentation
+
+`docs/SRS.md` (requirements, ISO/IEC/IEEE 29148), `docs/SDD.md` (design, IEEE 1016, with UML views) and
+`docs/MOCKUPS.md` (mock-ups shown before a build and the screens captured after it, in `docs/mockups/`)
+are updated in the same commit as each change.
+
 ## Development
 
 ```sh
