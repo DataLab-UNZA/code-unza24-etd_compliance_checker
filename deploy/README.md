@@ -5,8 +5,7 @@ https://datalab.unza.zm/apps. Design: docs/SDD.md section 8 and D16 to D19.
 
 ## Server
 `datalab` (Ubuntu 26.04.1 LTS, 1 core, 1.9 GB memory): Apache 2.4 serves the Drupal site and the DataLab
-apps under `/apps/`. Reached from the laptop with the DataLab website project's `access/ssh.sh`
-(`~/Projects/work/2026/misc-datalab26-datalab_website_upgrade`).
+apps under `/apps/`. Reached by SSH by the maintainer; access details are kept outside this repository.
 
 | What | Where |
 |---|---|

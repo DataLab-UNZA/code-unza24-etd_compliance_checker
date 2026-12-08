@@ -217,7 +217,7 @@ flowchart LR
   TM[etdcheck-cleanup.timer<br/>every 15 minutes] --- DB
   WS -.->|same virtual host| DR[Drupal site, Road Condition Monitor, Pothole Labelling]
 ```
-Server: `datalab` (Ubuntu 26.04.1 LTS, 1 core, 1.9 GB memory, Apache 2.4.66, Python 3.14.4, LibreOffice 26.2), reached from the laptop with the DataLab website project's `access/ssh.sh` (user `claude-ops`, sudo). Files: `deploy/apache/etdcheck.conf`, `deploy/systemd/`, `deploy/install.sh`, `deploy/README.md`. Linked from https://datalab.unza.zm/apps (Drupal node 97). Decisions D16 to D19.
+Server: `datalab` (Ubuntu 26.04.1 LTS, 1 core, 1.9 GB memory, Apache 2.4.66, Python 3.14.4, LibreOffice 26.2), reached by SSH by the maintainer (access details are kept outside the repository). Files: `deploy/apache/etdcheck.conf`, `deploy/systemd/`, `deploy/install.sh`, `deploy/README.md`. Linked from https://datalab.unza.zm/apps (Drupal node 97). Decisions D16 to D19.
 
 ## 9. Security and privacy
 Unguessable job ids (128 bits) are the only access control (NFR-2); file names are sanitised; types are sniffed from bytes; uploads larger than 50 MB per file or 200 MB per check are cut off while streaming and nothing of them is kept (D17); on the server the data folder is private to the `etdcheck` user and job pages and the API are marked noindex (D16, D19); all job data is deleted after 24 hours (NFR-1); CORS only for development; the annotated PDF and page images are served only for finished files of an existing job.
