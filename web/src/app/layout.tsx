@@ -17,7 +17,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <span className="font-semibold tracking-tight">ETD Compliance Checker</span>
           </Link>
           <span className="hidden md:inline text-slate-400 text-sm border-l border-slate-700 pl-3 ml-1">DataLab Research Group</span>
-          <Link href="/" className="ml-auto text-sm text-slate-300 hover:text-white">New check</Link>
+          <div className="ml-auto flex items-center gap-5 text-sm">
+            <Link href="/" className="text-slate-300 hover:text-white">New check</Link>
+            <Link href="/about/" className="text-slate-300 hover:text-white">About</Link>
+          </div>
         </nav>
         <main className="flex-1 flex flex-col">{children}</main>
         <footer className="text-xs text-muted text-center py-4 print:hidden">

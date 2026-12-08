@@ -5,13 +5,14 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.0, December 8, 2026 (software v0.6.0). Next D16. |
+| Current version | 1.1, December 8, 2026 (software v0.7.0). Next D20. |
 
 ## Change history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | December 8, 2026 | Session 08: first version, written after the fact from the approved architecture (session 02) and the build notes of sessions 03 to 08. D1 to D15. |
+| 1.1 | December 8, 2026 | Session 09: deployment as built (D16 to D19); section 8 rewritten from the plan to the live server; sections 6.3, 9 and 10 updated. |
 
 How this document is kept: every session that changes the design adds a numbered decision (next free D number, the version and FRs it serves) and updates the views it touches, in the same commit as the code.
 
@@ -63,6 +64,18 @@ Highlight annotations on the words whose centre lies in the box (at most 60 word
 
 ### D15. Living documentation (0.6.0; NFR-14; Lighton, December 8, 2026)
 SRS, SDD and docs/MOCKUPS.md are updated in the same commit as the code; mock-ups (HTML with a rendered image) are shown to Lighton before a new screen is built, and the built screens are captured after, in `docs/mockups/<version>-<topic>/`.
+
+### D16. Apache settings file included in the HTTPS site, same pattern as the other apps (0.7.0; FR-44)
+The server runs Apache 2.4 (not nginx, as plan 04 section 3 assumed). `deploy/apache/etdcheck.conf` is installed in `/etc/apache2/conf-available/` and included in the `datalab.unza.zm` HTTPS virtual host after Road Condition Monitor's and Pothole Labelling's files: the static export is served by Apache with `Alias`, the API is proxied to uvicorn on 127.0.0.1:8003. Nothing in the Drupal site changes, and removing one Include line takes the app down. Job pages and the API carry `X-Robots-Tag: noindex`.
+
+### D17. 200 MB per check, enforced by the API, with Apache as backstop (0.7.0; FR-49, NFR-13)
+1 GB requests (20 x 50 MB) are too much for a 2 GB server. The API counts bytes across files while streaming and stops at 200 MB, deleting the whole job (as for one file over 50 MB); the upload page checks the total before sending; Apache's `LimitRequestBody` (210 MB) only catches what would never reach the API, and the front end turns its HTML 413 into a plain message.
+
+### D18. Release tarball installed by `deploy/install.sh`; Node only where the code is built (0.7.0; FR-44)
+The repository is private and the server has no GitHub access or Node. A release is the repository files plus the built `web/out`, copied to the server and installed by `deploy/install.sh`: LibreOffice Writer (no GUI) with Liberation, Carlito and Caladea fonts (metric matches for Times New Roman, Arial, Calibri and Cambria; the Microsoft core fonts are not installed because they need a separate licence download), a system user `etdcheck`, a virtual environment in `/opt/etdcheck/venv`, the code in `/opt/etdcheck/app` and the pages in `/opt/etdcheck/www` (the previous ones kept as `*.bak-<time>` for roll-back), the systemd units, and the Apache file (the site is backed up before the Include line is added; `apache2ctl configtest` before reload).
+
+### D19. systemd units with shared-server limits and a private state folder (0.7.0; NFR-1, NFR-15)
+`etdcheck-api.service` (uvicorn, one process, port 8003), `etdcheck-worker.service` (`Restart=always`) and `etdcheck-cleanup.timer` (every 15 minutes, not hourly, so nothing outlives the 24-hour promise by more than a quarter of an hour). Data in `/var/lib/etdcheck` (systemd `StateDirectory`, mode 0700, `UMask=0077`, so files are readable only by `etdcheck`). `Nice=19`, `CPUWeight=20`, idle I/O, `MemoryHigh`/`MemoryMax` (API 450/600 MB, worker 750/900 MB), `OOMScoreAdjust=900`, `ProtectSystem=strict`, `ProtectHome`, `PrivateTmp`, `NoNewPrivileges`, following potholes-api.service.
 
 ## 3. Context view
 
@@ -143,7 +156,8 @@ Issue (web and PDF): a result with status fail or warning plus its number `n` (D
 ### 6.3 Screens
 | Screen | Route | FRs | Built screens |
 |---|---|---|---|
-| Upload | `/` | FR-17 | v0.5.0 (session 07 notes) |
+| Upload | `/` | FR-17, FR-49 | `docs/mockups/0.7.0-deployment_built/` (live) |
+| About | `/about/` | FR-45 | mock-up `docs/mockups/0.7.0-about_page/`; built `docs/mockups/0.7.0-deployment_built/` (live) |
 | Summary tab | `/job/?id=&file=` | FR-20 to FR-24, FR-43 | `docs/mockups/0.6.0-document_view_built/` |
 | Document view tab | `/job/?id=&file=&view=document` | FR-27 to FR-35, FR-40 | `docs/mockups/0.6.0-document_view_built/` |
 | Batch table | `/job/?id=` (several files) | FR-25, FR-43 | `docs/mockups/0.6.0-document_view_built/` |
@@ -174,21 +188,22 @@ sequenceDiagram
   A-->>B: thesis-annotated.pdf
 ```
 
-## 8. Deployment view (planned, session 09)
+## 8. Deployment view (as deployed, session 09, December 8, 2026)
 
 ```mermaid
 flowchart LR
-  U[Browser] -->|HTTPS| WS[DataLab web server<br/>Apache, to be confirmed]
-  WS -->|/apps/etd-compliance/ static| O[web/out]
-  WS -->|/apps/etd-compliance/api/ proxy| UV[uvicorn etdcheck.api:app<br/>127.0.0.1]
-  UV --- DB[(ETDCHECK_DATA<br/>outside web root)]
-  WK[etdcheck-worker.service] --- DB
-  TM[etdcheck-cleanup.timer hourly] --- DB
+  U[Browser] -->|HTTPS| WS[Apache 2.4<br/>datalab.unza.zm<br/>etdcheck.conf]
+  WS -->|/apps/etd-compliance/ static| O[/opt/etdcheck/www]
+  WS -->|/apps/etd-compliance/api/ proxy| UV[etdcheck-api.service<br/>uvicorn 127.0.0.1:8003]
+  UV --- DB[(/var/lib/etdcheck<br/>jobs.sqlite3 + jobs/<br/>mode 0700)]
+  WK[etdcheck-worker.service<br/>+ LibreOffice for DOCX] --- DB
+  TM[etdcheck-cleanup.timer<br/>every 15 minutes] --- DB
+  WS -.->|same virtual host| DR[Drupal site, Road Condition Monitor, Pothole Labelling]
 ```
-Server needs Python 3.11+, `pip install -e ".[api]"`, libreoffice-writer (ideally ttf-mscorefonts-installer). Upload limits at the web server must allow 50 MB per file (decision on the request cap in session 09).
+Server: `datalab` (Ubuntu 26.04.1 LTS, 1 core, 1.9 GB memory, Apache 2.4.66, Python 3.14.4, LibreOffice 26.2), reached from the laptop with the DataLab website project's `access/ssh.sh` (user `claude-ops`, sudo). Files: `deploy/apache/etdcheck.conf`, `deploy/systemd/`, `deploy/install.sh`, `deploy/README.md`. Linked from https://datalab.unza.zm/apps (Drupal node 97). Decisions D16 to D19.
 
 ## 9. Security and privacy
-Unguessable job ids (128 bits) are the only access control (NFR-2); file names are sanitised; types are sniffed from bytes; uploads larger than 50 MB are cut off while streaming; all job data is deleted after 24 hours (NFR-1); CORS only for development; the annotated PDF and page images are served only for finished files of an existing job.
+Unguessable job ids (128 bits) are the only access control (NFR-2); file names are sanitised; types are sniffed from bytes; uploads larger than 50 MB per file or 200 MB per check are cut off while streaming and nothing of them is kept (D17); on the server the data folder is private to the `etdcheck` user and job pages and the API are marked noindex (D16, D19); all job data is deleted after 24 hours (NFR-1); CORS only for development; the annotated PDF and page images are served only for finished files of an existing job.
 
 ## 10. Requirements traceability
 
@@ -204,3 +219,6 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-28 to FR-35, NFR-5 | D12 | web/src/components/DocumentView.tsx, lib/issues.ts | web/tests/issues.test.ts, Playwright walk-through |
 | FR-36 to FR-40, FR-43, NFR-4 | D13, D14 | annotate.py, api.py | test_annotate.py, test_api.py::test_annotated_pdf_download |
 | NFR-14 | D15 | docs/ | review at each commit |
+| FR-44, NFR-1, NFR-13, NFR-15 | D16 to D19 | deploy/ | live smoke test, session 09 (docs/mockups/0.7.0-deployment_built/shots09.py) |
+| FR-45 | D9 | web/src/app/about/page.tsx, about/counts.json | test_coverage.py::test_about_page_counts_match_the_profile |
+| FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

@@ -1,0 +1,12 @@
+# /etc/systemd/system/etdcheck-cleanup.timer
+# Every 15 minutes, so nothing outlives the 24-hour promise by more than a quarter of an hour (NFR-1).
+[Unit]
+Description=ETD Compliance Checker clean-up every 15 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=15min
+Persistent=true
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,29 @@
+# /etc/systemd/system/etdcheck-worker.service
+[Unit]
+Description=ETD Compliance Checker worker (one check at a time; LibreOffice for Word files)
+After=network.target
+
+[Service]
+User=etdcheck
+Group=etdcheck
+Environment=ETDCHECK_DATA=/var/lib/etdcheck
+Environment=HOME=/var/lib/etdcheck
+StateDirectory=etdcheck
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/etdcheck/venv/bin/python -m etdcheck.worker
+Restart=always
+RestartSec=5
+Nice=19
+CPUWeight=20
+IOSchedulingClass=idle
+MemoryHigh=750M
+MemoryMax=900M
+OOMScoreAdjust=900
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

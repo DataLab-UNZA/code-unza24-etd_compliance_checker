@@ -14,7 +14,10 @@ export interface Rules { profile: string; title: string; programmes: string[]; c
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     let detail = `${res.status} ${res.statusText}`;
-    try { detail = (await res.json()).detail ?? detail; } catch { /* not JSON */ }
+    try { detail = (await res.json()).detail ?? detail; } catch {
+      // not JSON: the web server answered (e.g. Apache's 413 page when the upload is over its limit)
+      if (res.status === 413) detail = "The upload is too large: up to 50 MB per file and 200 MB together. Check the files in smaller groups.";
+    }
     throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
   }
   return res.json() as Promise<T>;

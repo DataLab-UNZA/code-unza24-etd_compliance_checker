@@ -117,6 +117,14 @@ def test_too_large_upload_is_rejected_and_removed(env, monkeypatch, thesis_pdf):
     assert store.claim_next() is None  # the accepted first file was rolled back too
 
 
+def test_too_large_together_is_rejected_and_removed(env, monkeypatch, thesis_pdf):
+    client, store, _ = env
+    monkeypatch.setattr(api_mod, "MAX_TOTAL", len(thesis_pdf) + 10)
+    r = _post(client, [("a.pdf", thesis_pdf, "application/pdf"), ("b.pdf", thesis_pdf, "application/pdf")])
+    assert r.status_code == 413 and "200 MB" in r.json()["detail"]
+    assert not [d for d in (store.root / "jobs").iterdir()]
+
+
 def test_unknown_job(env):
     client, _, _ = env
     assert client.get("/jobs/does-not-exist-at-all").status_code == 404

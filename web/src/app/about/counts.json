@@ -1,0 +1,101 @@
+{
+ "profile": "unza-2024",
+ "categories": [
+  {
+   "id": "PRE",
+   "name": "Preliminaries and order",
+   "clause": "25.1",
+   "checked": 3,
+   "manual": 1,
+   "pending": 0
+  },
+  {
+   "id": "TTL",
+   "name": "Title page",
+   "clause": "25.1(a)",
+   "checked": 7,
+   "manual": 0,
+   "pending": 0
+  },
+  {
+   "id": "CPY",
+   "name": "Copyright page",
+   "clause": "25.1(b)",
+   "checked": 5,
+   "manual": 0,
+   "pending": 0
+  },
+  {
+   "id": "DEC",
+   "name": "Declaration",
+   "clause": "25.1(c)",
+   "checked": 3,
+   "manual": 0,
+   "pending": 1
+  },
+  {
+   "id": "ABS",
+   "name": "Abstract",
+   "clause": "25.1(d), 25.7",
+   "checked": 6,
+   "manual": 0,
+   "pending": 0
+  },
+  {
+   "id": "TXT",
+   "name": "Main text and end matter",
+   "clause": "25.2, 25.3, 26",
+   "checked": 3,
+   "manual": 0,
+   "pending": 0
+  },
+  {
+   "id": "LNG",
+   "name": "Language and style",
+   "clause": "25.4, 25.5",
+   "checked": 7,
+   "manual": 1,
+   "pending": 1
+  },
+  {
+   "id": "PRD",
+   "name": "Typography, spacing and margins",
+   "clause": "25.6.1–25.6.4",
+   "checked": 6,
+   "manual": 1,
+   "pending": 0
+  },
+  {
+   "id": "PAG",
+   "name": "Pagination",
+   "clause": "25.6.5",
+   "checked": 6,
+   "manual": 1,
+   "pending": 0
+  },
+  {
+   "id": "REF",
+   "name": "Referencing",
+   "clause": "25.8, Appendix A",
+   "checked": 4,
+   "manual": 0,
+   "pending": 0
+  },
+  {
+   "id": "LEN",
+   "name": "Length",
+   "clause": "3.4.3.3, 3.6.3, 3.8.7.1, 3.8.9.1",
+   "checked": 1,
+   "manual": 0,
+   "pending": 0
+  },
+  {
+   "id": "SUB",
+   "name": "Submission and binding",
+   "clause": "23.12",
+   "checked": 0,
+   "manual": 3,
+   "pending": 0
+  }
+ ]
+}

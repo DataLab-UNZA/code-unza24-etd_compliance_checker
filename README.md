@@ -7,10 +7,10 @@ section 25 (format), section 26 (PhD by cumulative publications) and the program
 It is a **pre-submission self-check** for students and a **batch tool** for research on
 repository-scale compliance. It reports clause by clause; it never "approves" a thesis.
 
-A [DataLab Research Group](https://datalab.unza.zm) project. Planned web app:
-https://datalab.unza.zm/apps/etd-compliance/
+A [DataLab Research Group](https://datalab.unza.zm) project. Web app (live since December 8, 2026):
+https://datalab.unza.zm/apps/etd-compliance/ (About page: /apps/etd-compliance/about/)
 
-## Status (v0.6.0)
+## Status (v0.7.0)
 
 | | |
 |---|---|
@@ -18,7 +18,8 @@ https://datalab.unza.zm/apps/etd-compliance/
 | Implemented | 51 rules. Typography and pagination: PRD-01/02/03/04/05/06, PAG-01/02/03/04/06/07. Structure: PRE-01/02/04, ABS-01/02/03/04/06, TXT-01/02/03, LEN-01. Title, copyright and declaration (fuzzy wording): TTL-01 to TTL-07, CPY-01 to CPY-05, DEC-01/02/04, ABS-05. Referencing: REF-01 to REF-04. Language: LNG-01/02/05/06/07/08/09 |
 | Self-confirm | 7 manual rules (paper, binding, gazetteers, ...) are listed for the student to confirm |
 | Pending | 2 rules (DEC-03, LNG-04: optional LLM layer), reported as `not_implemented` (never silently skipped); see `etdcheck rules --pending` |
-| Web | FastAPI service with a SQLite job queue and one worker process; Next.js static front end (upload, grouped results, page viewer with the region boxed, "Needs your check" tick list, batch table with CSV/JSON download, print summary) and a Turnitin-style document view (whole thesis, numbered highlights, issue panel linked both ways, layer toggles, bottom sheet on phones). Uploads are deleted after 24 hours |
+| Web | FastAPI service with a SQLite job queue and one worker process; Next.js static front end (upload, grouped results, page viewer with the region boxed, "Needs your check" tick list, batch table with CSV/JSON download, print summary), an About page and a Turnitin-style document view (whole thesis, numbered highlights, issue panel linked both ways, layer toggles, bottom sheet on phones). Up to 20 files, 50 MB each and 200 MB together, per check. Uploads are deleted after 24 hours |
+| Deployment | Apache + systemd on the DataLab server (API, worker, clean-up timer every 15 minutes); see `deploy/README.md` |
 | Annotated PDF | The thesis with every fail/warning marked (highlight or rectangle, numbered flag in the margin, a note per issue with rule, clause, message and fix) and a "Compliance summary" cover page; from the web page (follows the layers shown), the API or `etdcheck check --annotate` |
 | Input | Digital PDF and DOCX. Scanned PDFs are reported as not checkable. DOCX is rendered to PDF with LibreOffice (headless) so every rule runs on one path, and the settings declared in the file (section page size and margins, body font, size and line spacing) decide PRD-01 to PRD-06 and ABS-04; reports note that LibreOffice may lay out slightly differently from Word |
 

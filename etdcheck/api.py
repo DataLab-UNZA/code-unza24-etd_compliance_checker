@@ -1,7 +1,7 @@
 """HTTP API for the web front end: uvicorn etdcheck.api:app
 
 Routes are relative to the API root; on the server nginx maps /apps/etd-compliance/api/ to it.
-  POST /jobs                              1..20 PDF/DOCX files (<= 50 MB each), programme, profile
+  POST /jobs                              1..20 PDF/DOCX files (<= 50 MB each, <= 200 MB together), programme, profile
   GET  /jobs/{job}                        status of each file; report + page sizes once done
   GET  /jobs/{job}/files/{file}/pages/{index}.png   page render (index is 0-based, as in evidence)
   GET  /jobs/{job}/files/{file}/annotated.pdf?statuses=fail,warning&categories=TTL,PRD
@@ -34,6 +34,7 @@ from .report import batch_csv
 
 MAX_BYTES = 50 * 1024 * 1024
 MAX_FILES = 20
+MAX_TOTAL = 200 * 1024 * 1024  # per check; the web server refuses larger requests (NFR-13, session 09)
 DPI = 110
 CHUNK = 1024 * 1024
 
@@ -121,6 +122,7 @@ def create_app(store: Store | None = None) -> FastAPI:
             raise HTTPException(422, f"At most {MAX_FILES} files per check")
         job_id = store.create_job(programme, profile)
         out = []
+        total = 0
         try:
             for seq, up in enumerate(files):
                 name = _safe_name(up.filename)
@@ -129,8 +131,11 @@ def create_app(store: Store | None = None) -> FastAPI:
                 with open(tmp, "wb") as fh:
                     while chunk := await up.read(CHUNK):
                         size += len(chunk)
+                        total += len(chunk)
                         if size > MAX_BYTES:
                             raise HTTPException(413, f"{name} is larger than 50 MB")
+                        if total > MAX_TOTAL:
+                            raise HTTPException(413, "The files together are larger than 200 MB; check them in smaller groups")
                         fh.write(chunk)
                 fmt = _sniff(tmp)
                 if fmt is None:

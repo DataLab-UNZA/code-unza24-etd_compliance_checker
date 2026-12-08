@@ -6,15 +6,16 @@
 | Document | SRS, structured per ISO/IEC/IEEE 29148:2018 |
 | Product | ETD Compliance Checker (`etdcheck`), DataLab Research Group, University of Zambia |
 | Repository | DataLab-UNZA/code-unza24-etd_compliance_checker |
-| Planned address | https://datalab.unza.zm/apps/etd-compliance/ |
+| Address | https://datalab.unza.zm/apps/etd-compliance/ (live since December 8, 2026) |
 | Owner | Lighton Phiri (Principal Investigator) |
-| Current version | 1.0, December 8, 2026 (software v0.6.0). Next FR-49, next NFR-15. |
+| Current version | 1.1, December 8, 2026 (software v0.7.0). Next FR-50, next NFR-16. |
 
 ## Change history
 
 | Version | Date | Change |
 |---|---|---|
 | 1.0 | December 8, 2026 | Session 08: first version, written after the fact from the decisions of tool sessions 02 to 08 (the approved architecture and development plan, the rule catalogue and the build notes) so that from now on every change is recorded here. FR-1 to FR-48, NFR-1 to NFR-14. Requirements met by v0.1.0 to v0.6.0 are marked with the version that met them. |
+| 1.1 | December 8, 2026 | Session 09: deployed on the DataLab server (Apache, systemd); FR-44 and FR-45 met; FR-49 (200 MB per check) added; NFR-1 clean-up timer every 15 minutes; NFR-13 upload limits decided; NFR-15 (shared-server resource limits) added. Software v0.7.0. |
 
 How this document is kept: every session that adds or changes behaviour adds requirements here (next free number, who decided and when, the version that meets it) and a line in this change history, in the same commit as the code. Requirements are never renumbered; a dropped requirement is struck through with the reason.
 
@@ -124,11 +125,12 @@ Priorities use MoSCoW: M = must, S = should, C = could, W = won't in version 1. 
 | FR-41 | A Word file's annotated PDF marks the LibreOffice rendering and says so on the cover (plan approved, December 8, 2026). | M | 0.6.0 |
 | FR-42 | CLI `etdcheck check --annotate OUT.pdf [--layers fail,warning]` writes the annotated PDF (plan approved, December 8, 2026). | S | 0.6.0 |
 | FR-43 | Summary page buttons "View in document", "Download annotated PDF" and "Print summary"; a "Marked PDF" link per file in the batch table (plan approved, December 8, 2026). | M | 0.6.0 |
-| FR-44 | Deployment at https://datalab.unza.zm/apps/etd-compliance/ with the API under /apps/etd-compliance/api/ (plan, December 7, 2026). | M | planned (session 09) |
-| FR-45 | An About page: what the checker checks, which regulations, that it does not approve a thesis, and the privacy policy (plan section 5, December 7, 2026). | S | planned (session 09) |
+| FR-44 | Deployment at https://datalab.unza.zm/apps/etd-compliance/ with the API under /apps/etd-compliance/api/ (plan, December 7, 2026; deployment plan approved by Lighton, December 8, 2026). | M | 0.7.0 |
+| FR-45 | An About page: what the checker checks, which regulations, that it does not approve a thesis, and the privacy policy (plan section 5, December 7, 2026; mock-up 0.7.0 r1 approved by Lighton, December 8, 2026). Linked from the header of every page and from the DataLab Apps page (Lighton, December 8, 2026). Its rule counts follow the profile (tested). | S | 0.7.0 |
 | FR-46 | A profile for the March 2015 regulations (unza-2015) selectable for older theses (session 02, December 7, 2026). | S | planned |
 | FR-47 | Optional LLM layer behind a flag for DEC-03 and LNG-04, using free open-weight models only, off in the deployed tool (Lighton, December 7, 2026). | C | planned |
 | FR-48 | Repository batch run over a sample of UNZA theses for the paper track (plan, December 7, 2026). | S | planned |
+| FR-49 | A check is refused, with nothing kept, when its files together exceed 200 MB; the upload page warns before sending and explains the web server's refusal in plain words (Lighton approved, December 8, 2026). | M | 0.7.0 |
 
 ### 3.2 Rule requirements
 The 60 rules of `etdcheck/profiles/unza-2024.yaml` are requirements of this SRS by reference (reference 5): their ids, clauses, text, check types, severities, programmes and fixes are the specification of what is checked. Status at v0.6.0: 51 implemented, 7 manual (self-confirm), 2 pending (DEC-03, LNG-04; FR-47). Sections: PRE Preliminaries and order (25.1); TTL Title page (25.1(a)); CPY Copyright page (25.1(b)); DEC Declaration (25.1(c)); ABS Abstract (25.1(d), 25.7); TXT Main text and end matter (25.2, 25.3, 26); LNG Language and style (25.4, 25.5); PRD Typography, spacing and margins (25.6.1 to 25.6.4); PAG Pagination (25.6.5); REF Referencing (25.8, Appendix A); LEN Length (3.4.3.3, 3.6.3, 3.8.7.1, 3.8.9.1); SUB Submission and binding (self-confirm). A change to rule text requires a brief to the paper track.
@@ -137,7 +139,7 @@ The 60 rules of `etdcheck/profiles/unza-2024.yaml` are requirements of this SRS 
 
 | ID | Requirement (who decided, date) | Priority | Met |
 |---|---|---|---|
-| NFR-1 | Privacy: uploads, renders, page images, reports and annotated PDFs are deleted 24 hours after upload by a clean-up command run from a timer; nothing is kept for research (plan, December 7, 2026). | M | 0.5.0 (timer: session 09) |
+| NFR-1 | Privacy: uploads, renders, page images, reports and annotated PDFs are deleted 24 hours after upload by a clean-up command run from a timer every 15 minutes (so nothing outlives 24 hours by more than a quarter of an hour; Lighton approved, December 8, 2026); the data folder is readable only by the service user; nothing is kept for research (plan, December 7, 2026). | M | 0.5.0 (timer and folder permissions: 0.7.0) |
 | NFR-2 | No accounts; a job is reached only through its random 128-bit id (session 07, December 8, 2026). | M | 0.5.0 |
 | NFR-3 | A typical thesis is checked in under a minute on the server (1 to 3 s each in the sandbox) (plan, December 7, 2026). | M | 0.5.0 |
 | NFR-4 | Each page image is rendered once (110 dpi) and cached; each annotated PDF is built once per layer set and cached (sessions 07, 08). | S | 0.6.0 |
@@ -149,8 +151,9 @@ The 60 rules of `etdcheck/profiles/unza-2024.yaml` are requirements of this SRS 
 | NFR-10 | Tests: synthetic compliant and violating PDFs and DOCX per rule, regression on real ETDs, API tests, web logic tests; all pass before a commit (plan, December 7, 2026). | M | 0.1.0 |
 | NFR-11 | British English in the interface and documents. | M | 0.5.0 |
 | NFR-12 | Same visual style as Road Condition Monitor so DataLab apps look alike (session 07). | S | 0.5.0 |
-| NFR-13 | Upload limits: 50 MB per file, 20 files per job; the web server limit to be set at deployment (session 07; decision for session 09). | M | 0.5.0 |
+| NFR-13 | Upload limits: 50 MB per file, 20 files and 200 MB per check (FR-49), enforced by the API; Apache refuses requests over 210 MB as a backstop (session 07; decided with Lighton, December 8, 2026: the server is too small for 1 GB uploads, and 20 typical theses of 2 to 15 MB still fit). | M | 0.7.0 |
 | NFR-14 | Documentation: this SRS, the SDD and the mock-up record (docs/MOCKUPS.md) are updated in the same commit as each change; mock-ups are shown to Lighton before a new screen is built (Lighton, December 8, 2026). | M | 0.6.0 |
+| NFR-15 | Shared server: the checker must not starve the DataLab website or the other apps on the 1-core, 2 GB server. The API and the worker run at the lowest CPU and I/O priority with memory caps (API 600 MB, worker 900 MB including LibreOffice) and are the first to be stopped under memory pressure; one check runs at a time (session 09, December 8, 2026). | M | 0.7.0 |
 
 ## 4. Verification
 Each FR and NFR is verified by the tests named in SDD section 10 (traceability) and, for screens, by the built-screen captures in `docs/mockups/` (see docs/MOCKUPS.md).

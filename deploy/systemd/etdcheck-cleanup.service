@@ -1,0 +1,18 @@
+# /etc/systemd/system/etdcheck-cleanup.service (started by etdcheck-cleanup.timer)
+[Unit]
+Description=ETD Compliance Checker clean-up: delete checks older than 24 hours
+
+[Service]
+Type=oneshot
+User=etdcheck
+Group=etdcheck
+Environment=ETDCHECK_DATA=/var/lib/etdcheck
+StateDirectory=etdcheck
+StateDirectoryMode=0700
+UMask=0077
+ExecStart=/opt/etdcheck/venv/bin/python -m etdcheck.worker --cleanup
+Nice=19
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true

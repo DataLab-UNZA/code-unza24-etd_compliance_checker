@@ -48,3 +48,22 @@ def test_registry_has_no_unknown_rules():
 def test_full_coverage(profile):
     prof = load_profile(profile)
     assert all(r.check == "manual" or r.id in REGISTRY for r in prof.rules)
+
+
+def test_about_page_counts_match_the_profile():
+    """web/src/app/about/counts.json (the About page table) must follow the profile and REGISTRY."""
+    import json
+    from pathlib import Path
+
+    prof = load_profile("unza-2024")
+    shown = json.loads((Path(__file__).parents[1] / "web/src/app/about/counts.json").read_text(encoding="utf-8"))
+    assert shown["profile"] == "unza-2024"
+    assert [c["id"] for c in shown["categories"]] == [c["id"] for c in prof.categories]
+    for c in shown["categories"]:
+        rs = [r for r in prof.rules if r.id.startswith(c["id"] + "-")]
+        expected = (
+            sum(r.id in REGISTRY for r in rs),
+            sum(r.check == "manual" for r in rs),
+            sum(r.check != "manual" and r.id not in REGISTRY for r in rs),
+        )
+        assert (c["checked"], c["manual"], c["pending"]) == expected, f"About page counts for {c['id']} are out of date"

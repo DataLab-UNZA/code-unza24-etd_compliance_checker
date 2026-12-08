@@ -8,5 +8,9 @@ From session 09 on, a mock-up of any new or changed screen is shown to Lighton a
 |---|---|---|---|---|
 | 0.5.0 | — | — (plan shared in text, session 07) | not kept (captured in the session only) | FR-17 to FR-26 |
 | 0.6.0 | `0.6.0-document_view_built` | — (plan shared in text and approved, session 08; modelled on Turnitin Feedback Studio) | 11: summary, document view, issue clicked, flag clicked with note, layers (margins only), next issue in filtered view, phone, phone bottom sheet, batch table with Marked PDF, PhD thesis, Word file | FR-20, FR-25, FR-27 to FR-35, FR-40, FR-43 |
+| 0.7.0 | `0.7.0-about_page` | `mockup-0.7.0-about_page_r1.html` (+ `-desktop.png`, `-phone.png`): About page. Shown to Lighton and approved, December 8, 2026 (built as drawn; the approval line names "examiners and the University" rather than an office) | — | FR-45 |
+| 0.7.0 | `0.7.0-deployment_built` | — (deployment plan shared in text and approved, December 8, 2026) | 8, captured on the live site https://datalab.unza.zm/apps/etd-compliance/ with `shots09.py`: upload, About (full page), summary (PhD unza-9165), document view, batch (unza-7245, unza-9276, unza-9382), DOCX document view, About on a phone, DataLab Apps page entry | FR-17, FR-20 to FR-45, FR-49 |
+
+Annotated PDF from the live site (0.7.0, unza-9165, 225 pages, 170 marks): sent to Lighton in session 09 as `etdcheck09-annotated_live-unza-9165.pdf`, not committed.
 
 Annotated PDF sample for 0.6.0 (not committed, as it is a real thesis): sent to Lighton in session 08 as `etdcheck08-annotated_sample-unza-9165.pdf`.

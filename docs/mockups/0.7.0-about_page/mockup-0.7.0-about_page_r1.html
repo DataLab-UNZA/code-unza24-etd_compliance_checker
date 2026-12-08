@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mock-up 0.7.0 r1 · About · ETD Compliance Checker</title>
+<style>
+  :root { --ink:#0f172a; --paper:#f8fafc; --parchment:#f1f5f9; --rust:#ea580c; --muted:#64748b; --rule:#e2e8f0; --brand:#0f766e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 Inter, ui-sans-serif, system-ui, "Segoe UI", Roboto, Ubuntu, Arial, sans-serif; }
+  nav { position:sticky; top:0; height:56px; background:var(--ink); color:#fff; display:flex; align-items:center; gap:12px; padding:0 20px; z-index:5; }
+  .logo { display:grid; place-items:center; width:32px; height:32px; border-radius:8px; background:var(--rust); font-weight:700; font-size:14px; }
+  .name { font-weight:600; letter-spacing:-.01em; }
+  .group { color:#94a3b8; font-size:14px; border-left:1px solid #334155; padding-left:12px; margin-left:4px; }
+  .navlinks { margin-left:auto; display:flex; gap:20px; font-size:14px; }
+  .navlinks a { color:#cbd5e1; text-decoration:none; }
+  .navlinks a.on { color:#fff; border-bottom:2px solid var(--rust); padding-bottom:16px; margin-bottom:-18px; }
+  main { max-width:768px; margin:0 auto; padding:48px 16px; }
+  h1 { font-size:30px; font-weight:600; letter-spacing:-.02em; margin:0; }
+  .lead { color:var(--muted); margin-top:8px; }
+  h2 { font-size:19px; font-weight:600; margin:36px 0 8px; }
+  p { margin:8px 0; }
+  a { color:var(--brand); }
+  .callout { margin-top:24px; border:1px solid #fed7aa; background:#fff7ed; border-radius:12px; padding:14px 16px; display:flex; gap:12px; }
+  .callout b { display:block; }
+  .callout .i { flex:none; width:24px; height:24px; border-radius:50%; background:var(--rust); color:#fff; display:grid; place-items:center; font-weight:700; font-size:14px; }
+  table { width:100%; border-collapse:collapse; background:#fff; border:1px solid var(--rule); border-radius:12px; overflow:hidden; font-size:14px; box-shadow:0 1px 2px rgba(15,23,42,.06),0 1px 3px rgba(15,23,42,.08); }
+  th, td { text-align:left; padding:8px 12px; border-bottom:1px solid var(--rule); vertical-align:top; }
+  th { background:var(--parchment); font-weight:600; font-size:13px; }
+  td.n { text-align:center; width:76px; }
+  tr:last-child td { border-bottom:none; }
+  tfoot td { font-weight:600; background:var(--parchment); }
+  .muted { color:var(--muted); }
+  .cards { display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:12px; }
+  .card { background:#fff; border:1px solid var(--rule); border-radius:12px; padding:14px 16px; font-size:15px; }
+  .card h3 { margin:0 0 4px; font-size:15px; }
+  ul { padding-left:20px; margin:8px 0; }
+  li { margin:4px 0; }
+  .cta { display:inline-block; margin-top:28px; background:var(--brand); color:#fff; text-decoration:none; padding:12px 24px; border-radius:8px; font-weight:500; }
+  footer { font-size:12px; color:var(--muted); text-align:center; padding:16px; }
+  @media (max-width:640px) { .group { display:none; } .cards { grid-template-columns:1fr; } main { padding-top:32px; } h1 { font-size:24px; } }
+</style>
+</head>
+<body>
+<nav>
+  <span class="logo">EC</span><span class="name">ETD Compliance Checker</span>
+  <span class="group">DataLab Research Group</span>
+  <div class="navlinks"><a href="#">New check</a><a href="#" class="on">About</a></div>
+</nav>
+<main>
+  <h1>About the checker</h1>
+  <p class="lead">A free self-check for postgraduate students and supervisors at the University of Zambia. Upload a thesis or dissertation and see, page by page, where it departs from the format requirements before you submit it.</p>
+
+  <div class="callout"><span class="i">!</span><div><b>It does not approve a thesis.</b>The checker looks only at format, layout and the required parts. A clean report is not clearance: examiners and the Directorate of Postgraduate Studies decide whether a thesis is accepted, and they judge its content, which this tool does not read for meaning.</div></div>
+
+  <h2>Which regulations</h2>
+  <p>The University of Zambia <em>Regulations and Guidelines for Postgraduate Studies</em> (February 2024): sections 25 (format of theses and dissertations) and 26 (end matter), Appendix A (referencing) and the word limits for each programme type (3.4.3.3, 3.6.3, 3.8.7.1 and 3.8.9.1).</p>
+
+  <h2>What it checks</h2>
+  <p>60 requirements in 12 groups. 51 are checked automatically; 7 cannot be seen in a file (binding, paper, signatures and so on) and are listed for you to tick off; 2 that need a reading of the text are not checked yet.</p>
+  <table>
+    <thead><tr><th>Group</th><th>Clause</th><th class="n">Checked</th><th class="n">You check</th></tr></thead>
+    <tbody>
+      <tr><td>Preliminaries and order</td><td>25.1</td><td class="n">3</td><td class="n">1</td></tr>
+      <tr><td>Title page</td><td>25.1(a)</td><td class="n">7</td><td class="n">–</td></tr>
+      <tr><td>Copyright page</td><td>25.1(b)</td><td class="n">5</td><td class="n">–</td></tr>
+      <tr><td>Declaration</td><td>25.1(c)</td><td class="n">3</td><td class="n">–</td></tr>
+      <tr><td>Abstract</td><td>25.1(d), 25.7</td><td class="n">6</td><td class="n">–</td></tr>
+      <tr><td>Main text and end matter</td><td>25.2, 25.3, 26</td><td class="n">3</td><td class="n">–</td></tr>
+      <tr><td>Language and style</td><td>25.4, 25.5</td><td class="n">7</td><td class="n">1</td></tr>
+      <tr><td>Typography, spacing and margins</td><td>25.6.1–25.6.4</td><td class="n">6</td><td class="n">1</td></tr>
+      <tr><td>Pagination</td><td>25.6.5</td><td class="n">6</td><td class="n">1</td></tr>
+      <tr><td>Referencing</td><td>25.8, Appendix A</td><td class="n">4</td><td class="n">–</td></tr>
+      <tr><td>Length</td><td>3.4.3.3, 3.6.3, 3.8.7.1, 3.8.9.1</td><td class="n">1</td><td class="n">–</td></tr>
+      <tr><td>Submission and binding</td><td>23.12</td><td class="n">–</td><td class="n">3</td></tr>
+    </tbody>
+    <tfoot><tr><td colspan="2">Total (plus 2 not yet checked)</td><td class="n">51</td><td class="n">7</td></tr></tfoot>
+  </table>
+
+  <h2>How to read the results</h2>
+  <div class="cards">
+    <div class="card"><h3>Summary</h3>Each group, with fails first, the clause, what was found and a one-line fix.</div>
+    <div class="card"><h3>Document view</h3>The whole thesis with numbered marks on the pages, linked to the list of issues.</div>
+    <div class="card"><h3>Annotated PDF</h3>Your file with the same marks and a note per issue, to keep or send to a supervisor.</div>
+    <div class="card"><h3>Batch</h3>Up to 20 files at once, with a table you can download as CSV or JSON.</div>
+  </div>
+  <p class="muted" style="font-size:14px;margin-top:12px">Results are as good as the file. Scanned PDFs (pictures of pages) give only a few checks. Word files are converted to PDF with LibreOffice first, so line breaks and page numbers can differ slightly from Word's.</p>
+
+  <h2>Privacy</h2>
+  <ul>
+    <li>Your files, the page images, the reports and the annotated PDFs are deleted automatically 24 hours after upload.</li>
+    <li>Nothing is kept, read by people or used for research or to train any model. No account is needed.</li>
+    <li>The checking runs on the DataLab server at the University of Zambia; files are not sent to any outside service.</li>
+    <li>Anyone with the link to your results can open them until they are deleted, so share it only with your supervisor.</li>
+  </ul>
+
+  <h2>Who made it</h2>
+  <p>The <a href="https://datalab.unza.zm">DataLab Research Group</a>, Department of Computing and Informatics, University of Zambia. It grew out of a 2024 undergraduate capstone project, <a href="https://datalab.unza.zm/publications/85">Automatic Electronic Thesis and Dissertation Guidelines Verification</a>, and was rebuilt from scratch in 2026 to cover every format requirement. It uses fixed rules, not artificial intelligence, so the same file always gets the same report.</p>
+  <p>Found a wrong result? Email <a href="mailto:lighton.phiri@unza.ac.zm">lighton.phiri@unza.ac.zm</a> with the rule number (for example TTL-03) and the page.</p>
+
+  <a class="cta" href="#">Check a thesis</a>
+</main>
+<footer>A self-check against the format regulations; it does not approve a thesis. Files are deleted 24 hours after upload.</footer>
+</body>
+</html>

@@ -7,6 +7,7 @@ import { PROGRAMMES, formatBytes } from "@/lib/group";
 
 const MAX_BYTES = 50 * 1024 * 1024;
 const MAX_FILES = 20;
+const MAX_TOTAL = 200 * 1024 * 1024;
 const OK = /\.(pdf|docx)$/i;
 
 export default function UploadPage() {
@@ -22,6 +23,8 @@ export default function UploadPage() {
     !OK.test(f.name) ? [`${f.name}: only PDF and Word (.docx) files can be checked`] : f.size > MAX_BYTES ? [`${f.name}: larger than 50 MB`] : [],
   );
   if (files.length > MAX_FILES) problems.push(`At most ${MAX_FILES} files per check (you chose ${files.length})`);
+  const total = files.reduce((n, f) => n + f.size, 0);
+  if (total > MAX_TOTAL) problems.push(`The files come to ${formatBytes(total)}; up to 200 MB can be checked at once, so check them in smaller groups`);
   const ready = files.length > 0 && programme && problems.length === 0 && !busy;
 
   const add = (list: FileList | null) => {
@@ -63,7 +66,7 @@ export default function UploadPage() {
       >
         <input ref={input} type="file" accept=".pdf,.docx" multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
         <p className="font-medium">Drop PDF or Word files here, or click to choose</p>
-        <p className="text-sm text-muted mt-1">Up to {MAX_FILES} files, 50 MB each. Supervisors can check a whole cohort at once.</p>
+        <p className="text-sm text-muted mt-1">Up to {MAX_FILES} files, 50 MB each and 200 MB together. Supervisors can check a whole cohort at once.</p>
       </div>
 
       {files.length > 0 && (
