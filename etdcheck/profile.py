@@ -34,6 +34,7 @@ class RuleSpec:
     params: dict = field(default_factory=dict)
     status: str = "implementable"
     notes: str = ""
+    fix: str = ""  # one-line "how to fix" shown to students
 
     @property
     def category(self) -> str:
@@ -87,6 +88,7 @@ def load_profile(name_or_path: str = "unza-2024") -> Profile:
                 params=r.get("params") or {},
                 status=r.get("status", "implementable"),
                 notes=r.get("notes", ""),
+                fix=r.get("fix", ""),
             )
         )
     prof = raw["profile"]

@@ -15,3 +15,9 @@ results*.jsonl
 *.csv
 .env
 node_modules/
+# web service data (uploads, reports; deleted after 24 h)
+var/
+# web front end build output
+web/out/
+web/.next/
+web/*.tsbuildinfo

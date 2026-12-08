@@ -9,6 +9,7 @@
 #   id        stable rule id: <category>-<nn>; never reused once published
 #   clause    clause number exactly as printed in the regulations
 #   text      requirement, paraphrased tightly from the clause (quote marks = verbatim wording)
+#   fix       one-line "how to fix" shown to students in the web UI (added December 8, 2026)
 #   modality  shall (mandatory) | should | preferred | may  -> drives default severity
 #   check     deterministic | fuzzy | llm | manual
 #               deterministic = read directly from PDF/DOCX structure (fonts, geometry, page labels, counts)
@@ -49,6 +50,7 @@ rules:
   - id: PRE-01
     clause: "25.1"
     text: Preliminaries appear in the order title page, copyright page, declaration, abstract, acknowledgements, table of contents, list of tables, list of figures/maps/illustrations, list of abbreviations and acronyms.
+    fix: "Reorder the preliminary pages: title, copyright, declaration, abstract, acknowledgements, contents, lists of tables, figures and abbreviations."
     modality: shall
     check: fuzzy
     inputs: [structure]
@@ -59,6 +61,7 @@ rules:
   - id: PRE-02
     clause: "25.1(e)-(i)"
     text: Each required preliminary section is present (acknowledgements, table of contents, list of tables, list of figures, list of abbreviations) when the document has tables/figures/abbreviations.
+    fix: "Add the missing preliminary section(s) named in the message."
     modality: shall
     check: fuzzy
     inputs: [structure, text]
@@ -67,6 +70,7 @@ rules:
   - id: PRE-03
     clause: "25.1(i)"
     text: Abbreviations referring only to the bibliography may be placed at the head of the bibliography instead.
+    fix: "If abbreviations only concern the bibliography, you may list them at the head of the bibliography instead."
     modality: may
     check: manual
     inputs: []
@@ -74,6 +78,7 @@ rules:
   - id: PRE-04
     clause: "25.1(f)-(h)"
     text: Table of contents, list of tables and list of figures match the actual headings and captions, with correct page numbers.
+    fix: "Regenerate the contents and lists from your headings and captions so titles and page numbers match the pages."
     modality: shall   # implied by the purpose of the lists
     check: deterministic
     inputs: [structure, pdf_page_labels]
@@ -84,6 +89,7 @@ rules:
   - id: TTL-01
     clause: "25.1(a)"
     text: Title page text blocks are placed at about 6 cm, 10 cm, 16 cm and 23 cm from the top of the page.
+    fix: "Move the title page blocks to about 6, 10, 16 and 23 cm from the top of the page."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry]
@@ -92,6 +98,7 @@ rules:
   - id: TTL-02
     clause: "25.1(a)"
     text: Title is centred and in capital letters.
+    fix: "Type the title in capital letters and centre every line of it."
     modality: shall
     check: deterministic
     inputs: [pdf_chars, pdf_geometry]
@@ -99,6 +106,7 @@ rules:
   - id: TTL-03
     clause: "25.1(a)"
     text: Title page has no page number.
+    fix: "Remove the page number from the title page (start a new section with numbering switched off)."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, pdf_page_labels]
@@ -106,6 +114,7 @@ rules:
   - id: TTL-04
     clause: "25.1(a)"
     text: Master's manuscripts are designated DISSERTATION and doctoral manuscripts THESIS.
+    fix: "Call a Master's work a DISSERTATION and a doctoral work a THESIS on the title page."
     modality: shall
     check: fuzzy
     inputs: [text, programme]
@@ -113,6 +122,7 @@ rules:
   - id: TTL-05
     clause: "25.1(a)"
     text: 'Title page carries "by" followed by the candidate''s name.'
+    fix: "Put \"by\" on its own line followed by your full name."
     modality: shall
     check: fuzzy
     inputs: [text]
@@ -120,6 +130,7 @@ rules:
   - id: TTL-06
     clause: "25.1(a)"
     text: 'Submission statement - "A Dissertation submitted to the University of Zambia in partial fulfilment of the requirements for the award of the degree of (degree) in (programme)" or "A Thesis submitted to the University of Zambia in fulfilment of the requirements of the degree of (degree) in (programme)".'
+    fix: "Copy the prescribed submission statement word for word, filling in only the degree and programme."
     modality: shall
     check: fuzzy
     inputs: [text, programme]
@@ -128,6 +139,7 @@ rules:
   - id: TTL-07
     clause: "25.1(a)"
     text: '"The University of Zambia" and the date as Month, Year appear at the foot of the title page.'
+    fix: "End the title page with \"The University of Zambia\" and the date as Month, Year (e.g. March 2026)."
     modality: shall
     check: fuzzy
     inputs: [text]
@@ -138,6 +150,7 @@ rules:
   - id: CPY-01
     clause: "25.1(b)"
     text: 'A copyright page carrying "© <year> by <name>. All rights reserved." is present.'
+    fix: "Add a copyright page reading \"© <year> by <your name>. All rights reserved.\""
     modality: shall
     check: fuzzy
     inputs: [text]
@@ -145,6 +158,7 @@ rules:
   - id: CPY-02
     clause: "25.1(b)"
     text: Copyright text is centred vertically and horizontally.
+    fix: "Centre the copyright text both horizontally and vertically on its page."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry]
@@ -152,6 +166,7 @@ rules:
   - id: CPY-03
     clause: "25.1(b)"
     text: Copyright page has no page number.
+    fix: "Remove the page number from the copyright page."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, pdf_page_labels]
@@ -159,6 +174,7 @@ rules:
   - id: CPY-04
     clause: "25.1(b)"
     text: Name on the copyright page matches the name on the title page.
+    fix: "Spell your name on the copyright page exactly as on the title page."
     modality: must
     check: fuzzy
     inputs: [text]
@@ -166,6 +182,7 @@ rules:
   - id: CPY-05
     clause: "25.1(b)"
     text: Copyright year matches the year on the title page.
+    fix: "Use the same year on the copyright page as on the title page."
     modality: shall   # implied; template shows "© 2024"
     check: deterministic
     inputs: [text]
@@ -175,6 +192,7 @@ rules:
   - id: DEC-01
     clause: "25.1(c)"
     text: A declaration is present stating the work is the student's own and has not previously been submitted for a degree, diploma or other qualification at this or any other university.
+    fix: "Use a declaration stating the work is your own and has not been submitted for any qualification at this or any other university."
     modality: shall
     check: fuzzy
     inputs: [text]
@@ -183,6 +201,7 @@ rules:
   - id: DEC-02
     clause: "25.1(c)"
     text: Declaration is signed (signature image or signature line with name and date).
+    fix: "Sign the declaration, with your name and the date."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry]
@@ -191,6 +210,7 @@ rules:
   - id: DEC-03
     clause: "25.1(c)"
     text: If published work or the candidate's other work is incorporated, the declaration says so.
+    fix: "If the thesis includes your published or other work, say so in the declaration."
     modality: shall
     check: llm
     inputs: [text, structure]
@@ -198,6 +218,7 @@ rules:
   - id: DEC-04
     clause: "none in 2024 (2015 s27 required it)"
     text: Certificate of Approval page (examiners' signatures). No longer listed in the 2024 preliminaries.
+    fix: "The 2024 regulations no longer list a Certificate of Approval; check with your school whether it is still required."
     modality: none
     check: fuzzy
     inputs: [text]
@@ -209,6 +230,7 @@ rules:
   - id: ABS-01
     clause: "25.1(d), 25.7(a)"
     text: Abstract is not more than 500 words.
+    fix: "Shorten the abstract to 500 words or fewer."
     modality: shall
     check: deterministic
     inputs: [structure, text]
@@ -217,6 +239,7 @@ rules:
   - id: ABS-02
     clause: "25.1(d), 25.7(a)"
     text: Abstract is one page in length.
+    fix: "Make the abstract fit on one page."
     modality: shall
     check: deterministic
     inputs: [structure, pdf_page_labels]
@@ -226,6 +249,7 @@ rules:
   - id: ABS-03
     clause: "25.1(d)"
     text: Abstract is a single paragraph.
+    fix: "Merge the abstract into a single paragraph."
     modality: must
     check: deterministic
     inputs: [structure, pdf_geometry, docx_styles]
@@ -233,6 +257,7 @@ rules:
   - id: ABS-04
     clause: "25.1(d), 25.7(b)"
     text: Abstract is single-spaced.
+    fix: "Set the abstract to single line spacing."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, docx_styles]
@@ -240,6 +265,7 @@ rules:
   - id: ABS-05
     clause: "25.7(b)"
     text: Abstract carries a heading indicating the author and title.
+    fix: "Head the abstract with your name and the title of the work."
     modality: should
     check: fuzzy
     inputs: [structure, text]
@@ -247,6 +273,7 @@ rules:
   - id: ABS-06
     clause: "25.7(a)"
     text: Abstract precedes the main text.
+    fix: "Place the abstract before the first chapter."
     modality: shall
     check: deterministic
     inputs: [structure]
@@ -256,6 +283,7 @@ rules:
   - id: TXT-01
     clause: "25.2"
     text: Main text is organised into chapters including Introduction, Literature Review, Methodology, Results, Discussion, Conclusion and Recommendations.
+    fix: "Organise the main text into the expected chapters (Introduction, Literature Review, Methodology, Results, Discussion, Conclusion and Recommendations) or their agreed equivalents."
     modality: shall
     check: fuzzy
     inputs: [structure]
@@ -265,6 +293,7 @@ rules:
   - id: TXT-02
     clause: "25.3"
     text: End matter contains references and appendices, after the main text.
+    fix: "Put the references and appendices after the last chapter."
     modality: shall
     check: fuzzy
     inputs: [structure]
@@ -272,6 +301,7 @@ rules:
   - id: TXT-03
     clause: "26"
     text: 'PhD by cumulative publications contains, in order - title, acknowledgement, contents, list of papers, abbreviations, abstract, introduction, aims of study, summaries of individual papers, methodological considerations, discussion, future work, references, appendix (the papers).'
+    fix: "Arrange a thesis by publications in the prescribed order, with the papers as the appendix."
     modality: shall
     check: fuzzy
     inputs: [structure]
@@ -282,6 +312,7 @@ rules:
   - id: LNG-01
     clause: "25.4"
     text: Written in formal British English (except sources and quotations).
+    fix: "Use British spelling (e.g. colour, analyse, programme) outside quotations and source titles."
     modality: shall
     check: deterministic
     inputs: [text]
@@ -290,6 +321,7 @@ rules:
   - id: LNG-02
     clause: "25.5(a)"
     text: Measurements use metric/SI units unless the context requires otherwise.
+    fix: "Express measurements in metric/SI units."
     modality: shall
     check: deterministic
     inputs: [text]
@@ -297,6 +329,7 @@ rules:
   - id: LNG-03
     clause: "25.5(b), (c)"
     text: Geographical and personal names follow the stated gazetteers and a standard biographical dictionary.
+    fix: "Check geographical and personal names against the prescribed gazetteers and a standard biographical dictionary."
     modality: shall
     check: manual
     inputs: []
@@ -304,6 +337,7 @@ rules:
   - id: LNG-04
     clause: "25.5(d)"
     text: Non-English words and phrases are italicised or underlined.
+    fix: "Italicise (or underline) non-English words and phrases."
     modality: shall
     check: llm
     inputs: [pdf_chars, text]
@@ -311,6 +345,7 @@ rules:
   - id: LNG-05
     clause: "25.5(e)"
     text: 'Numbers are written as words or figures but not both together (not "Ten (10)").'
+    fix: "Write a number once, as words or as figures, not both (\"ten\", not \"ten (10)\")."
     modality: shall
     check: deterministic
     inputs: [text]
@@ -319,6 +354,7 @@ rules:
   - id: LNG-06
     clause: "25.5(e)"
     text: In general, numbers up to ten are spelled out and numbers over ten written as figures.
+    fix: "Spell out numbers up to ten and use figures for numbers above ten."
     modality: may
     check: deterministic
     inputs: [text]
@@ -326,6 +362,7 @@ rules:
   - id: LNG-07
     clause: "25.5(f)"
     text: '"percent" is used in running text; "%" only in tables.'
+    fix: "Write \"percent\" in running text; keep \"%\" for tables."
     modality: shall
     check: deterministic
     inputs: [text, structure]
@@ -334,6 +371,7 @@ rules:
   - id: LNG-08
     clause: "25.5(g)"
     text: Exterior quotation marks are single and interior ones double; full stop inside the final quotation mark except when setting off a citation.
+    fix: "Use single outer and double inner quotation marks, with the full stop inside the final mark."
     modality: shall
     check: deterministic
     inputs: [text]
@@ -341,6 +379,7 @@ rules:
   - id: LNG-09
     clause: "25.5(h)"
     text: The source of each table and diagram is stated beneath it.
+    fix: "Add a \"Source:\" line beneath each table and figure."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, text, structure]
@@ -351,6 +390,7 @@ rules:
   - id: PRD-01
     clause: "25.6.1"
     text: Pages are A4.
+    fix: "Set the paper size to A4 (210 x 297 mm) for every page."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, docx_sections]
@@ -359,6 +399,7 @@ rules:
   - id: PRD-02
     clause: "25.6.2, 25.2"
     text: Body text is 12 point.
+    fix: "Set the body text to 12 point."
     modality: shall
     check: deterministic
     inputs: [pdf_chars, docx_styles]
@@ -368,6 +409,7 @@ rules:
   - id: PRD-03
     clause: "25.6.2"
     text: Times New Roman typeface is preferred.
+    fix: "Use Times New Roman for the body text."
     modality: preferred
     check: deterministic
     inputs: [pdf_chars, docx_styles]
@@ -376,6 +418,7 @@ rules:
   - id: PRD-04
     clause: "25.6.2, 25.2"
     text: Body text uses double or one-and-a-half line spacing (single allowed for footnotes and indented quotations).
+    fix: "Set body text to double or 1.5 line spacing."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, docx_styles]
@@ -385,6 +428,7 @@ rules:
   - id: PRD-05
     clause: "25.6.3"
     text: Binding-edge (left) margin is not less than 40 mm.
+    fix: "Set the left (binding) margin to at least 40 mm."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, docx_sections]
@@ -393,6 +437,7 @@ rules:
   - id: PRD-06
     clause: "25.6.3"
     text: Top, bottom and outer margins are not less than 25 mm.
+    fix: "Set the top, bottom and right margins to at least 25 mm."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, docx_sections]
@@ -402,6 +447,7 @@ rules:
   - id: PRD-07
     clause: "25.6.4"
     text: Material larger than A4 is folded in, put in a back pocket or submitted as a separate volume.
+    fix: "Fold material larger than A4 in, put it in a back pocket, or submit it as a separate volume."
     modality: shall
     check: manual
     inputs: [pdf_geometry]
@@ -412,6 +458,7 @@ rules:
   - id: PAG-01
     clause: "25.6.5(a)"
     text: Every page is numbered (except title and copyright pages).
+    fix: "Number every page except the title and copyright pages."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, pdf_page_labels]
@@ -419,6 +466,7 @@ rules:
   - id: PAG-02
     clause: "25.6.5(a)"
     text: Preliminaries are numbered in lower-case Roman numerals.
+    fix: "Number the preliminary pages in lower-case Roman numerals (i, ii, iii, ...)."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, structure]
@@ -426,6 +474,7 @@ rules:
   - id: PAG-03
     clause: "25.6.5(a)"
     text: Main text and end matter are numbered in Arabic numerals.
+    fix: "Number the main text and end matter in Arabic numerals, starting at 1."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry, structure]
@@ -433,6 +482,7 @@ rules:
   - id: PAG-04
     clause: "25.6.5(b)"
     text: Pages are numbered consecutively, including full-page photographs and diagrams.
+    fix: "Fix the page sequence so no number is skipped or repeated, including full-page figures."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry]
@@ -440,6 +490,7 @@ rules:
   - id: PAG-05
     clause: "25.6.5(c)"
     text: Multi-volume theses show the volume number with the page number.
+    fix: "In a multi-volume thesis, show the volume number with each page number."
     modality: shall
     check: manual
     inputs: []
@@ -447,6 +498,7 @@ rules:
   - id: PAG-06
     clause: "25.6.5(d)"
     text: Appendices are named alphabetically (Appendix A, B, ...) and paginated consecutively with the main text.
+    fix: "Name the appendices Appendix A, B, C, ... and continue the page numbers from the main text."
     modality: shall
     check: deterministic
     inputs: [structure, pdf_geometry]
@@ -454,6 +506,7 @@ rules:
   - id: PAG-07
     clause: "25.6.5(e)"
     text: Page numbers are centred at the bottom of the page, about 20 mm above the edge.
+    fix: "Centre the page number at the bottom of the page, about 20 mm above the edge."
     modality: shall
     check: deterministic
     inputs: [pdf_geometry]
@@ -464,6 +517,7 @@ rules:
   - id: REF-01
     clause: "25.8(a), (b)"
     text: Referencing uses the Harvard system (Appendix A) or a recognised discipline standard agreed with the supervisor.
+    fix: "Use the Harvard (author-date) system, or a discipline standard agreed with your supervisor."
     modality: should
     check: deterministic
     inputs: [text, structure]
@@ -472,6 +526,7 @@ rules:
   - id: REF-02
     clause: "25.8(c)"
     text: The referencing method is used consistently.
+    fix: "Use one referencing method throughout."
     modality: should
     check: deterministic
     inputs: [text]
@@ -479,6 +534,7 @@ rules:
   - id: REF-03
     clause: "25.8(c)"
     text: Referencing is complete - every in-text citation has a reference entry and every entry is cited.
+    fix: "Add a reference entry for every citation and remove (or cite) entries that are never cited."
     modality: should
     check: fuzzy
     inputs: [text, structure]
@@ -486,6 +542,7 @@ rules:
   - id: REF-04
     clause: "Appendix A (Harvard)"
     text: Author-date reference list is in alphabetical order of first author's surname.
+    fix: "Sort the reference list alphabetically by the first author's surname."
     modality: shall
     check: deterministic
     inputs: [structure, text]
@@ -495,6 +552,7 @@ rules:
   - id: LEN-01
     clause: "3.4.3.3 / 3.6.3.1 / 3.6.3.2 / 3.8.7.1(c) / 3.8.9.1"
     text: Word count of the main text falls within the range for the programme type.
+    fix: "Bring the main text within the word range for your programme."
     modality: shall
     check: deterministic
     inputs: [text, structure, programme]
@@ -512,6 +570,7 @@ rules:
   - id: SUB-01
     clause: "25.6.1"
     text: Printed on white 80 g/m2 paper, one side only.
+    fix: "Print on white 80 g/m2 paper, one side only."
     modality: shall
     check: manual
     inputs: []
@@ -519,6 +578,7 @@ rules:
   - id: SUB-02
     clause: "25.7(a)"
     text: A separate copy of the abstract accompanies each submitted copy.
+    fix: "Include a separate copy of the abstract with each submitted copy."
     modality: shall
     check: manual
     inputs: []
@@ -526,6 +586,7 @@ rules:
   - id: SUB-03
     clause: "23.12 [sic] (a)-(d)"
     text: Hard-bound 220 x 307 mm in Zambian Green buckram, spine with name, degree and year in 18 pt copper foil; a soft copy is also submitted.
+    fix: "Bind in Zambian Green buckram (220 x 307 mm) with the spine lettered in copper foil, and submit a soft copy too."
     modality: shall
     check: manual
     inputs: []
