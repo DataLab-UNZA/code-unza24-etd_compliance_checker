@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.2, December 8, 2026 (software v0.8.0). Next D24. |
+| Current version | 1.3, December 9, 2026 (software v0.8.1). Next D25. |
 
 ## Change history
 
@@ -14,6 +14,7 @@
 | 1.0 | December 8, 2026 | Session 08: first version, written after the fact from the approved architecture (session 02) and the build notes of sessions 03 to 08. D1 to D15. |
 | 1.1 | December 8, 2026 | Session 09: deployment as built (D16 to D19); section 8 rewritten from the plan to the live server; sections 6.3, 9 and 10 updated. |
 | 1.2 | December 8, 2026 | Session 10: the 2015 edition, re-checking, the text-reading rules and the batch run (D20 to D23); sections 6.1 to 6.3 and 10 updated. |
+| 1.3 | December 9, 2026 | Session 11: Report a wrong result (D24); sections 6.2, 6.3, 8, 9 and 10 updated. |
 
 How this document is kept: every session that changes the design adds a numbered decision (next free D number, the version and FRs it serves) and updates the views it touches, in the same commit as the code.
 
@@ -89,6 +90,9 @@ DEC-03 looks for places where the thesis says its work was published or submitte
 
 ### D23. Batch: read once, check against several editions; a manifest carries per-thesis data (0.8.0; FR-48)
 `etdcheck batch --profile a,b` loads each file once and runs each profile on the same Document (`engine.check_file_profiles`); `--manifest` gives each file its programme and copies other columns (portal id, year, level, faculty) into the line's `meta`, so the paper track can group results without another join. The sample is drawn by `analysis/sample_repository.py` (fixed seed) and summarised by `analysis/summarise_batch.py`; PDFs and the full JSON lines are not committed.
+
+### D24. Report a wrong result: SMTP from the API with a Google app password; one JSON file per message (0.8.1; FR-51, NFR-17; Lighton approved, December 9, 2026)
+`POST /feedback` (etdcheck/feedback.py) validates the message, writes it to `<data>/feedback/<time>-<id>.json` and sends a plain-text email over SMTP (STARTTLS 587) from `lighton.phiri@unza.ac.zm` (a Google app password) to datalab@unza.zm and lighton.phiri@unza.ac.zm, with the user's address (if given) as Reply-To. Settings come from `/etc/etdcheck/mail.env` (root, 0600, read by systemd's `EnvironmentFile=`), so the password is never in the repository. Lighton's UNZA account was chosen (work mail goes through it, December 9, 2026) over his own Google Workspace account and over the server's own mail (no SPF/DKIM for the server, likely spam); the cost is that the password on the server can send as him, so it lives only in the root-only file and can be revoked from his Google account at any time. Files rather than SQLite rows: messages are few, need no queries, and are removed by the same clean-up timer after 30 days. The rate limit counts recent files with the same salted address hash. If sending fails or mail is not configured the message is still kept and the API answers 502, so the form tells the user to email instead. In the browser one `FeedbackDialog` is mounted in the layout and opened by a window event from the header, the About page and each finding ("Is this wrong? Tell us"), so the summary and document view need no shared state.
 
 ## 3. Context view
 
@@ -167,6 +171,7 @@ Issue (web and PDF): a result with status fail or warning plus its number `n` (D
 | `GET /profiles` | editions: id, title, short name, rule count, default |
 | `POST /jobs/{job}/recheck` | form `profile`; the same files against another edition; 202 `{job, files}`; 410 if the files are gone |
 | `GET /rules?profile=` | sections and rules (clause, text, fix) |
+| `POST /feedback` | JSON: `kind`, `text` (1 to 2,000 characters), optional `email`, `include`, and the finding (`job`, `file`, `rule`, `clause`, `status`, `message`, `page`, `profile`, `programme`); 200 sent; 422 invalid; 429 more than 5 an hour; 502 kept but not sent (D24) |
 | `GET /health`, `/docs` | health, Swagger |
 
 ### 6.3 Screens
@@ -178,6 +183,7 @@ Issue (web and PDF): a result with status fail or warning plus its number `n` (D
 | Summary tab | `/job/?id=&file=` | FR-20 to FR-24, FR-43 | `docs/mockups/0.6.0-document_view_built/` |
 | Document view tab | `/job/?id=&file=&view=document` | FR-27 to FR-35, FR-40 | `docs/mockups/0.6.0-document_view_built/` |
 | Batch table | `/job/?id=` (several files) | FR-25, FR-43 | `docs/mockups/0.6.0-document_view_built/` |
+| Report a wrong result (dialog over any page; "Is this wrong? Tell us" under each finding, "Report a problem" in the header and on About) | all | FR-51 | mock-up `docs/mockups/0.8.0-feedback_form/`; built `docs/mockups/0.8.1-feedback_form_built/` |
 
 ## 7. Interaction view: upload, check, explore, download
 
@@ -215,12 +221,13 @@ flowchart LR
   UV --- DB[(/var/lib/etdcheck<br/>jobs.sqlite3 + jobs/<br/>mode 0700)]
   WK[etdcheck-worker.service<br/>+ LibreOffice for DOCX] --- DB
   TM[etdcheck-cleanup.timer<br/>every 15 minutes] --- DB
+  UV -->|SMTP 587, /etc/etdcheck/mail.env| GM[Google Workspace mail<br/>to datalab@unza.zm and lighton.phiri@unza.ac.zm]
   WS -.->|same virtual host| DR[Drupal site, Road Condition Monitor, Pothole Labelling]
 ```
-Server: `datalab` (Ubuntu 26.04.1 LTS, 1 core, 1.9 GB memory, Apache 2.4.66, Python 3.14.4, LibreOffice 26.2), reached by SSH by the maintainer (access details are kept outside the repository). Files: `deploy/apache/etdcheck.conf`, `deploy/systemd/`, `deploy/install.sh`, `deploy/README.md`. Linked from https://datalab.unza.zm/apps (Drupal node 97). Decisions D16 to D19.
+Server: `datalab` (Ubuntu 26.04.1 LTS, 1 core, 1.9 GB memory, Apache 2.4.66, Python 3.14.4, LibreOffice 26.2), reached by SSH by the maintainer (access details are kept outside the repository). Files: `deploy/apache/etdcheck.conf`, `deploy/systemd/`, `deploy/install.sh`, `deploy/README.md`. Linked from https://datalab.unza.zm/apps (Drupal node 97). Decisions D16 to D19; mail D24.
 
 ## 9. Security and privacy
-Unguessable job ids (128 bits) are the only access control (NFR-2); file names are sanitised; types are sniffed from bytes; uploads larger than 50 MB per file or 200 MB per check are cut off while streaming and nothing of them is kept (D17); on the server the data folder is private to the `etdcheck` user and job pages and the API are marked noindex (D16, D19); all job data is deleted after 24 hours (NFR-1); CORS only for development; the annotated PDF and page images are served only for finished files of an existing job.
+Unguessable job ids (128 bits) are the only access control (NFR-2); file names are sanitised; types are sniffed from bytes; uploads larger than 50 MB per file or 200 MB per check are cut off while streaming and nothing of them is kept (D17); on the server the data folder is private to the `etdcheck` user and job pages and the API are marked noindex (D16, D19); all job data is deleted after 24 hours (NFR-1); CORS only for development; the annotated PDF and page images are served only for finished files of an existing job. The feedback form sends no file, flattens line breaks in every header field, keeps messages 30 days with only a salted hash of the address, limits each address to 5 an hour and drops submissions that fill the hidden trap field; the mail password is only in a root-only file on the server (D24, NFR-17).
 
 ## 10. Requirements traceability
 
@@ -242,4 +249,5 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-47, NFR-16 | D21 | rules/textread.py, llm.py | test_editions_llm.py |
 | FR-48 | D23 | cli.py, engine.py, analysis/ | test_editions_llm.py (engine), the session 10 run |
 | FR-50 | D22 | api.py, jobs.py, components/EditionChip.tsx | test_api.py::test_profiles_and_recheck, shots10.py |
+| FR-51, NFR-17 | D24 | feedback.py, api.py, worker.py, deploy/install.sh, web/src/components/FeedbackDialog.tsx, lib/feedback.ts | test_feedback.py, web/tests/feedback.test.ts, shots11.py (live) |
 | FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

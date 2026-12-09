@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { annotatedUrl, pageUrl, type JobFile, type Rules } from "@/lib/api";
 import { LABEL, pageName } from "@/lib/group";
+import { TellUs } from "@/components/FeedbackDialog";
+import type { FeedbackContext } from "@/lib/feedback";
 import {
   ALL_LAYERS, ISSUE_STATUSES, flagPositions, layerQuery, marksByPage, numberIssues, selectIssues, stepIssue, wholeDocument,
   type Issue, type IssueStatus, type Layers, type Mark,
@@ -87,7 +89,7 @@ function Page({ job, fileId, index, size, width, marks, selected, onPick, root }
   );
 }
 
-export default function DocumentView({ job, file, rules }: { job: string; file: JobFile; rules: Rules }) {
+export default function DocumentView({ job, file, rules, profile, programme }: { job: string; file: JobFile; rules: Rules; profile?: string; programme?: string }) {
   const report = file.report!;
   const sizes = file.page_sizes ?? [];
   const issues = useMemo(() => numberIssues(report.results, rules.categories), [report, rules]);
@@ -203,6 +205,10 @@ export default function DocumentView({ job, file, rules }: { job: string; file: 
   const popIssue = pop ? issues.find((i) => i.n === pop.n) : null;
   const layersChanged = layerQuery(layers) !== "";
 
+  const tellCtx = (i: Issue): FeedbackContext => ({
+    job, file: file.name, rule: i.rule, clause: i.clause, status: i.status, message: i.message,
+    page: i.evidence[0] ? pageName(i.evidence[0]) : undefined, profile, programme,
+  });
   const issueItem = (i: Issue) => {
     const on = i.n === selected;
     const pagesSeen: number[] = [];
@@ -226,6 +232,7 @@ export default function DocumentView({ job, file, rules }: { job: string; file: 
         {on && (
           <div className="mt-1.5 pl-8 text-sm space-y-1.5">
             {fixes.get(i.rule) && <p><span className="font-medium text-brand">Fix:</span> {fixes.get(i.rule)}</p>}
+            <TellUs ctx={tellCtx(i)} />
             {pagesSeen.length > 0 && (
               <div className="flex flex-wrap gap-1">
                 {pagesSeen.slice(0, 24).map((k) => (
@@ -327,7 +334,7 @@ export default function DocumentView({ job, file, rules }: { job: string; file: 
             ))}
           </div>
           {popIssue && pop && (
-            <PopOver issue={popIssue} fix={fixes.get(popIssue.rule)} onClose={() => setPop(null)}
+            <PopOver issue={popIssue} fix={fixes.get(popIssue.rule)} tell={tellCtx(popIssue)} onClose={() => setPop(null)}
               top={(() => {
                 const p = scroller.current?.querySelector<HTMLElement>(`[data-page="${pop.page}"]`);
                 return p ? p.offsetTop + (pop.y * p.clientWidth) / (sizes[pop.page]?.[0] || 595) + 18 : 0;
@@ -349,7 +356,7 @@ export default function DocumentView({ job, file, rules }: { job: string; file: 
   );
 }
 
-function PopOver({ issue, fix, top, onClose }: { issue: Issue; fix?: string; top: number; onClose: () => void }) {
+function PopOver({ issue, fix, tell, top, onClose }: { issue: Issue; fix?: string; tell: FeedbackContext; top: number; onClose: () => void }) {
   return (
     <div role="dialog" aria-label={`Issue ${issue.n}`} data-testid="popover"
       className="absolute left-1/2 z-20 w-[min(26rem,90%)] -translate-x-1/2 rounded-xl border border-rule bg-panel p-3 text-sm shadow-2xl"
@@ -360,6 +367,7 @@ function PopOver({ issue, fix, top, onClose }: { issue: Issue; fix?: string; top
           <p className="text-xs text-muted"><b>{LABEL[issue.status]}</b> · <span className="font-mono">{issue.rule}</span> · clause {issue.clause}</p>
           <p className="mt-0.5">{issue.message}</p>
           {fix && <p className="mt-1"><span className="font-medium text-brand">Fix:</span> {fix}</p>}
+          <TellUs className="mt-1" ctx={tell} />
         </div>
         <button onClick={onClose} className="rounded-md px-1.5 text-muted hover:bg-parchment" aria-label="Close">✕</button>
       </div>

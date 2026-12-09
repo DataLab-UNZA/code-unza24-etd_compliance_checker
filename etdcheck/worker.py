@@ -63,14 +63,17 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="python -m etdcheck.worker")
     ap.add_argument("--data", help="data directory (default $ETDCHECK_DATA or ./var)")
     ap.add_argument("--once", action="store_true", help="process the queue until empty, then exit")
-    ap.add_argument("--cleanup", action="store_true", help="delete jobs older than 24 hours and exit")
+    ap.add_argument("--cleanup", action="store_true", help="delete jobs older than 24 hours and feedback older than 30 days, then exit")
     ap.add_argument("--poll", type=float, default=1.0, help="seconds between queue polls")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     store = Store(a.data)
     if a.cleanup:
         n = store.cleanup()
-        log.info("cleanup: %d job(s) deleted", n)
+        from .feedback import FeedbackStore
+
+        m = FeedbackStore(store.root).cleanup()
+        log.info("cleanup: %d job(s), %d feedback report(s) deleted", n, m)
         return 0
     while True:
         busy = run_once(store)

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { annotatedUrl, type JobFile, type Rules } from "@/lib/api";
 import EditionChip from "@/components/EditionChip";
+import { TellUs } from "@/components/FeedbackDialog";
 import { LABEL, PROGRAMMES, groupReport, pageName, type Result, type Status } from "@/lib/group";
 import PageViewer from "./PageViewer";
 import StatusBadge, { TONE } from "./StatusBadge";
@@ -25,7 +26,7 @@ function useTicks(key: string) {
   return [ticks, toggle] as const;
 }
 
-export default function ReportView({ job, file, rules }: { job: string; file: JobFile; rules: Rules }) {
+export default function ReportView({ job, file, rules, profile, programme }: { job: string; file: JobFile; rules: Rules; profile?: string; programme?: string }) {
   const report = file.report!;
   const g = useMemo(() => groupReport(report.results, rules.categories), [report, rules]);
   const ruleInfo = useMemo(() => new Map(rules.rules.map((r) => [r.id, r])), [rules]);
@@ -123,6 +124,10 @@ export default function ReportView({ job, file, rules }: { job: string; file: Jo
                         </div>
                         <p className="mt-1 text-sm">{r.message}</p>
                         {act && info?.fix && <p className="mt-1 text-sm text-muted"><span className="font-medium text-brand">Fix:</span> {info.fix}</p>}
+                        {act && (
+                          <TellUs className="mt-1" ctx={{ job, file: file.name, rule: r.rule, clause: r.clause, status: r.status, message: r.message,
+                            page: r.evidence[0] ? pageName(r.evidence[0]) : undefined, profile, programme }} />
+                        )}
                         {r.evidence.length > 0 && (
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             {r.evidence.slice(0, CHIPS).map((e, k) => (

@@ -13,7 +13,8 @@ From session 09 on, a mock-up of any new or changed screen is shown to Lighton a
 
 | 0.8.0 | `0.8.0-regulations_chooser` | `mockup-0.8.0-regulations_chooser_r1.html` (+ `-desktop.png`, `-phone.png`): "Which regulations?" on the upload page, edition chip and "Change regulations" on the results. Plan approved by Lighton, December 8, 2026 | — | FR-46, FR-50 |
 | 0.8.0 | `0.8.0-regulations_built` | — | 5, captured on a local copy with `shots10.py`: upload with March 2015 chosen, summary (unza-9016, 2015), summary after Change regulations (2024), About with both editions (not drawn separately: the existing table gained a second edition's columns), upload on a phone | FR-45, FR-46, FR-50 |
-| 0.8.0 | `0.8.0-feedback_form` | `mockup-0.8.0-feedback_form_r1.html` (+ `-desktop.png`): "Is this wrong? Tell us" under each finding, "Report a problem" in the header, the form, and the email that arrives. Shown to Lighton, December 8, 2026; awaiting approval and a sending account | — | FR-51 |
+| 0.8.0 | `0.8.0-feedback_form` | `mockup-0.8.0-feedback_form_r1.html` (+ `-desktop.png`): "Is this wrong? Tell us" under each finding, "Report a problem" in the header, the form, and the email that arrives. Shown to Lighton, December 8, 2026; approved as drawn, December 9, 2026 | — | FR-51 |
+| 0.8.1 | `0.8.1-feedback_form_built` | — | 7, captured on the live site with `shots11.py` (sends one real test message): summary with "Is this wrong? Tell us", the form opened from a finding, sent, document view issue with the link, "Report a problem" from the header, About with the Source code link, the form on a phone | FR-45, FR-51 |
 
 Annotated PDF from the live site (0.7.0, unza-9165, 225 pages, 170 marks): sent to Lighton in session 09 as `etdcheck09-annotated_live-unza-9165.pdf`, not committed.
 

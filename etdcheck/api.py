@@ -10,6 +10,7 @@ Routes are relative to the API root; on the server nginx maps /apps/etd-complian
   GET  /profiles                          regulation editions (id, title, short name, rule count, default)
   POST /jobs/{id}/recheck                 the same files against another edition (form: profile); keeps the upload time
   GET  /rules?profile=                    categories and rules (clause, text, fix)
+  POST /feedback                          "Report a wrong result" (JSON): kept 30 days, emailed to the DataLab team
   GET  /health
 For local testing, ETDCHECK_WEB_DIR=web/out serves the static UI at /apps/etd-compliance/ and
 the API at /apps/etd-compliance/api/ from one process (see ``dev_app``).
@@ -26,11 +27,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Annotated
 
-from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi import Body, FastAPI, File, Form, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, JSONResponse, PlainTextResponse
 
 from . import __version__
+from .feedback import RATE_N, FeedbackError, FeedbackStore, Mailer
+from .feedback import Report as FeedbackReport
 from .jobs import RETENTION_S, Store
 from .profile import PROGRAMMES, available_profiles, load_profile
 from .report import batch_csv
@@ -69,9 +72,11 @@ def _sniff(path: Path) -> str | None:
     return None
 
 
-def create_app(store: Store | None = None) -> FastAPI:
+def create_app(store: Store | None = None, mailer: Mailer | None = None) -> FastAPI:
     app = FastAPI(title="ETD Compliance Checker API", version=__version__, docs_url="/docs", openapi_url="/openapi.json")
     app.state.store = store or Store()
+    app.state.mailer = mailer or Mailer()
+    app.state.feedback = FeedbackStore(app.state.store.root)
     origins = [o for o in os.environ.get("ETDCHECK_CORS", "").split(",") if o]
     if origins:  # only for development; production is same-origin behind nginx
         app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["*"], allow_headers=["*"])
@@ -82,6 +87,32 @@ def create_app(store: Store | None = None) -> FastAPI:
     @app.get("/health")
     def health():
         return {"ok": True, "version": __version__}
+
+    @app.post("/feedback")
+    def feedback(request: Request, data: Annotated[dict, Body()]):
+        """'Report a wrong result' (FR-51): keep the report 30 days and email it; never the thesis."""
+        if str(data.get("website") or "").strip():  # hidden trap field: bots fill it, people never see it
+            return {"ok": True, "sent": True}
+        fb: FeedbackStore = request.app.state.feedback
+        client = fb.client_key(request.client.host if request.client else "unknown")
+        if fb.recent(client) >= RATE_N:
+            raise HTTPException(429, "Too many messages from this address; please try again in an hour")
+        try:
+            rep = FeedbackReport.from_form(data)
+        except FeedbackError as e:
+            raise HTTPException(422, str(e)) from e
+        rep.client, rep.version = client, __version__
+        mailer: Mailer = request.app.state.mailer
+        if mailer.configured:
+            try:
+                mailer.send(rep)
+                rep.sent = True
+            except Exception as e:  # noqa: BLE001 - any SMTP or network failure: keep it, tell the user
+                print(f"feedback {rep.id}: mail failed: {type(e).__name__}: {e}", flush=True)
+        fb.save(rep)
+        if not rep.sent:
+            raise HTTPException(502, "We could not send this now. Please email lighton.phiri@unza.ac.zm.")
+        return {"ok": True, "sent": True, "id": rep.id}
 
     @app.get("/profiles")
     def profiles():

@@ -15,6 +15,13 @@ apt-get install -y --no-install-recommends libreoffice-writer-nogui fonts-libera
 # 2. Service user and folders (uploads live in /var/lib/etdcheck, created by systemd, mode 0700).
 id etdcheck >/dev/null 2>&1 || useradd --system --home-dir /var/lib/etdcheck --shell /usr/sbin/nologin etdcheck
 mkdir -p "$OPT"
+# Mail settings for "Report a wrong result" (FR-51): root-only; the password is typed in by hand, never shipped.
+install -d -m 700 -o root -g root /etc/etdcheck
+if [ ! -f /etc/etdcheck/mail.env ]; then
+  install -m 600 -o root -g root /dev/null /etc/etdcheck/mail.env
+  printf '%s\n' 'ETDCHECK_SMTP_HOST=smtp.gmail.com' 'ETDCHECK_SMTP_PORT=587' 'ETDCHECK_SMTP_USER=' 'ETDCHECK_SMTP_PASSWORD=' \
+    'ETDCHECK_MAIL_TO=datalab@unza.zm,lighton.phiri@unza.ac.zm' > /etc/etdcheck/mail.env
+fi
 
 # 3. Code: unpack the release, keep the previous one for roll-back.
 [ -d "$OPT/app" ] && mv "$OPT/app" "$OPT/app.bak-$STAMP"

@@ -84,9 +84,9 @@ function JobPage() {
               ))}
             </div>
             {view === "document" ? (
-              <DocumentView job={job.job} file={chosen} rules={rules} />
+              <DocumentView job={job.job} file={chosen} rules={rules} profile={job.profile} programme={job.programme} />
             ) : (
-              <ReportView job={job.job} file={chosen} rules={rules} />
+              <ReportView job={job.job} file={chosen} rules={rules} profile={job.profile} programme={job.programme} />
             )}
           </>
         ) : chosen.status === "error" ? (

@@ -7,6 +7,8 @@ After=network.target
 User=etdcheck
 Group=etdcheck
 Environment=ETDCHECK_DATA=/var/lib/etdcheck
+# Mail for "Report a wrong result" (FR-51): root-only file, created by hand, never in the repository
+EnvironmentFile=-/etc/etdcheck/mail.env
 StateDirectory=etdcheck
 StateDirectoryMode=0700
 UMask=0077

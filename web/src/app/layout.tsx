@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import FeedbackDialog, { ReportProblemButton } from "@/components/FeedbackDialog";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -20,9 +21,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="ml-auto flex items-center gap-5 text-sm">
             <Link href="/" className="text-slate-300 hover:text-white">New check</Link>
             <Link href="/about/" className="text-slate-300 hover:text-white">About</Link>
+            <ReportProblemButton />
           </div>
         </nav>
         <main className="flex-1 flex flex-col">{children}</main>
+        <FeedbackDialog />
         <footer className="text-xs text-muted text-center py-4 print:hidden">
           A self-check against the format regulations; it does not approve a thesis. Files are deleted 24 hours after upload.
         </footer>

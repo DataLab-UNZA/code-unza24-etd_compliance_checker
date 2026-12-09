@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import counts from "./counts.json";
+import { ReportProblemLink } from "@/components/FeedbackDialog";
 
 export const metadata: Metadata = {
   title: "About · ETD Compliance Checker · DataLab Research Group",
@@ -120,6 +121,7 @@ export default function AboutPage() {
       <ul className="list-disc pl-5 space-y-1">
         <li>Your files, the page images, the reports and the annotated PDFs are deleted automatically 24 hours after upload.</li>
         <li>Nothing is kept, read by people or used for research or to train any model. No account is needed.</li>
+        <li>If you report a wrong result, only your message, the finding and the file name are sent to the DataLab team (never your thesis), and the message is kept for 30 days. Your email address is optional.</li>
         <li>The checking runs on the DataLab server at the University of Zambia; files are not sent to any outside service.</li>
         <li>Anyone with the link to your results can open them until they are deleted, so share it only with your supervisor.</li>
       </ul>
@@ -136,8 +138,16 @@ export default function AboutPage() {
         two rules; this website does not.)
       </p>
       <p className="mt-2">
-        Found a wrong result? Email <a className="text-brand underline" href="mailto:lighton.phiri@unza.ac.zm">lighton.phiri@unza.ac.zm</a>{" "}
-        with the rule number (for example TTL-03) and the page.
+        Found a wrong result? Use <b>Is this wrong? Tell us</b> under the finding, or <ReportProblemLink />. You can also email{" "}
+        <a className="text-brand underline" href="mailto:lighton.phiri@unza.ac.zm">lighton.phiri@unza.ac.zm</a> with the rule number
+        (for example TTL-03) and the page.
+      </p>
+      <p className="mt-2">
+        Source code:{" "}
+        <a className="text-brand underline" href="https://github.com/DataLab-UNZA/code-unza24-etd_compliance_checker">
+          github.com/DataLab-UNZA/code-unza24-etd_compliance_checker
+        </a>{" "}
+        (GNU Affero General Public Licence, version 3).
       </p>
 
       <Link href="/" className="inline-block mt-7 rounded-lg bg-brand px-6 py-3 font-medium text-white shadow-card hover:bg-teal-800">

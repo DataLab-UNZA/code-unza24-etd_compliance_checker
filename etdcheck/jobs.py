@@ -7,6 +7,7 @@ Layout under the data directory (ETDCHECK_DATA, default ./var):
                           report.json               engine report (file = original name)
                           pages.json                [[width_pt, height_pt], ...] for the page viewer
                           pages/<index>.png         cached page renders
+  feedback/<time>-<id>.json                         "Report a wrong result" messages (FR-51), kept 30 days
 Everything under jobs/<job_id> and its rows are deleted 24 hours after upload (``cleanup``).
 """
 

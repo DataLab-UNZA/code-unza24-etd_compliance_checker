@@ -10,7 +10,7 @@ repository-scale compliance. It reports clause by clause; it never "approves" a 
 A [DataLab Research Group](https://datalab.unza.zm) project. Web app (live since December 8, 2026):
 https://datalab.unza.zm/apps/etd-compliance/ (About page: /apps/etd-compliance/about/)
 
-## Status (v0.8.0)
+## Status (v0.8.1)
 
 | | |
 |---|---|
@@ -19,8 +19,8 @@ https://datalab.unza.zm/apps/etd-compliance/ (About page: /apps/etd-compliance/a
 | Self-confirm | 7 manual rules (paper, binding, gazetteers, ...) are listed for the student to confirm |
 | LLM layer | Optional and off by default: `--llm URL#MODEL` asks a free open-weight model (e.g. Qwen3-8B through Ollama or vLLM) for a second opinion on DEC-03 and LNG-04. The web service never uses it |
 | Repository study | `analysis/`: sample drawing from netd.ac.zm, the manifest, and summaries of the batch run over 217 UNZA theses (2015-2025) against both editions |
-| Web | FastAPI service with a SQLite job queue and one worker process; Next.js static front end (upload, grouped results, page viewer with the region boxed, "Needs your check" tick list, batch table with CSV/JSON download, print summary), an About page and a Turnitin-style document view (whole thesis, numbered highlights, issue panel linked both ways, layer toggles, bottom sheet on phones). Up to 20 files, 50 MB each and 200 MB together, per check. Uploads are deleted after 24 hours |
-| Deployment | Apache + systemd on the DataLab server (API, worker, clean-up timer every 15 minutes); see `deploy/README.md` |
+| Web | FastAPI service with a SQLite job queue and one worker process; Next.js static front end (upload, grouped results, page viewer with the region boxed, "Needs your check" tick list, batch table with CSV/JSON download, print summary), an About page and a Turnitin-style document view (whole thesis, numbered highlights, issue panel linked both ways, layer toggles, bottom sheet on phones). Up to 20 files, 50 MB each and 200 MB together, per check. Uploads are deleted after 24 hours. "Report a wrong result" form under every finding and in the header: emails the finding (never the thesis) to the DataLab team; messages kept 30 days |
+| Deployment | Apache + systemd on the DataLab server (API, worker, clean-up timer every 15 minutes); mail settings in a root-only file on the server; see `deploy/README.md` |
 | Annotated PDF | The thesis with every fail/warning marked (highlight or rectangle, numbered flag in the margin, a note per issue with rule, clause, message and fix) and a "Compliance summary" cover page; from the web page (follows the layers shown), the API or `etdcheck check --annotate` |
 | Input | Digital PDF and DOCX. Scanned PDFs are reported as not checkable. DOCX is rendered to PDF with LibreOffice (headless) so every rule runs on one path, and the settings declared in the file (section page size and margins, body font, size and line spacing) decide PRD-01 to PRD-06 and ABS-04; reports note that LibreOffice may lay out slightly differently from Word |
 
