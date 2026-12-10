@@ -11,7 +11,7 @@ from ..extract.frontmatter import page_rows
 from ..extract.model import Page, pt_to_mm
 from ..extract.structure import _is_upper, name_kind, normalise
 from ..profile import PROGRAMMES
-from .base import Context, Outcome, ev, failed, not_checkable, passed, rule
+from .base import Context, Outcome, ev, failed, not_checkable, page_list, passed, rule
 
 TEMPLATES = {
     "masters": "A Dissertation submitted to the University of Zambia in partial fulfilment of the requirements for the award of the degree of",
@@ -253,7 +253,7 @@ def university_and_date(ctx: Context, spec):
     if ti is None or not ti.rows:
         return not_checkable("Title page not found.")
     page = _page(ctx, ti.page)
-    if spec.params.get("edition") == 2015:
+    if spec.params.get("edition") == 2015 or spec.params.get("foot") == "lusaka_year":  # 2015 26.2(a); proposals 23.1.2
         return _foot_2015(ti, page)
     problems, notes = [], []
     uni = ti.university_row
@@ -287,13 +287,15 @@ def _foot_2015(ti, page):
     else:
         if uni.bbox[1] < 0.5 * page.height:
             problems.append(f"'{uni.text}' is in the upper half of the page ({_cm(uni.bbox[1])} cm), not at the foot")
+        if not re.search(r"\bthe\s+university", uni.text, re.IGNORECASE):  # session 12 (Lighton): 'THE' is prescribed
+            problems.append(f"written '{uni.text}' (prescribed 'THE UNIVERSITY OF ZAMBIA')")
         below = " ".join(r.text for r in ti.rows if r.bbox[1] >= uni.bbox[1] - 2)
         if not re.search(r"\blusaka\b", below, re.IGNORECASE):
             problems.append("'LUSAKA' not found with the university name")
     if ti.date_row is None:
         problems.append("no year at the foot")
-    elif ti.month:
-        notes.append(f"date given as '{ti.date_row.text}'; 26.2(a)(vii) asks for the year only")
+    elif ti.month or re.search(r"\b\d{1,2}(st|nd|rd|th)?\b(?!\d)", re.sub(r"(19|20)\d{2}", "", ti.date_row.text)):
+        problems.append(f"date given as '{ti.date_row.text}'; the year only is prescribed")
     if problems:
         return failed(
             "Title page foot: " + "; ".join(problems + notes) + ".", [ev(page, (uni or ti.date_row or ti.rows[-1]).bbox)], **measured
@@ -533,6 +535,18 @@ def approval_page(ctx: Context, spec):
 def _approval_required(ctx: Context, spec, sec, listed):
     """2015 26.2(d): the Certificate of Approval is required, with the approval statement and spaces to sign and date."""
     if sec is None:
+        end = ctx.structure.main_start if ctx.structure.main_start is not None else min(len(ctx.doc.pages), 15)
+        scans = [p for p in ctx.doc.pages[:end] if p.scanned]
+        if scans:  # e.g. a signed approval page inserted as a scan (no text to read)
+            listed_on = f"; the contents list it on page {listed.page_text}" if listed else ""
+            return Outcome(
+                None,
+                f"No Certificate of Approval found in the text{listed_on}. Preliminary page(s) {page_list(scans)} are scanned images: "
+                "check by eye that one of them is the Certificate of Approval with the approval statement and signatures.",
+                {"present": None},
+                [ev(p, note="scanned page") for p in scans],
+                status="not_checkable",
+            )
         where = f" (the contents list it on page {listed.page_text}, but the page itself was not found)" if listed else ""
         return failed(f"No Certificate of Approval found among the preliminaries{where}; 26.2(d) requires one.", present=False)
     text, pages = _section_text(ctx, sec)

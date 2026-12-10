@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ..extract.model import pt_to_mm
 from ..extract.pdf import int_to_roman
-from .base import Context, ev, failed, not_checkable, page_list, passed, rule
+from .base import Context, Outcome, ev, failed, not_checkable, page_list, passed, rule
 
 KIND_NAME = {"arabic": "Arabic", "roman_lower": "lower-case Roman", "roman_upper": "upper-case Roman"}
 
@@ -23,6 +23,17 @@ def every_page_numbered(ctx: Context, spec):
     measured = {"pages_checked": len(pages), "unnumbered": len(missing), "blank_unnumbered": sum(p.is_blank for p in missing)}
     if not _numbered(ctx):
         return failed("No printed page numbers were detected on any page.", [ev(p) for p in missing[:100]], **measured)
+    scans = [p for p in ctx.doc.pages if p.scanned and not p.number and p.index not in allowed]
+    measured["scanned_pages"] = len(scans)
+    if not missing and scans:  # a scanned page (e.g. a signed approval page) may lack the thesis page number
+        return Outcome(
+            False,
+            f"All {len(pages)} text pages carry a page number; {len(scans)} scanned page(s) ({page_list(scans)}) could not be read: "
+            "check that each shows its page number.",
+            measured,
+            [ev(p, note="scanned page") for p in scans[:100]],
+            status="warning",
+        )
     if not missing:
         return passed(f"All {len(pages)} pages after the title and copyright pages carry a page number.", **measured)
     blank = f" ({measured['blank_unnumbered']} of them blank)" if measured["blank_unnumbered"] else ""

@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.3, December 9, 2026 (software v0.8.1). Next D25. |
+| Current version | 1.4, December 10, 2026 (software v0.8.2). Next D28. |
 
 ## Change history
 
@@ -15,6 +15,7 @@
 | 1.1 | December 8, 2026 | Session 09: deployment as built (D16 to D19); section 8 rewritten from the plan to the live server; sections 6.3, 9 and 10 updated. |
 | 1.2 | December 8, 2026 | Session 10: the 2015 edition, re-checking, the text-reading rules and the batch run (D20 to D23); sections 6.1 to 6.3 and 10 updated. |
 | 1.3 | December 9, 2026 | Session 11: Report a wrong result (D24); sections 6.2, 6.3, 8, 9 and 10 updated. |
+| 1.4 | December 10, 2026 | Session 12: research proposal profile (D25), scanned preliminary pages (D26), accuracy evaluation harness and the session 12 rule changes (D27); sections 6.3 and 10 updated. |
 
 How this document is kept: every session that changes the design adds a numbered decision (next free D number, the version and FRs it serves) and updates the views it touches, in the same commit as the code.
 
@@ -93,6 +94,15 @@ DEC-03 looks for places where the thesis says its work was published or submitte
 
 ### D24. Report a wrong result: SMTP from the API with a Google app password; one JSON file per message (0.8.1; FR-51, NFR-17; Lighton approved, December 9, 2026)
 `POST /feedback` (etdcheck/feedback.py) validates the message, writes it to `<data>/feedback/<time>-<id>.json` and sends a plain-text email over SMTP (STARTTLS 587) from `lighton.phiri@unza.ac.zm` (a Google app password) to datalab@unza.zm and lighton.phiri@unza.ac.zm, with the user's address (if given) as Reply-To. Settings come from `/etc/etdcheck/mail.env` (root, 0600, read by systemd's `EnvironmentFile=`), so the password is never in the repository. Lighton's UNZA account was chosen (work mail goes through it, December 9, 2026) over his own Google Workspace account and over the server's own mail (no SPF/DKIM for the server, likely spam); the cost is that the password on the server can send as him, so it lives only in the root-only file and can be revoked from his Google account at any time. Files rather than SQLite rows: messages are few, need no queries, and are removed by the same clean-up timer after 30 days. The rate limit counts recent files with the same salted address hash. If sending fails or mail is not configured the message is still kept and the API answers 502, so the form tells the user to email instead. In the browser one `FeedbackDialog` is mounted in the layout and opened by a window event from the header, the About page and each finding ("Is this wrong? Tell us"), so the summary and document view need no shared state.
+
+### D25. Research proposals as a third profile with their own heading finder (0.8.2; FR-52; Lighton's request, December 10, 2026)
+Proposals are checked by a profile like the two thesis editions (`profiles/unza-2024-proposal.yaml`), so the engine, API, worker, web pages, annotated PDF and the report form needed no change. Rules that state the same requirement as a thesis rule keep its id with the proposal's clause and wording (TTL-02 centred without capitals as in 2015; TTL-03; TTL-06 with the two proposal statements as `templates`; TTL-07 with `foot: lusaka_year`, the 2015 code path; PRD-02 and PRD-04 as warnings because 23.1.1 only recommends them; PRD-03; REF-02/03). Proposal-only rules are `rules/proposal.py` (PRP-01 to PRP-10, PRP-11 to PRP-16 manual). A proposal has a cover page and then numbered sections, so the PRP rules find headings themselves: lines of at most ten words, without a final full stop or contents leader, whose text minus numbering ("1.2", "CHAPTER ONE:", "(a)") equals or is at least 90% similar (rapidfuzz) to a 24.x heading name or a common synonym ("Problem Statement", "Materials and Methods"). The cover-page title for PRP-02 is the first block of rows, because the thesis title parser ends the title at "by", which a proposal does not have. In the web app the chooser shows a third card; a proposal result shows "Research proposal format" and no "Change regulations" (swapping a proposal with a thesis edition makes no sense). Tested on synthetic proposals (`tests/test_proposal.py`); no real proposal has been run yet.
+
+### D26. Scanned preliminary pages: say "check by eye" rather than guess (0.8.2; FR-53)
+A page with almost no text and a full-page image (`Page.scanned`) cannot be read without OCR, which the checker does not do. DEC-04 (2015) returns `not_checkable` naming the scanned preliminary page(s) when no Certificate of Approval is found in the text, instead of failing; PAG-01 warns when a scanned page outside the title/copyright pages has no readable page number. Found in the accuracy evaluation: thesis 7245's signed Approval page is a scan.
+
+### D27. Accuracy evaluation with frozen gold labels; rule changes it led to (0.8.2; FR-54; plan approved by Lighton, December 10, 2026)
+`analysis/accuracy/`: the unit is thesis x automatic rule x edition (8 samples, 768 units). Every unit of the v0.8.1 run was checked against independent evidence (page renders, text, and margins, spacing, fonts and page labels measured with pdfplumber rather than the engine's PyMuPDF), and `score.py freeze` writes `gold_labels.csv` once: the v0.8.1 verdict where confirmed, `gold_overrides.csv` (with evidence) where not. `score.py score` compares any later run with those frozen labels (correct, false alarm, missed, not checkable; precision, recall, F1 for non-compliance; warnings counted as flags, and a lenient figure with warnings as passes). Labels marked uncertain and a random 10% are in Lighton's adjudication sheet. Changes made from it: LNG-04 no longer flags technical compounds, one-letter typos or fragments of accented names (Kırmusaoğlu); ABS-02 judges page length only; LNG-01 reports any US spelling (`min_count: 1`); the 2015 TTL-07 fails a date with day or month and a missing "THE". Because the fixes were made on the same eight theses, the after-fix figures are development-set figures; the v0.8.1 figures are the fair estimate until a held-out set is labelled.
 
 ## 3. Context view
 
@@ -177,7 +187,7 @@ Issue (web and PDF): a result with status fail or warning plus its number `n` (D
 ### 6.3 Screens
 | Screen | Route | FRs | Built screens |
 |---|---|---|---|
-| Upload (with "Which regulations?") | `/` | FR-17, FR-46, FR-49 | mock-up `docs/mockups/0.8.0-regulations_chooser/`; built `docs/mockups/0.8.0-regulations_built/` |
+| Upload (with "Which regulations?": February 2024, March 2015, Research proposal) | `/` | FR-17, FR-46, FR-49, FR-52 | mock-up `docs/mockups/0.8.0-regulations_chooser/`; built `docs/mockups/0.8.0-regulations_built/` |
 | About (both editions) | `/about/` | FR-45, FR-46 | mock-up `docs/mockups/0.7.0-about_page/`; built `docs/mockups/0.8.0-regulations_built/` |
 | Edition chip and Change regulations (summary and batch) | `/job/` | FR-46, FR-50 | mock-up `docs/mockups/0.8.0-regulations_chooser/`; built `docs/mockups/0.8.0-regulations_built/` |
 | Summary tab | `/job/?id=&file=` | FR-20 to FR-24, FR-43 | `docs/mockups/0.6.0-document_view_built/` |
@@ -250,4 +260,8 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-48 | D23 | cli.py, engine.py, analysis/ | test_editions_llm.py (engine), the session 10 run |
 | FR-50 | D22 | api.py, jobs.py, components/EditionChip.tsx | test_api.py::test_profiles_and_recheck, shots10.py |
 | FR-51, NFR-17 | D24 | feedback.py, api.py, worker.py, deploy/install.sh, web/src/components/FeedbackDialog.tsx, lib/feedback.ts | test_feedback.py, web/tests/feedback.test.ts, shots11.py (live) |
+| FR-52 | D25 | profiles/unza-2024-proposal.yaml, rules/proposal.py, rules/frontmatter.py (TTL-07 `foot`), web/src/lib/api.ts, web/src/components/EditionChip.tsx | test_proposal.py, test_coverage.py, test_api.py |
+| FR-53 | D26 | rules/frontmatter.py (DEC-04), rules/pag.py (PAG-01) | test_samples.py (unza-7245) |
+| FR-54 | D27 | analysis/accuracy/score.py, gold_overrides.csv, gold_labels.csv | re-scored each release |
+| NFR-18 | — | web/src/app/layout.tsx, components/FeedbackDialog.tsx | mock-up `docs/mockups/0.8.2-phone_header/`; built `docs/mockups/0.8.2-proposal_and_header_built/` |
 | FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

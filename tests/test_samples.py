@@ -72,14 +72,14 @@ EXPECTED = {
         "DEC-01": "pass",
         "DEC-02": "pass",
         "DEC-04": "pass",
-        "LNG-01": "pass",
+        "LNG-01": "warning",  # session 12: any US spelling is reported
         "LNG-02": "pass",
         "LNG-05": "pass",
         "LNG-06": "pass",
         "LNG-07": "pass",
         "LNG-08": "pass",
         "LNG-09": "pass",
-        "PAG-01": "pass",
+        "PAG-01": "warning",  # session 12: scanned Approval page (PDF page 6) has no readable number
         "PAG-02": "pass",
         "PAG-03": "pass",
         "PAG-04": "pass",
@@ -124,7 +124,7 @@ EXPECTED = {
         "DEC-01": "pass",
         "DEC-02": "pass",
         "DEC-04": "pass",
-        "LNG-01": "pass",
+        "LNG-01": "warning",  # session 12: any US spelling is reported
         "LNG-02": "pass",
         "LNG-05": "pass",
         "LNG-06": "pass",
@@ -280,7 +280,7 @@ EXPECTED = {
         "DEC-01": "pass",
         "DEC-02": "pass",
         "DEC-04": "pass",
-        "LNG-01": "pass",
+        "LNG-01": "warning",  # session 12: any US spelling is reported
         "LNG-02": "pass",
         "LNG-05": "pass",
         "LNG-06": "pass",
@@ -332,7 +332,7 @@ EXPECTED = {
         "DEC-01": "pass",
         "DEC-02": "pass",
         "DEC-04": "pass",
-        "LNG-01": "pass",
+        "LNG-01": "warning",  # session 12: any US spelling is reported
         "LNG-02": "pass",
         "LNG-05": "fail",
         "LNG-06": "pass",
@@ -371,7 +371,7 @@ EXPECTED = {
     },
     "unza-9276.pdf": {
         "ABS-01": "fail",
-        "ABS-02": "fail",
+        "ABS-02": "pass",  # session 12: one page; the 662 words are ABS-01's
         "ABS-03": "pass",
         "ABS-04": "pass",
         "ABS-05": "warning",
@@ -436,7 +436,7 @@ EXPECTED = {
         "DEC-01": "pass",
         "DEC-02": "pass",
         "DEC-04": "pass",
-        "LNG-01": "pass",
+        "LNG-01": "warning",  # session 12: any US spelling is reported
         "LNG-02": "pass",
         "LNG-05": "pass",
         "LNG-06": "pass",

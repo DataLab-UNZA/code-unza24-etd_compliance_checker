@@ -29,9 +29,18 @@ class FakeMailer(Mailer):
 
 
 FINDING = {
-    "kind": "wrong", "text": "My statement is above my name but split over two lines.", "email": "student@example.com",
-    "job": "7f3c" * 8, "file": "thesis_final.pdf", "rule": "TTL-06", "clause": "25.1(a)", "status": "warning",
-    "message": "The statement was not found above “by”.", "page": "page 1", "profile": "unza-2024", "programme": "phd",
+    "kind": "wrong",
+    "text": "My statement is above my name but split over two lines.",
+    "email": "student@example.com",
+    "job": "7f3c" * 8,
+    "file": "thesis_final.pdf",
+    "rule": "TTL-06",
+    "clause": "25.1(a)",
+    "status": "warning",
+    "message": "The statement was not found above “by”.",
+    "page": "page 1",
+    "profile": "unza-2024",
+    "programme": "phd",
 }
 
 
@@ -126,6 +135,12 @@ def test_reports_are_deleted_after_30_days(tmp_path, monkeypatch):
 
 
 def test_mailer_reads_settings_from_environment():
-    m = Mailer({"ETDCHECK_SMTP_HOST": "smtp.gmail.com", "ETDCHECK_SMTP_PORT": "465", "ETDCHECK_SMTP_USER": "a@b.org",
-                "ETDCHECK_MAIL_TO": "x@y.org, z@y.org"})
+    m = Mailer(
+        {
+            "ETDCHECK_SMTP_HOST": "smtp.gmail.com",
+            "ETDCHECK_SMTP_PORT": "465",
+            "ETDCHECK_SMTP_USER": "a@b.org",
+            "ETDCHECK_MAIL_TO": "x@y.org, z@y.org",
+        }
+    )
     assert m.configured and m.port == 465 and m.sender == "a@b.org" and m.to == ["x@y.org", "z@y.org"]

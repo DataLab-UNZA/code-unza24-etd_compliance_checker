@@ -35,6 +35,10 @@ export const EDITIONS: { id: string; short: string; title: string; blurb: string
     id: "unza-2015", short: "March 2015", title: "Regulations for Postgraduate Training",
     blurb: "Section 26. For older theses, e.g. checking repository copies or theses submitted before 2024.",
   },
+  {
+    id: "unza-2024-proposal", short: "Research proposal", title: "Postgraduate Research Proposal Format (February 2024)",
+    blurb: "Sections 23 and 24. Check a Master's or PhD research proposal before you submit it to the department.",
+  },
 ];
 export const editionName = (id: string) => EDITIONS.find((e) => e.id === id)?.short ?? id;
 

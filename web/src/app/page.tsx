@@ -86,7 +86,7 @@ export default function UploadPage() {
 
       <fieldset className="mt-6">
         <legend className="font-medium">Which regulations?</legend>
-        <span className="block text-sm text-muted">Check against the edition that applied when the thesis was submitted.</span>
+        <span className="block text-sm text-muted">Check a thesis against the edition that applied when it was submitted, or check a research proposal.</span>
         <div className="mt-2 grid gap-3 sm:grid-cols-2">
           {EDITIONS.map((e) => (
             <label

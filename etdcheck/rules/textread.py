@@ -86,7 +86,7 @@ def declaration_mentions_published_work(ctx: Context, spec):
 _LOAN_PHRASES = [
     "per se", "ad hoc", "a priori", "a posteriori", "vice versa", "in situ", "in vivo", "in vitro", "inter alia",
     "status quo", "de facto", "de jure", "bona fide", "par excellence", "sine qua non", "mutatis mutandis", "prima facie",
-    "raison d'être", "laissez-faire", "ex post", "ex ante", "ceteris paribus", "modus operandi",
+    "raison d'être", "laissez-faire", "laissez faire", "de novo", "ex post", "ex ante", "ceteris paribus", "modus operandi",
 ]  # fmt: skip
 _PREFIXES = frozenset("multi socio spatio meso ethno inter intra micro macro pre post non anti semi bio geo agro hydro".split())
 _ROMAN_RE = re.compile(r"^[ivxlcdm]+$")
@@ -116,6 +116,26 @@ _ENGLISH_ENDINGS = re.compile(r"(ive|ate|ble|ise|ize|ure|ple|ine|ide|ase|ome|ose
 def _bantu_like(w: str) -> bool:
     """Bantu-shaped and without English endings or consonant+r/l clusters (tr, pl, gr: rare in Zambian languages)."""
     return bool(_BANTU_RE.match(w)) and not _ENGLISH_ENDINGS.search(w) and not re.search(r"[bcdfgkptv][rl]", w)
+
+
+# English technical words the word list lacks and that happen to be Bantu-shaped (session 12 accuracy evaluation).
+_TECHNICAL = frozenset("malware serotype serotypes pathotype pathotypes genotype phenotype metadata".split())
+
+
+def _english_like(spell, w: str) -> bool:
+    """A technical compound ("metadata", "foodborne", "landuse"), a known term or a one-letter slip ("showe")."""
+    if w in _TECHNICAL or w.endswith("borne"):
+        return True
+    freq = spell.word_frequency
+    for i in range(3, len(w) - 2):  # two common English words ("meta" + "data", "land" + "use")
+        a, b = w[:i], w[i:]
+        if freq[a] > 20000 and freq[b] > 20000 and min(len(a), len(b)) >= 3:
+            return True
+    if len(w) >= 5:
+        near = spell.edit_distance_1(w) if hasattr(spell, "edit_distance_1") else set()
+        if any(c[:3] == w[:3] and (c in spell.word_frequency) and spell.word_frequency[c] > 50000 for c in near):
+            return True
+    return False
 
 
 def _known(spell, w: str) -> bool:
@@ -168,7 +188,10 @@ def _candidates(ctx: Context) -> tuple[Counter, Counter, dict[str, int], dict[st
                     w = m.group(0)
                     words_seen += 1
                     before = span.text[m.start() - 1 : m.start()] if m.start() else ""
-                    if span.text[m.end() : m.end() + 1] == "-" or before in "'’-" and before or w.lower() in _LOAN_WORDS:
+                    after = span.text[m.end() : m.end() + 1]
+                    if before.isalpha() or after.isalpha():
+                        continue  # part of a word with non-ASCII letters: "Kırmusaoğlu", "Páramo"
+                    if after == "-" or before in "'’-" and before or w.lower() in _LOAN_WORDS:
                         continue  # "multi-", "socio-"; "Hang'ombe" (part of a name); "in vitro"
                     if w.lower() in _PREFIXES or _ROMAN_RE.match(w.lower()):
                         continue
@@ -184,7 +207,7 @@ def _candidates(ctx: Context) -> tuple[Counter, Counter, dict[str, int], dict[st
     for w in list(roman):
         if " " not in w and capitalised[w] > roman[w]:  # mostly written as a name
             del roman[w]
-    strong = Counter({w: n for w, n in roman.items() if " " in w or _bantu_like(w)})
+    strong = Counter({w: n for w, n in roman.items() if " " in w or (_bantu_like(w) and not _english_like(spell, w))})
     broad = Counter({w: n for w, n in roman.items() if n >= 2 or w in strong})
     return strong, broad, first_page, context, words_seen
 

@@ -120,7 +120,8 @@ def cmd_rules(a) -> int:
 def about_counts() -> dict:
     """The About page table (web/src/app/about/counts.json): per edition and group, checked / you check / pending."""
     out = []
-    for pid in sorted(available_profiles(), reverse=True):
+    pids = sorted(available_profiles(), reverse=True)
+    for pid in [p for p in pids if "proposal" not in p] + [p for p in pids if "proposal" in p]:  # theses, then proposals
         prof = load_profile(pid)
         cats = []
         for c in prof.categories:

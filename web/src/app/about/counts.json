@@ -205,6 +205,45 @@
      "pending": 0
     }
    ]
+  },
+  {
+   "profile": "unza-2024-proposal",
+   "short": "Research proposal",
+   "title": "UNZA Postgraduate Research Proposal Format (February 2024 regulations)",
+   "categories": [
+    {
+     "id": "TTL",
+     "name": "Cover page",
+     "clause": "23.1.2",
+     "checked": 4,
+     "manual": 0,
+     "pending": 0
+    },
+    {
+     "id": "PRP",
+     "name": "Proposal format",
+     "clause": "23, 24",
+     "checked": 10,
+     "manual": 6,
+     "pending": 0
+    },
+    {
+     "id": "PRD",
+     "name": "Typography",
+     "clause": "23.1.1",
+     "checked": 3,
+     "manual": 0,
+     "pending": 0
+    },
+    {
+     "id": "REF",
+     "name": "Referencing",
+     "clause": "23.4",
+     "checked": 2,
+     "manual": 0,
+     "pending": 0
+    }
+   ]
   }
  ]
 }

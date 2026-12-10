@@ -57,7 +57,9 @@ def note_text(issue: dict, fix: str) -> str:
 def _pages(issue: dict) -> str:
     labels = []
     for e in issue.get("evidence", []):
-        lab = e.get("page_label") or f"[{e['page_index'] + 1}]"
+        lab = e.get("page_label") or ""
+        if not lab or re.fullmatch(r"p\.\d+", lab):  # unnumbered page: "[N]" (page in the file), never "p. p.N"
+            lab = f"[{e['page_index'] + 1}]"
         if lab not in labels:
             labels.append(lab)
     if not labels:

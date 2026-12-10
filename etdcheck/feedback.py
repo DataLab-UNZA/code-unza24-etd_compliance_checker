@@ -132,8 +132,11 @@ class Report:
             lines.append("(The user chose not to include the finding or the file name.)")
         lines += ["", "Their words:", self.text, ""]
         lines.append(f"Reply to: {self.email}" if self.email else "No reply address given.")
-        lines += ["", "The thesis itself is not attached. The job and its files are deleted 24 hours after upload.",
-                  f"Report {self.id}, kept on the server for 30 days."]
+        lines += [
+            "",
+            "The thesis itself is not attached. The job and its files are deleted 24 hours after upload.",
+            f"Report {self.id}, kept on the server for 30 days.",
+        ]
         return "\n".join(lines)
 
 

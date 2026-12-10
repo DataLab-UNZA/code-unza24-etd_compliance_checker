@@ -69,22 +69,18 @@ def abstract_words(ctx: Context, spec):
 
 @rule("ABS-02")
 def abstract_one_page(ctx: Context, spec):
-    # Decision (December 7, 2026): 25.1(d) "not more than 500 words AND one page" is enforced (both).
+    # Session 12 (Lighton, December 10, 2026): ABS-02 judges the page length only; the 500-word limit is ABS-01's, so an
+    # over-long abstract that fits on one page is reported once (replaces the December 7 "both" decision).
     st = ctx.structure
     if not st.abstract_pages:
         return not_checkable(NO_ABSTRACT)
     pages = [ctx.doc.pages[i] for i in st.abstract_pages]
     n = count_words(st.abstract_text)
     measured = {"pages": len(pages), "page_labels": [p.label for p in pages], "words": n}
-    problems = []
-    if len(pages) > 1:
-        problems.append(f"runs over {len(pages)} pages ({', '.join(p.label for p in pages)})")
-    if n > 500:
-        problems.append(f"has {n} words")
-    if not problems:
-        return passed(f"Abstract fits on one page (page {pages[0].label}) and has {n} words.", **measured)
+    if len(pages) == 1:
+        return passed(f"Abstract fits on one page (page {pages[0].label}).", **measured)
     return failed(
-        f"Abstract {' and '.join(problems)}; 25.1(d) requires one page and not more than 500 words.",
+        f"Abstract runs over {len(pages)} pages ({', '.join(p.label for p in pages)}); 25.1(d) requires one page.",
         [ev(p) for p in pages],
         **measured,
     )

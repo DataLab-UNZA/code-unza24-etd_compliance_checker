@@ -79,9 +79,12 @@ export function categoryCounts(results: Result[]): Record<string, { fail: number
   return out;
 }
 
-/** Printed page label for display, falling back to the physical page. */
+/** Printed page label for display, falling back to the physical page.
+ * The engine labels an unnumbered page "p.N" (N = page in the file); that is shown as "page N of the file", not "p. p.N". */
 export function pageName(e: Evidence): string {
-  return e.page_label ? `p. ${e.page_label}` : `page ${e.page_index + 1} of the file`;
+  const label = e.page_label ?? "";
+  if (!label || /^p\.\d+$/.test(label)) return `page ${e.page_index + 1} of the file`;
+  return `p. ${label}`;
 }
 
 export function formatBytes(n: number): string {

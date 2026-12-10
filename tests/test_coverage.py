@@ -9,12 +9,12 @@ for, or if PENDING still lists a rule that now has code. test_full_coverage turn
 
 import pytest
 
-from etdcheck.profile import load_profile
+from etdcheck.profile import available_profiles, load_profile
 from etdcheck.rules import REGISTRY
 
 PENDING: dict[str, int] = {}  # empty since session 10 (DEC-03, LNG-04: rule-based first pass + optional LLM layer)
 
-PROFILES = ["unza-2024", "unza-2015"]
+PROFILES = available_profiles()
 
 
 @pytest.mark.parametrize("profile", PROFILES)
@@ -53,4 +53,4 @@ def test_about_page_counts_match_the_profiles():
 
     shown = json.loads((Path(__file__).parents[1] / "web/src/app/about/counts.json").read_text(encoding="utf-8"))
     assert shown == about_counts(), "About page counts are out of date: python -m etdcheck.cli about-counts > web/src/app/about/counts.json"
-    assert [p["profile"] for p in shown["profiles"]] == ["unza-2024", "unza-2015"]
+    assert [p["profile"] for p in shown["profiles"]] == ["unza-2024", "unza-2015", "unza-2024-proposal"]

@@ -16,7 +16,7 @@ SAMPLES = Path(__file__).parents[1] / "samples"
 
 
 def test_both_editions_load_and_share_rule_ids():
-    assert available_profiles() == ["unza-2015", "unza-2024"]
+    assert available_profiles() == ["unza-2015", "unza-2024", "unza-2024-proposal"]
     p15, p24 = load_profile("unza-2015"), load_profile("unza-2024")
     assert (p15.short, p24.short) == ("March 2015", "February 2024")
     assert len(p15.rules) == 50 and len(p24.rules) == 60
@@ -50,7 +50,7 @@ def test_2015_rules_on_a_real_thesis():
     by = {r.rule: r for r in rep.results}
     assert by["DEC-04"].status == "pass"  # Certificate of Approval on page iv with statement and signature spaces
     assert by["CPY-01"].status == "pass"  # any copyright declaration ("© Peter M.Musonda,2024")
-    assert by["TTL-07"].status == "pass"  # UNIVERSITY OF ZAMBIA / LUSAKA / 2024 (year only)
+    assert by["TTL-07"].status == "fail"  # "UNIVERSITY OF ZAMBIA" without THE (session 12: 26.2(a)(vi))
     assert by["PRE-01"].status == "pass"
     assert by["LNG-04"].status == "warning" and "makalanguzu" in by["LNG-04"].message  # a Tonga word in roman type
 

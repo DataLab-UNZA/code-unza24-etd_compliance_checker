@@ -87,8 +87,8 @@ def _british(word: str) -> str:
         return "British form"
     rest = word[len(stem) :]
     brit = _US[stem]
-    if rest.startswith(("ed", "ing", "er")) and stem.endswith(("ize", "yze")):
-        brit = brit[:-1]
+    if rest.startswith(("ed", "ing", "er")) and (stem.endswith(("ize", "yze")) or brit.endswith(("tre", "bre"))):
+        brit = brit[:-1]  # analyse + d; centre + ed -> centred, fibre + ed -> fibred
     return brit + rest
 
 

@@ -319,6 +319,7 @@ rules:
     inputs: [text]
     severity: warning
     notes: Count US-only spellings (e.g. -ize/-ization where the regs use British forms, color, center, program for programme) against a word list; report rate and examples. The regulations themselves use "centred"/"fulfilment".
+    params: {min_count: 1, max_per_1000: 0}  # session 12 (Lighton, December 10, 2026): report any US spelling (warning)
   - id: LNG-02
     clause: "25.5(a)"
     text: Measurements use metric/SI units unless the context requires otherwise.

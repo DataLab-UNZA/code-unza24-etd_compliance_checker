@@ -42,4 +42,5 @@ test("engine errors count as fails; unknown categories are kept at the end", () 
 test("page names prefer the printed label", () => {
   assert.equal(pageName({ page_index: 4, page_label: "iv", bbox: null }), "p. iv");
   assert.equal(pageName({ page_index: 0, page_label: "", bbox: null }), "page 1 of the file");
+  assert.equal(pageName({ page_index: 0, page_label: "p.1", bbox: null }), "page 1 of the file"); // not "p. p.1"
 });

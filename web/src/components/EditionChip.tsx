@@ -9,7 +9,9 @@ export default function EditionChip({ job, profile, file }: { job: string; profi
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const other = EDITIONS.find((e) => e.id !== profile);
+  // thesis editions swap with each other; a research proposal has one format, so no "Change regulations"
+  const isProposal = profile.endsWith("-proposal");
+  const other = isProposal ? undefined : EDITIONS.find((e) => e.id !== profile && !e.id.endsWith("-proposal"));
 
   const change = async () => {
     if (!other) return;
@@ -26,7 +28,7 @@ export default function EditionChip({ job, profile, file }: { job: string; profi
 
   return (
     <span className="inline-flex flex-wrap items-center gap-2">
-      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-semibold text-amber-900">{editionName(profile)} regulations</span>
+      <span className="rounded-full bg-amber-100 px-2.5 py-0.5 text-sm font-semibold text-amber-900">{isProposal ? `${editionName(profile)} format` : `${editionName(profile)} regulations`}</span>
       {other && (
         <button
           onClick={change}

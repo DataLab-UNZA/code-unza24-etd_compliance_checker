@@ -222,6 +222,7 @@ def test_profiles_and_recheck(env, thesis_pdf):
     assert [(p["id"], p["short"], p["rules"], p["default"]) for p in body] == [
         ("unza-2024", "February 2024", 60, True),
         ("unza-2015", "March 2015", 50, False),
+        ("unza-2024-proposal", "Research proposal", 25, False),
     ]
     assert len(client.get("/rules", params={"profile": "unza-2015"}).json()["rules"]) == 50
 

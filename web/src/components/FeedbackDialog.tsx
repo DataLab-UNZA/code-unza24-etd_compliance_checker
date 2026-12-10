@@ -153,8 +153,9 @@ export default function FeedbackDialog() {
 /** "Report a problem" in the header (no finding filled in). */
 export function ReportProblemButton() {
   return (
-    <button onClick={() => openFeedback()} className="text-slate-300 hover:text-white">
-      Report a problem
+    <button onClick={() => openFeedback()} className="text-slate-300 hover:text-white" aria-label="Report a problem">
+      <span className="sm:hidden">Report</span>
+      <span className="hidden sm:inline">Report a problem</span>
     </button>
   );
 }

@@ -118,7 +118,8 @@ def create_app(store: Store | None = None, mailer: Mailer | None = None) -> Fast
     def profiles():
         """Regulation editions the checker can use (the web app's chooser and the About page counts)."""
         out = []
-        for pid in sorted(available_profiles(), reverse=True):
+        pids = sorted(available_profiles(), reverse=True)
+        for pid in [x for x in pids if "proposal" not in x] + [x for x in pids if "proposal" in x]:  # theses, then proposals
             p = _profile(pid)
             out.append({"id": p.id, "title": p.title, "short": p.short, "rules": len(p.rules), "default": pid == DEFAULT_PROFILE})
         return {"profiles": out}

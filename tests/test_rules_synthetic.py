@@ -19,7 +19,7 @@ VIOLATIONS = {
     "PAG-06": [{"appendices": ["1", "2"]}, {"appendices": ["A", "C"]}, {"appendix_numbered": False}, {"appendix_restart": True}],
     "PAG-07": [{"number_from_bottom_mm": 8}, {"number_offset_mm": 40}, {"number_at_top": True}],
     "ABS-01": [{"abstract_words": 520, "abstract_spacing": 1.0}],
-    "ABS-02": [{"abstract_pages": 2, "abstract_spacing": 2.3}, {"abstract_words": 520, "abstract_spacing": 1.0}],
+    "ABS-02": [{"abstract_pages": 2, "abstract_spacing": 2.3}],  # words over 500 are ABS-01 only (session 12)
     "ABS-03": [{"abstract_paragraphs": 2}, {"abstract_paragraphs": 4}],
     "ABS-04": [{"abstract_spacing": 1.5}, {"abstract_spacing": 2.0}],
     "ABS-06": [{"abstract_after_main": True}],

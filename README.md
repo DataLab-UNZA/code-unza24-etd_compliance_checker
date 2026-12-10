@@ -10,14 +10,15 @@ repository-scale compliance. It reports clause by clause; it never "approves" a 
 A [DataLab Research Group](https://datalab.unza.zm) project. Web app (live since December 8, 2026):
 https://datalab.unza.zm/apps/etd-compliance/ (About page: /apps/etd-compliance/about/)
 
-## Status (v0.8.1)
+## Status (v0.8.2)
 
 | | |
 |---|---|
-| Rule catalogues | Two editions: `unza-2024` (default; February 2024 regulations, 60 rules) and `unza-2015` (March 2015 regulations, section 26, 50 rules; same ids where the requirement is the same) |
+| Rule catalogues | Two thesis editions: `unza-2024` (default; February 2024 regulations, 60 rules) and `unza-2015` (March 2015 regulations, section 26, 50 rules; same ids where the requirement is the same); and research proposals, `unza-2024-proposal` (February 2024 regulations 11(e), 23 and 24, 25 rules) |
 | Implemented | All 53 automatic rules of 2024 (43 of 2015). Typography and pagination: PRD-01/02/03/04/05/06, PAG-01/02/03/04/06/07. Structure: PRE-01/02/04, ABS-01/02/03/04/06, TXT-01/02/03, LEN-01. Title, copyright and declaration (fuzzy wording): TTL-01 to TTL-07, CPY-01 to CPY-05, DEC-01/02/04, ABS-05. Referencing: REF-01 to REF-04. Language: LNG-01/02/04/05/06/07/08/09. Text-reading: DEC-03, LNG-04 (rule-based first pass; optional LLM second opinion) |
 | Self-confirm | 7 manual rules (paper, binding, gazetteers, ...) are listed for the student to confirm |
 | LLM layer | Optional and off by default: `--llm URL#MODEL` asks a free open-weight model (e.g. Qwen3-8B through Ollama or vLLM) for a second opinion on DEC-03 and LNG-04. The web service never uses it |
+| Accuracy | `analysis/accuracy/`: hand-checked labels for 8 sample theses x automatic rules x both editions; v0.8.1 agreed on 96.5% (2024) and 98.3% (2015) of units; see its README |
 | Repository study | `analysis/`: sample drawing from netd.ac.zm, the manifest, and summaries of the batch run over 217 UNZA theses (2015-2025) against both editions |
 | Web | FastAPI service with a SQLite job queue and one worker process; Next.js static front end (upload, grouped results, page viewer with the region boxed, "Needs your check" tick list, batch table with CSV/JSON download, print summary), an About page and a Turnitin-style document view (whole thesis, numbered highlights, issue panel linked both ways, layer toggles, bottom sheet on phones). Up to 20 files, 50 MB each and 200 MB together, per check. Uploads are deleted after 24 hours. "Report a wrong result" form under every finding and in the header: emails the finding (never the thesis) to the DataLab team; messages kept 30 days |
 | Deployment | Apache + systemd on the DataLab server (API, worker, clean-up timer every 15 minutes); mail settings in a root-only file on the server; see `deploy/README.md` |
