@@ -27,6 +27,7 @@ export default function UploadPage() {
   const total = files.reduce((n, f) => n + f.size, 0);
   if (total > MAX_TOTAL) problems.push(`The files come to ${formatBytes(total)}; up to 200 MB can be checked at once, so check them in smaller groups`);
   const ready = files.length > 0 && programme && problems.length === 0 && !busy;
+  const proposal = profile === "unza-2024-proposal"; // wording follows the choice (mock-up 0.8.3 r1, SRS FR-55)
 
   const add = (list: FileList | null) => {
     if (!list) return;
@@ -49,10 +50,13 @@ export default function UploadPage() {
 
   return (
     <div className="max-w-3xl w-full mx-auto px-4 py-8 sm:py-12">
-      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">Check your thesis or dissertation</h1>
+      <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight">
+        {proposal ? "Check your research proposal" : "Check your thesis or dissertation"}
+      </h1>
       <p className="mt-2 text-muted">
-        Upload the final PDF (or Word .docx) to see how it measures up against the format requirements in the UNZA postgraduate
-        regulations: title page, copyright page, declaration, abstract, typography, margins, pagination, referencing and length.
+        {proposal
+          ? "Upload your proposal (PDF or Word .docx) to see how it measures up against the proposal requirements in the UNZA postgraduate regulations (sections 23 and 24): cover page, length, typography, the sections of the summarised format, objectives, references and appendices."
+          : "Upload the final PDF (or Word .docx) to see how it measures up against the format requirements in the UNZA postgraduate regulations: title page, copyright page, declaration, abstract, typography, margins, pagination, referencing and length."}
       </p>
 
       <div
@@ -66,7 +70,9 @@ export default function UploadPage() {
       >
         <input ref={input} type="file" accept=".pdf,.docx" multiple className="hidden" onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
         <p className="font-medium">Drop PDF or Word files here, or click to choose</p>
-        <p className="text-sm text-muted mt-1">Up to {MAX_FILES} files, 50 MB each and 200 MB together. Supervisors can check a whole cohort at once.</p>
+        <p className="text-sm text-muted mt-1">Up to {MAX_FILES} files, 50 MB each and 200 MB together.{" "}
+          {proposal ? "Coordinators can check a whole cohort's proposals at once." : "Supervisors can check a whole cohort at once."}
+        </p>
       </div>
 
       {files.length > 0 && (
@@ -110,11 +116,21 @@ export default function UploadPage() {
             The 2015 regulations require a Certificate of Approval; the title page, copyright declaration and word limits differ from 2024.
           </p>
         )}
+        {proposal && (
+          <p className="mt-2 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-900">
+            How well the title, problem statement, objectives, literature review and research design are written, and the separate summary
+            (one, three or five pages), are for you to check; the results list them.
+          </p>
+        )}
       </fieldset>
 
       <label className="block mt-6">
         <span className="font-medium">Programme type</span>
-        <span className="block text-sm text-muted">Word limits and the THESIS / DISSERTATION designation depend on it.</span>
+        <span className="block text-sm text-muted">
+          {proposal
+            ? "The submission statement, the number of specific objectives (three for Master's, five for PhD) and whether a theoretical or conceptual framework is required depend on it."
+            : "Word limits and the THESIS / DISSERTATION designation depend on it."}
+        </span>
         <select
           value={programme}
           onChange={(e) => setProgramme(e.target.value)}
@@ -143,7 +159,9 @@ export default function UploadPage() {
         {[
           ["Private", "No account needed. Your file and results are deleted 24 hours after upload and are not used for anything else."],
           ["Clause by clause", "Each finding names the regulation clause, shows where on the page it is, and says how to fix it."],
-          ["Not an approval", "It is a self-check before submission. Some requirements (paper, binding) need your own check."],
+          proposal
+            ? ["Not an approval", "It is a self-check before the proposal goes to your supervisor or the departmental presentation."]
+            : ["Not an approval", "It is a self-check before submission. Some requirements (paper, binding) need your own check."],
         ].map(([h, t]) => (
           <div key={h} className="rounded-xl border border-rule bg-panel p-4 shadow-card">
             <p className="font-medium">{h}</p>

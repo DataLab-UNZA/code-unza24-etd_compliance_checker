@@ -10,10 +10,13 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from datetime import date as _date
 
 from rapidfuzz import fuzz
 
 from ..extract.frontmatter import _INSTITUTION_RE, page_rows
+from ..extract.references import parse_entries
+from ..extract.structure import Section
 from ..profile import PROGRAMMES
 from .base import Context, ev, failed, not_applicable, not_checkable, page_list, passed, rule
 
@@ -91,7 +94,19 @@ SECTIONS = [
         ["study area", "study site", "study area or site", "research site", "study setting", "location of the study"],
     ),
     ("population", "Study Population", ["study population", "population", "target population", "population of the study"]),
-    ("sample", "Study Sample", ["study sample", "sample", "sample size", "sample size determination", "sample and sampling"]),
+    (
+        "sample",
+        "Study Sample",
+        [
+            "study sample",
+            "sample",
+            "sample size",
+            "sample size determination",
+            "sample and sampling",
+            "sample adequacy",
+            "sample size estimation",
+        ],
+    ),
     (
         "sampling",
         "Sampling Techniques",
@@ -152,7 +167,8 @@ class Found:
 
 def _norm(text: str) -> str:
     t = _NUM_RE.sub("", text.strip())
-    t = re.sub(r"[^a-z ]", " ", t.lower().replace("&", " and "))
+    t = re.sub(r"[^a-z /:]", " ", t.lower().replace("&", " and "))
+    t = re.sub(r"\s*([/:])\s*", r"\1", t)
     return re.sub(r"\s+", " ", t).strip()
 
 
@@ -161,28 +177,126 @@ def _heading_like(text: str) -> bool:
     return 0 < len(words) <= 10 and not text.rstrip().endswith((".", ",", ";")) and not _LEADER_RE.search(text)
 
 
+_END_KEYS = ("references", "bibliography", "appendices")
+
+
+def _styled(ln, body: float) -> bool:
+    """A heading is set apart from running text: numbered, bold, in capitals or larger than the body text (session 13: on real
+    proposals, plain words in figures and abbreviation lists, e.g. 'objectives)', 'methods', matched heading names)."""
+    t = ln.text.strip()
+    if t.startswith("(") and not re.match(r"^\([a-z]\)\s", t) or t.endswith(")"):
+        return False
+    spans = [s for s in ln.spans if s.text.strip()]
+    if not spans or max(s.size for s in spans) < body - 0.75:
+        return False  # smaller than the body text: a figure label or table cell
+    if _NUM_RE.match(t):
+        return True
+    if all(s.bold for s in spans):
+        return True
+    letters = [c for c in t if c.isalpha()]
+    if letters and all(c.isupper() for c in letters) and len(letters) > 3:
+        return True
+    return max(s.size for s in spans) >= body + 1.0
+
+
+def _in_box(page, bbox) -> bool:
+    """Inside a drawn frame smaller than the page (a figure or table cell), where headings do not occur."""
+    x0, y0, x1, y1 = bbox
+    for d in page.drawings:
+        if (d[2] - d[0]) > 0.9 * page.width and (d[3] - d[1]) > 0.8 * page.height:
+            continue  # page border
+        if max(abs(d[0] - x0), abs(d[1] - y0), abs(d[2] - x1), abs(d[3] - y1)) <= 3:
+            continue  # highlighting or shading that hugs the text, not a frame
+        if d[0] - 1 <= x0 and d[1] - 1 <= y0 and x1 <= d[2] + 1 and y1 <= d[3] + 1:
+            return True
+    return False
+
+
+def _run_in(ln) -> str:
+    """The bold label of a run-in heading ('Aim:' followed by text on the same line), else ''."""
+    spans = [s for s in ln.spans if s.text.strip()]
+    if len(spans) < 2 or not spans[0].bold:
+        return ""
+    m = re.match(r"^\s*([^:]{2,60}):", ln.text)
+    label = m.group(1).strip() if m else ""
+    bold = "".join(s.text for s in ln.spans if s.bold)
+    if not label or len(label.split()) > 6 or label not in bold:
+        return ""
+    return label
+
+
+def _parts(n: str) -> list[str]:
+    """A compound heading names several sections: 'introduction and background', 'research approach and design' (also
+    'research design'), 'study population and units of analysis', 'aim: purpose'."""
+    parts = [p.strip() for p in re.split(r" and | or |/|:", n) if p.strip()]
+    out = [n] + parts
+    for a, b in zip(parts, parts[1:], strict=False):
+        if len(b.split()) == 1 and len(a.split()) >= 2:
+            out.append(" ".join(a.split()[:-1] + [b]))
+    return out
+
+
+def _match(cand: str, names: list[str]) -> bool:
+    for a in names:
+        if cand == a or (len(cand) > 6 and fuzz.ratio(cand, a) >= 90):
+            return True
+        if len(a.split()) >= 3 and cand.startswith(a + " "):  # 'operational definition of terms as used in the study'
+            return True
+    return False
+
+
 def sections(ctx: Context) -> list[Found]:
     """First occurrence of each 24.x heading after the cover page, in reading order."""
     if "prp_sections" in ctx.cache:
         return ctx.cache["prp_sections"]
+    body = getattr(ctx.structure, "body_size", None) or 12.0
     found: dict[str, Found] = {}
-    for p in ctx.doc.pages[1:]:
+    for p in ctx.doc.pages:
         for ln in p.content_lines:
             text = ln.text
-            if not _heading_like(text):
+            if _in_box(p, ln.bbox):
                 continue
+            if not (_heading_like(text) and _styled(ln, body)):
+                text = _run_in(ln)  # 'Aim: The main objective is ...' with the label in bold
+                if not text:
+                    continue
+            if p.index == 0 and not re.match(r"^\s*\d+(\.\d+)*\.?\s+[A-Za-z]", text):
+                continue  # on the cover page only a numbered heading counts (a proposal that starts on page 1)
             n = _norm(text)
             if not n:
                 continue
+            cands = _parts(n)
             for key, _, names in SECTIONS:
                 if key in found:
                     continue
-                if any(n == a or (len(n) > 6 and fuzz.ratio(n, a) >= 90) for a in names):
+                if any(_match(c, names) for c in cands):
                     found[key] = Found(key, p.index, text, ln.bbox)
-                    break
     out = sorted(found.values(), key=lambda f: (f.page, f.bbox[1]))
+    ends = [(f.page, f.bbox[1]) for f in out if f.key in _END_KEYS]
+    if ends:  # a body section named only after the references (e.g. 'Data Collection Instruments' as an appendix) is not there
+        out = [f for f in out if f.key in _END_KEYS or (f.page, f.bbox[1]) < min(ends)]
     ctx.cache["prp_sections"] = out
     return out
+
+
+def adapt_structure(ctx: Context) -> None:
+    """Set the main text and the reference list from the proposal's own headings (SDD D28).
+
+    The thesis structure detector looks for chapters and end matter; a proposal starts its numbered sections on page 1 or 2
+    and its list may sit mid-page, so the referencing rules (REF-02, REF-03) found no list in 4 of 11 real proposals."""
+    st = ctx.structure
+    secs = sections(ctx)
+    intro = next((f for f in secs if f.key == "introduction"), None)
+    refs = next((f for f in secs if f.key in ("references", "bibliography")), None)
+    if intro is not None:
+        st.main_start = intro.page
+    if refs is None:
+        return
+    after = [f.page for f in secs if f.key == "appendices" and f.page >= refs.page]
+    end = after[0] - 1 if after and after[0] > refs.page else after[0] if after else len(ctx.doc.pages) - 1
+    st.references = Section("references", refs.text, refs.page, max(end, refs.page), "heading", bbox=refs.bbox)
+    page_h = ctx.doc.pages[refs.page].height
+    st.main_end = refs.page if refs.bbox[1] > page_h / 3 else max(refs.page - 1, st.main_start or 0)
 
 
 def _get(ctx: Context, key: str) -> Found | None:
@@ -233,22 +347,34 @@ def proposal_length(ctx: Context, spec):
     )
 
 
-def cover_title(page) -> str:
-    """The first block of rows on the cover page, skipping university/school/department lines and logos.
+_LABEL_RE = re.compile(r"\bproposal\b|\bsummary\b|^\s*(a\s+)?(phd|master'?s|doctoral)\b", re.I)
+_STOP_RE = re.compile(
+    r"^\s*(by\b|student|supervisor|co-supervisor|principal investigator|candidate|name\b|computer\s+no|a (research )?proposal submitted)",
+    re.I,
+)
 
-    A proposal cover page has no "by" line (23.1.2: title, then the student's name), so the thesis title parser, which
-    ends the title at "by", would take the name for the title."""
-    rows = [r for r in page_rows(page) if not (_INSTITUTION_RE.search(r.text) and len(r.text.split()) <= 8)]
+
+def cover_title(page) -> str:
+    """The title on the cover page: the first block of rows after the university/school/department lines.
+
+    Session 13 (11 real proposals): label rows before or after the title ('RESEARCH PROPOSAL', 'TWENTY-PAGE SUMMARY OF
+    PROJECT PROPOSAL', 'A PhD Research Proposal') are not part of it, a 'TITLE:' prefix is dropped, and the block ends at
+    'By', 'Student', 'Supervisor' or the submission statement, which often follow the title without a gap."""
+    rows = page_rows(page)
+    while rows and len(rows[0].text.split()) <= 8 and (_INSTITUTION_RE.search(rows[0].text) or _LABEL_RE.search(rows[0].text)):
+        rows = rows[1:]  # university, school, department and label rows above the title (not a place name within it)
     if not rows:
         return ""
     block = [rows[0]]
     for r in rows[1:]:
         prev = block[-1]
         h = max(prev.bbox[3] - prev.bbox[1], 1.0)
-        if r.bbox[1] - prev.bbox[3] > 1.2 * h:
+        if r.bbox[1] - prev.bbox[3] > 1.2 * h or _STOP_RE.match(r.text) or (_LABEL_RE.search(r.text) and len(r.text.split()) <= 5):
             break
         block.append(r)
-    return " ".join(r.text for r in block)
+    title = " ".join(r.text for r in block)
+    title = re.split(r"\s(?:by|student\s*:)\s", title, maxsplit=1, flags=re.I)[0]
+    return re.sub(r"^\s*title\s*:\s*", "", title, flags=re.I).strip()
 
 
 @rule("PRP-02")
@@ -296,7 +422,33 @@ def framework(ctx: Context, spec):
     return failed("No Theoretical or Conceptual Framework heading found; 23.1.4(j) makes it compulsory for PhD proposals.")
 
 
-_ITEM_RE = re.compile(r"^\s*(\(?[ivx]{1,4}[.)]|\(?[a-h][.)]|\d{1,2}[.)]|[•●▪◦\-–])\s+\S")
+# A list marker, with the item text after it or alone on its line (Word list numbers are often a line of their own):
+# i. / (a) / 1. / 1.4.1. / O1. / bullets. Session 13, real proposals.
+_ITEM_RE = re.compile(r"^\s*(\(?[ivx]{1,4}[.)]|\(?[a-h][.)]|(\d{1,2}\.){1,3}\d{0,2}\.?|\d{1,2}\)|[Oo]\d{1,2}[.:)]?|[•●▪◦\-–])(\s+\S|\s*$)")
+_SUBHEAD_RE = re.compile(r"^\d+(\.\d+)+\.?\s+(?!To\b)[A-Z]")
+_TO_RE = re.compile(r"^\s*To\s+[a-z]")
+_ZW_RE = re.compile(r"[\u200b\u200c\u200d\ufeff]")
+
+
+def _count_items(block: str) -> int:
+    """List items, plus unnumbered 'To <verb> ...' objectives that start a sentence (a list number lost in the PDF)."""
+    n, prev_end, prev_marker = 0, True, False
+    for raw in block.splitlines():
+        ln = _ZW_RE.sub("", raw).strip()
+        if not ln:
+            continue
+        if _SUBHEAD_RE.match(ln):
+            break  # the next numbered section ('1.9 Conceptual definitions'), not an objective
+        if _ITEM_RE.match(ln):
+            n += 1
+            prev_marker = not re.search(r"\s\S", ln)  # marker alone: its text follows on the next line
+        elif _TO_RE.match(ln) and prev_end and not prev_marker:
+            n += 1
+            prev_marker = False
+        else:
+            prev_marker = False
+        prev_end = ln.endswith((".", ";", ":")) or prev_marker
+    return n
 
 
 @rule("PRP-05")
@@ -312,16 +464,16 @@ def objectives_count(ctx: Context, spec):
     block = text[m.end() :] if m else text
     stop = re.search(r"\n\s*(\d+(\.\d+)*\.?\s+)?(research questions?|research hypothes|significance)", block, re.I)
     block = block[: stop.start()] if stop else block
-    items = [ln for ln in block.splitlines() if _ITEM_RE.match(ln)]
+    n = _count_items(block)
     limit = 5 if level.startswith("phd") else 3
-    measured = {"objectives": len(items), "limit": limit}
-    if not items:
+    measured = {"objectives": n, "limit": limit}
+    if not n:
         return not_checkable("Specific objectives not found as a numbered or bulleted list.", **measured)
     page = ctx.doc.pages[start.page]
-    if len(items) <= limit:
-        return passed(f"{len(items)} specific objectives (at most {limit}).", **measured)
+    if n <= limit:
+        return passed(f"{n} specific objectives (at most {limit}).", **measured)
     return failed(
-        f"{len(items)} specific objectives; 23.1.4(e)(i) allows at most {limit} for {'PhD' if limit == 5 else 'Master’s'} students.",
+        f"{n} specific objectives; 23.1.4(e)(i) allows at most {limit} for {'PhD' if limit == 5 else 'Master’s'} students.",
         [ev(page, start.bbox)],
         **measured,
     )
@@ -341,7 +493,9 @@ def references_not_bibliography(ctx: Context, spec):
 
 
 _YEAR_RE = re.compile(r"\((19|20)(\d{2})[a-z]?\)|\b(19|20)(\d{2})[a-z]?[.,)]")
-_JOURNAL_RE = re.compile(r"\b\d+\s*\(\s*\d+[\-–]?\d*\s*\)|journal|\bvol\.|\bdoi\b|https?://doi", re.I)
+_JOURNAL_RE = re.compile(
+    r"\b\d+\s*\(\s*\d+[\-–]?\d*\s*\)|journal|\bvol\.|\bdoi\b|https?://doi|,\s*\d{1,4},\s*(pp?\.\s*)?e?\d+[\-–]\d+", re.I
+)
 
 
 @rule("PRP-07")
@@ -356,21 +510,17 @@ def recent_journal_articles(ctx: Context, spec):
     if year is None:
         m = re.findall(r"\b(20\d{2})\b", " ".join(ln.text for ln in ctx.doc.pages[0].content_lines))
         year = int(m[-1]) if m else None
-    if year is None:
-        return not_checkable("Proposal year not found on the cover page.")
-    stop = _get(ctx, "appendices")
-    lines = []
-    for p in ctx.doc.pages[r.page : (stop.page if stop and stop.page > r.page else len(ctx.doc.pages))]:
-        lines += [ln.text for ln in p.content_lines if (p.index, ln.bbox[1]) > (r.page, r.bbox[1])]
-    entries, cur = [], ""
-    for t in lines:  # an entry starts with "Surname, I." / an organisation followed by a year
-        if re.match(r"^[A-Z][\w'’\-]+(,|\s+\()", t) and cur:
-            entries.append(cur)
-            cur = t
-        else:
-            cur = (cur + " " + t).strip()
-    if cur:
-        entries.append(cur)
+    # the shared list parser (numbered labels, hanging indent, gaps), on the pages set by adapt_structure (SDD D28);
+    # session 13: the earlier "Surname, I." splitter found 1-3 entries in numbered lists
+    entries = [e.text for e in parse_entries(ctx.doc, ctx.structure)]
+    note = ""
+    if year is None:  # no date on the cover (itself a TTL-07 finding): count back from the latest year cited
+        years = [int(m.group(1) or m.group(3)) * 100 + int(m.group(2) or m.group(4)) for e in entries for m in [_YEAR_RE.search(e)] if m]
+        years = [y for y in years if y <= _date.today().year]
+        if not years:
+            return not_checkable("Proposal year not found on the cover page.")
+        year = max(years)
+        note = f" (no year on the cover page; counted back from the latest year cited, {year})"
     need, window = spec.params.get("min_articles", 10), spec.params.get("years", 10)
     recent = []
     for e in entries:
@@ -383,10 +533,10 @@ def recent_journal_articles(ctx: Context, spec):
     measured = {"entries": len(entries), "recent_journal_articles": len(recent), "since": year - window}
     if len(recent) >= need:
         return passed(
-            f"About {len(recent)} journal articles from {year - window} to {year} in the references (at least {need}).", **measured
+            f"About {len(recent)} journal articles from {year - window} to {year} in the references (at least {need}){note}.", **measured
         )
     return failed(
-        f"About {len(recent)} journal articles from {year - window} to {year} found among {len(entries)} references; 23.1.5(e) asks for at "
+        f"About {len(recent)} journal articles from {year - window} to {year} found among {len(entries)} references{note}; 23.1.5(e) asks for at "
         f"least {need} journal articles from the past ten years (entries recognised by volume(issue), 'Journal' or a DOI; check by eye).",
         [ev(ctx.doc.pages[r.page], r.bbox)],
         **measured,

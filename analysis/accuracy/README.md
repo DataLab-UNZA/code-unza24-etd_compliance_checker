@@ -14,7 +14,7 @@ Every unit of the v0.8.1 run was checked against evidence gathered without the e
 (pdftotext), and margins, line pitch, font size, page numbers, number formats and US spellings measured with pdfplumber
 (`indep_margins.py`, `indep_checks.py`). `gold_overrides.csv` holds every unit where the label differs from the v0.8.1
 verdict or is uncertain, with its evidence. `python score.py freeze ...` wrote `gold_labels.csv` once; later runs are scored
-against those frozen labels (`python score.py score results.jsonl gold_labels.csv out/`).
+against those frozen labels (`python score.py score runs/v0.8.3.jsonl gold_labels.csv out/`).
 Human check: the 14 uncertain units plus a random 10% (77 units) are in Lighton's adjudication sheet
 (Google Sheet "docs-datalab26-etd_compliance_checker-accuracy_adjudication-session12"; same rows as `adjudication_sample.csv`).
 
@@ -26,9 +26,13 @@ Human check: the 14 uncertain units plus a random 10% (77 units) are in Lighton'
 | Mar 2015 | v0.8.1 | 338/344 (98.3%) | 2 | 4 | 0 | 0.982 | 0.966 | 0.974 |
 | Feb 2024 | v0.8.2 | 417/424 (98.3%) | 0 | 0 | 7 | 1.000 | 1.000 | 1.000 |
 | Mar 2015 | v0.8.2 | 343/344 (99.7%) | 0 | 0 | 1 | 1.000 | 1.000 | 1.000 |
+| Feb 2024 | v0.8.3 | 417/424 (98.3%) | 0 | 0 | 7 | 1.000 | 1.000 | 1.000 |
+| Mar 2015 | v0.8.3 | 343/344 (99.7%) | 0 | 0 | 1 | 1.000 | 1.000 | 1.000 |
 
 The v0.8.2 figures are on the same eight theses the fixes were made on (development set); the v0.8.1 figures are the
-fair estimate. Per-rule counts: `results/per_rule-v0.8.1.csv`, `results/per_rule-v0.8.2.csv`.
+fair estimate. Per-rule counts: `results/per_rule-v0.8.1.csv`, `results/per_rule-v0.8.2.csv`, `results/per_rule-v0.8.3.csv`.
+v0.8.3 (session 13: proposal fixes and three shared reference-parser fixes) gives the same status and message as v0.8.2 on all
+768 units.
 
 What the v0.8.1 errors were: LNG-04 false alarm (thesis 9180, "malware"; item level, only 9 of 19 listed words were
 non-English, 7 of 8 in v0.8.2); ABS-02 failing a one-page abstract for its word count (9276); DEC-04 (2015) "not found" for
@@ -43,3 +47,15 @@ The 10 annotated ETDs of session 06 (shared drive "2024 | ICT 4014 | Group CM2S"
 automatic rule, v0.8.2 flags 19. Not flagged: Med1 ABS-01 (annotator error: 450 words), SHM1 TTL-06 (the note is about
 how loosely the degree is named, not the statement wording), ED1 TTL-07 (title-case "The University of Zambia" where the
 2015 example is in capitals; casing is not checked).
+
+## Session 13: the data rebuilt and kept (December 10, 2026)
+Session 12's CSV files (`*.csv` was git-ignored) were lost with its workspace. `rebuild_gold.py` rebuilt `gold_overrides.csv`
+from the v0.8.1 and v0.8.2 runs and the 14 uncertain labels of the adjudication sheet (20 overrides); frozen again, the labels
+reproduce all four session 12 rows above exactly, so the published figures stand. Now committed: `manifest.csv` (programme
+types), `gold_overrides.csv`, `gold_labels.csv`, `adjudication_sample.csv` (the 91 sheet rows), `results/per_rule-*.csv` and
+`runs/v*.jsonl` (each release's run reduced to rule and status; no thesis text). To score a new release:
+`etdcheck batch samples --profile unza-2024,unza-2015 --manifest analysis/accuracy/manifest.csv --out r.jsonl`, reduce it like
+`runs/` and run `score.py score`.
+Lighton's adjudication: the "Your label" column of the sheet was still blank at the v0.8.3 release, so checker-vs-human
+agreement is not reported yet; when he fills it in, copy his labels into `adjudication_sample.csv` (your_label, your_comment),
+update `gold_overrides.csv` where he disagrees, re-freeze and re-score.

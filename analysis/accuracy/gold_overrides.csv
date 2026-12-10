@@ -1,0 +1,21 @@
+profile,file,rule,gold,uncertain,evidence
+unza-2015,unza-7245.pdf,DEC-04,C,,v0.8.1 flagged a scanned page it could not read; v0.8.2 says not checkable
+unza-2015,unza-7245.pdf,PAG-01,N,,v0.8.1 pass corrected in v0.8.2 (warning); see README 'What the v0.8.1 errors were'
+unza-2015,unza-7245.pdf,TXT-01,N,yes,As in 2024.
+unza-2015,unza-8478.pdf,TTL-07,N,yes,"Foot reads 'University of Zambia' (no 'THE'); 2015 prescribes 'THE UNIVERSITY OF ZAMBIA, LUSAKA'."
+unza-2015,unza-8802.pdf,TTL-07,N,yes,Date '3RD MAY 2024'; 2015 asks for the year only (26.2(a)(vii)).
+unza-2015,unza-9016.pdf,TTL-07,N,yes,"Foot reads 'UNIVERSITY OF ZAMBIA' (no 'THE'); 2015 prescribes 'THE UNIVERSITY OF ZAMBIA, LUSAKA'."
+unza-2015,unza-9180.pdf,LNG-04,C,,v0.8.1 warning corrected in v0.8.2 (pass); see README 'What the v0.8.1 errors were'
+unza-2015,unza-9382.pdf,TXT-01,N,yes,As in 2024.
+unza-2024,unza-7245.pdf,LNG-01,N,yes,"US spellings 'center', 'centers' in the author's text; below the tolerance."
+unza-2024,unza-7245.pdf,PAG-01,N,,v0.8.1 pass corrected in v0.8.2 (warning); see README 'What the v0.8.1 errors were'
+unza-2024,unza-7245.pdf,PAG-07,N,yes,Page numbers about 29 mm above the bottom edge against 'about 20 mm'.
+unza-2024,unza-7245.pdf,TXT-01,N,yes,"Mathematics thesis without literature review, methodology or results chapters; non-compliant by the letter of 25.2, but discipline practice differs."
+unza-2024,unza-8478.pdf,LNG-01,N,yes,US spelling 'centers' in the author's caption (Table 12 'health centers'); others are in references; below the tolerance.
+unza-2024,unza-9016.pdf,LNG-04,N,yes,'makalanguzu' (p. 21) appears to be a Zambian-language word in roman type; 'natsave' is a brand name.
+unza-2024,unza-9165.pdf,LNG-01,N,yes,"US spelling 'modeling' 4 times in the author's text; below the rule's tolerance (5 hits, 0.5 per 1,000 words)."
+unza-2024,unza-9180.pdf,LNG-01,N,yes,"US spelling 'license' (noun, p. 3 'driver's license'); below the tolerance."
+unza-2024,unza-9180.pdf,LNG-04,C,,v0.8.1 warning corrected in v0.8.2 (pass); see README 'What the v0.8.1 errors were'
+unza-2024,unza-9276.pdf,ABS-02,C,,v0.8.1 fail corrected in v0.8.2 (pass); see README 'What the v0.8.1 errors were'
+unza-2024,unza-9382.pdf,LNG-01,N,yes,"US spellings 'analyzing', 'call center' in the author's text; below the tolerance."
+unza-2024,unza-9382.pdf,TXT-01,N,yes,"Statistics dissertation without literature review, methodology or results chapters; as for 7245."

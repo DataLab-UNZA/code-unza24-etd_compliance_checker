@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import textwrap
+
 import pymupdf
 import pytest
 
@@ -68,9 +70,16 @@ def build(
     ethics="Clearance will be obtained from the University of Zambia Research Ethics Committee.",
     appendix="Appendix A: Interview Guide",
     foot=("THE UNIVERSITY OF ZAMBIA", "LUSAKA", "2026"),
+    label_above=None,
+    marker_alone=False,
+    figure_words=(),
+    highlight=False,
+    cite_line=None,
 ):
     doc = pymupdf.open()
     cover = doc.new_page(width=A4[0], height=A4[1])
+    if label_above:
+        _centred(cover, 130, label_above, 12, True)
     _centred(cover, 170, title, 12, True)
     _centred(cover, 285, "MWILA BANDA")
     for i, line in enumerate(STATEMENT[level]):
@@ -86,11 +95,14 @@ def build(
         page.insert_text((A4[0] / 2 - 3, A4[1] - 57), str(num), fontname="tiro", fontsize=12)
         y = 100
 
-    def line(text, bold=False, x=113):
+    def line(text, bold=False, x=113, size=12):
         nonlocal y
         if page is None or y > 740:
             new_page()
-        page.insert_text((x, y), text, fontname="tibo" if bold else "tiro", fontsize=12)
+        page.insert_text((x, y), text, fontname="tibo" if bold else "tiro", fontsize=size)
+        if bold and highlight:  # Word highlighting: a filled rectangle hugging the heading text
+            w = pymupdf.get_text_length(text, fontname="tibo", fontsize=size)
+            page.draw_rect(pymupdf.Rect(x, y - size, x + w, y + 3), color=None, fill=(1, 1, 0.6), overlay=False)
         y += 21
 
     def para(n=3):
@@ -98,12 +110,21 @@ def build(
         for k in range(n):
             line(" ".join(words[k * 12 : k * 12 + 12]))
 
+    for w in figure_words:  # labels in a figure, smaller than the body text
+        line(w, bold=True, size=9)
     for s in sections:
         line(s, bold=True)
+        if cite_line and "Background" in s:
+            for chunk in textwrap.wrap(cite_line, 80):
+                line(chunk)
         if "Objectives" in s:
             line("Specific objectives")
             for k in range(objectives):
-                line(f"{k + 1}. To determine aspect {k + 1} of proposal preparation among postgraduate students.")
+                if marker_alone:  # Word list numbers extracted as a line of their own
+                    line(f"O{k + 1}.")
+                    line(f"To determine aspect {k + 1} of proposal preparation among postgraduate students.")
+                else:
+                    line(f"{k + 1}. To determine aspect {k + 1} of proposal preparation among postgraduate students.")
         elif "Ethical" in s:
             line(ethics)
         else:
@@ -162,3 +183,73 @@ def test_phd_framework_and_objectives(tmp_path):
     assert got["TTL-06"].status == "pass", got["TTL-06"].message
     got = run(tmp_path, programme="phd", sections=[s for s in SECTIONS if "Framework" not in s])
     assert got["PRP-04"].status == "fail"
+
+
+# Session 13: cases from 11 real proposals (8 PhD, 3 Master's) reviewed by the Postgraduate Coordinator
+
+
+def test_cover_label_is_not_the_title(tmp_path):
+    from etdcheck.rules.proposal import cover_title
+
+    path = build(tmp_path / "p.pdf", label_above="RESEARCH PROPOSAL")
+    from etdcheck.engine import load
+
+    assert cover_title(load(path).pages[0]) == TITLE
+
+
+def test_compound_headings(tmp_path):
+    compound = [
+        "1.0 INTRODUCTION",
+        "1.1 Introduction and background",
+        "1.2 Rationale and statement of the problem",
+        "1.3 Aim or Purpose of the Study",
+        "1.4 Study Objectives",
+        "1.5 Research Questions and Hypotheses",
+        "1.6 Significance and justification",
+        "1.7 Scope of the Study",
+        "1.8 Operational definition of terms as used in the study",
+        "1.9 Ethical Considerations",
+        "2.0 LITERATURE REVIEW",
+        "3.0 METHODOLOGY",
+        "3.1 Research Approach and Design",
+        "3.2 Study Setting and Period",
+        "3.3 Study Population and Units of Analysis",
+        "3.4 Sample Adequacy",
+        "3.5 Sampling and Selection of Communities",
+        "3.6 Data Collection /Instruments",
+        "3.7 Data Analysis",
+    ]
+    got = run(tmp_path, sections=compound)
+    assert got["PRP-03"].status == "pass", got["PRP-03"].message
+
+
+def test_objective_markers_on_their_own_line(tmp_path):
+    got = run(tmp_path, marker_alone=True, objectives=4)
+    assert got["PRP-05"].status == "warning" and got["PRP-05"].measured["objectives"] == 4, got["PRP-05"].message
+
+
+def test_figure_labels_and_highlighted_headings(tmp_path):
+    from etdcheck.engine import Context, detect, load
+    from etdcheck.rules.proposal import sections
+
+    path = build(tmp_path / "p.pdf", figure_words=("objectives)", "Population", "methods"), highlight=True)
+    doc = load(path)
+    found = {f.key: f.text for f in sections(Context(doc=doc, structure=detect(doc), programme=None, llm=None))}
+    assert found["objectives"] == "1.4 Study Objectives"
+    assert found["population"] == "3.3 Study Population"
+    assert found["methodology"] == "3.0 METHODOLOGY"
+
+
+def test_citation_with_acronym_in_brackets(tmp_path):
+    names = "; ".join(f"Banda{chr(65 + k)}, 2020" for k in range(6))
+    cite = f"as reported ({names}; Intergovernmental Panel on Climate Change (IPCC), 2021)."
+    got = run(tmp_path, n_refs=6, cite_line=cite)
+    # list found (D28) and the bracketed acronym no longer hides the group: only IPCC, cited but not listed, is reported
+    msg = got["REF-03"].message
+    assert got["REF-03"].status == "warning" and "Intergovernmental 2021" in msg and "Banda" not in msg, msg
+
+
+def test_list_label_with_zero_width_space():
+    from etdcheck.extract.references import _label
+
+    assert _label("1.\u200b Shawa, A., Chileshe, E.: User centred design. 175-189 (2024).") == 1

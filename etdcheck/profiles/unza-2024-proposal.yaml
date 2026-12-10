@@ -8,6 +8,7 @@ profile:
   id: unza-2024-proposal
   title: UNZA Postgraduate Research Proposal Format (February 2024 regulations)
   short: Research proposal
+  kind: proposal
   sections:
   - '11'
   - '23'

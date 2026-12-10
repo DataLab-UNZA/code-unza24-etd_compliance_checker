@@ -65,6 +65,10 @@ def check_document(doc: Document, profile: Profile, programme: str | None = None
         raise ValueError(f"Unknown programme {programme!r}; choose from {', '.join(PROGRAMMES)}")
     st = detect(doc)
     ctx = Context(doc=doc, structure=st, programme=programme, llm=llm)
+    if profile.kind == "proposal":
+        from .rules.proposal import adapt_structure
+
+        adapt_structure(ctx)
     results = [run_rule(spec, ctx) for spec in profile.rules if not only or spec.id in only]
     for r in results:
         r.message = translate_clauses(r.message, profile.message_clauses)

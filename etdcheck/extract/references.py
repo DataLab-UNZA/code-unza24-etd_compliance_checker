@@ -22,7 +22,7 @@ from .structure import Structure, name_kind
 
 YEAR = r"(?:1[89]\d{2}|20[0-4]\d)[a-z]?"
 _YEAR_RE = re.compile(r"\b(" + YEAR + r")\b|\b(n\.\s?d\.?)", re.IGNORECASE)
-_LABEL_RE = re.compile(r"^\s*(?:\[(?P<b>\d{1,4})\]|(?P<d>\d{1,4})\.(?=\s)|\((?P<p>\d{1,4})\))\s*")
+_LABEL_RE = re.compile(r"^\s*(?:\[(?P<b>\d{1,4})\]|(?P<d>\d{1,4})\.(?=[\s​])|\((?P<p>\d{1,4})\))[\s​]*")
 _BARE_LABEL_RE = re.compile(r"\[\d{1,4}\]")
 _CONT_RE = re.compile(r"^\s*(https?:|www\.|doi\b|DOI\b|[a-z]|\d)")
 _AUTHOR_START_RE = re.compile(
@@ -149,7 +149,9 @@ def parse_entries(doc: Document, st: Structure) -> list[RefEntry]:
             start = r.bbox[0] <= lefts[pi] + 3 and (bool(_YEAR_RE.search(r.text[:150])) or bool(_AUTHOR_START_RE.match(r.text)))
         else:
             gap = (r.bbox[1] - prev[1].bbox[1]) if prev and prev[0] == pi else None
-            finished = prev is not None and prev[1].text.rstrip().endswith((".", ")", "]"))
+            last = prev[1].text.rstrip() if prev is not None else ""
+            # APA entries often end with a DOI or URL and no full stop (session 13, proposal P03)
+            finished = prev is not None and (last.endswith((".", ")", "]")) or bool(re.search(r"(https?://|doi\.org/|www\.)\S+$", last)))
             start = prev is None or (gap is not None and gap > 1.35 * pitch) or (finished and bool(_AUTHOR_START_RE.match(r.text)))
         if start and not use_labels and _CONT_RE.match(r.text):
             start = False  # a wrapped URL or DOI, or a line starting in lower case, continues the entry
@@ -232,7 +234,10 @@ def parse_citations(doc: Document, st: Structure) -> Citations:
     for pi in _main_pages(st, len(doc.pages)):
         text = page_text(doc, pi)
         out.words += len(text.split())
-        for m in _PAREN_RE.finditer(text):
+        # an acronym in brackets inside a citation, "(Adger, 2006; Intergovernmental Panel on Climate Change (IPCC), 2022)",
+        # hid the whole group from the bracket pattern (session 13, a proposal with 39 cited entries reported as uncited)
+        flat = re.sub(r"\(([A-Z][A-Za-z&]{1,11})\)", r"\1", text)
+        for m in _PAREN_RE.finditer(flat):
             inner = m.group(1)
             if not _YEAR_RE.search(inner):
                 continue

@@ -199,9 +199,13 @@ def submission_statement(ctx: Context, spec):
     page = _page(ctx, ti.page)
     stmt = ti.statement
     if not stmt:
-        return failed(
-            "No submission statement ('A Dissertation/Thesis submitted to the University of Zambia ...') on the title page.", [ev(page)]
+        tpl = next(iter((spec.params.get("templates") or {}).values()), "")  # the profile's wording (proposals: "A proposal ...")
+        lead = (
+            tpl.split(" in ")[0]
+            if tpl and not spec.params.get("any_designation")
+            else "A Dissertation/Thesis submitted to the University of Zambia"
         )
+        return failed(f"No submission statement ('{lead} ...') on the title page.", [ev(page)])
     m = _DEGREE_RE.search(stmt)
     prefix, slot = (stmt[: m.start()], stmt[m.start() :]) if m else (stmt, "")
     templates = spec.params.get("templates") or TEMPLATES

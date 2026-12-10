@@ -49,6 +49,7 @@ class Profile:
     rules: list[RuleSpec]
     short: str = ""  # e.g. "March 2015", shown in the web app
     message_clauses: dict[str, str] = field(default_factory=dict)  # 2024 clause cited in rule code -> this edition's
+    kind: str = "thesis"  # thesis | proposal (a proposal's structure comes from its 24.x headings, SDD D28)
 
     def rule(self, rule_id: str) -> RuleSpec:
         for r in self.rules:
@@ -101,4 +102,5 @@ def load_profile(name_or_path: str = "unza-2024") -> Profile:
         rules=rules,
         short=prof.get("short", ""),
         message_clauses=raw.get("message_clauses") or {},
+        kind=prof.get("kind", "thesis"),
     )

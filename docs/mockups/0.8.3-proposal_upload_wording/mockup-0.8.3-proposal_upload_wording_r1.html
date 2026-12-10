@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mock-up 0.8.3: proposal-aware upload page wording (r1)</title>
+<style>
+  :root { --brand:#0f766e; --teal50:#f0fdfa; --muted:#64748b; --rule:#e2e8f0; --panel:#fff; --ink:#0f172a; --amber:#fffbeb; --amberb:#fde68a; --amberi:#78350f; --new:#fef9c3; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color:var(--ink); background:#f8fafc; }
+  header.doc { padding:20px 32px 8px; }
+  header.doc h1 { font-size:20px; margin:0; }
+  header.doc p { margin:6px 0 0; color:var(--muted); font-size:14px; max-width:1200px; }
+  .cols { display:grid; grid-template-columns:1fr 1fr; gap:24px; padding:16px 32px 32px; }
+  .col h2 { font-size:13px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); margin:0 0 8px; }
+  .page { background:var(--panel); border:1px solid var(--rule); border-radius:14px; padding:26px 28px; box-shadow:0 1px 3px rgba(0,0,0,.06); }
+  .appbar { display:flex; justify-content:space-between; font-size:13px; color:var(--muted); border-bottom:1px solid var(--rule); padding-bottom:10px; margin-bottom:18px; }
+  .appbar b { color:var(--brand); }
+  h3.h1 { font-size:24px; font-weight:600; margin:0; letter-spacing:-.01em; }
+  p.lead { color:var(--muted); margin:8px 0 0; font-size:14px; line-height:1.5; }
+  .drop { margin-top:16px; border:2px dashed #cbd5e1; border-radius:12px; padding:20px; text-align:center; font-size:14px; }
+  .drop small { display:block; color:var(--muted); margin-top:4px; font-size:12px; }
+  .legend { font-weight:600; margin-top:16px; font-size:14px; }
+  .hint { display:block; color:var(--muted); font-size:12.5px; }
+  .cards { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:8px; }
+  .card { border:1px solid #cbd5e1; border-radius:10px; padding:9px 10px; font-size:12px; }
+  .card b { display:block; font-size:13px; }
+  .card.on { border:2px solid var(--brand); background:var(--teal50); }
+  .note { margin-top:8px; border:1px solid var(--amberb); background:var(--amber); color:var(--amberi); border-radius:8px; padding:7px 10px; font-size:12.5px; }
+  select { margin-top:6px; width:100%; padding:8px; border:1px solid #cbd5e1; border-radius:8px; font-size:13px; background:#fff; }
+  .btn { margin-top:14px; display:inline-block; background:var(--brand); color:#fff; border-radius:8px; padding:9px 22px; font-size:14px; opacity:.45; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-top:16px; font-size:12px; }
+  .tiles div { border:1px solid var(--rule); border-radius:10px; padding:9px; }
+  .tiles b { display:block; }
+  .tiles span { color:var(--muted); }
+  mark { background:var(--new); color:inherit; padding:0 2px; border-radius:3px; }
+  .callout { font-size:12px; color:#9a3412; margin:4px 0 0; }
+  footer.doc { padding:0 32px 28px; font-size:13px; color:var(--muted); }
+  footer.doc table { border-collapse:collapse; width:100%; max-width:1300px; background:#fff; }
+  footer.doc td, footer.doc th { border:1px solid var(--rule); padding:6px 8px; text-align:left; vertical-align:top; color:var(--ink); }
+  footer.doc th { background:#f1f5f9; }
+</style>
+</head>
+<body>
+<header class="doc">
+  <h1>Mock-up 0.8.3 r1: upload page wording when "Research proposal" is chosen</h1>
+  <p>Left: the live page (v0.8.2) with "Research proposal" chosen. Right: proposed. Only the words change (highlighted); the layout,
+  the three cards and the programme list stay as they are. Choosing "February 2024" or "March 2015" brings back today's thesis wording.
+  SRS FR-55 (proposed).</p>
+</header>
+
+<div class="cols">
+  <section class="col">
+    <h2>Now (v0.8.2)</h2>
+    <div class="page">
+      <div class="appbar"><b>ETD Checker</b><span>About · Report a problem</span></div>
+      <h3 class="h1">Check your thesis or dissertation</h3>
+      <p class="lead">Upload the final PDF (or Word .docx) to see how it measures up against the format requirements in the UNZA
+      postgraduate regulations: title page, copyright page, declaration, abstract, typography, margins, pagination, referencing and length.</p>
+      <p class="callout">↑ Says thesis and lists thesis parts while a proposal is chosen.</p>
+      <div class="drop">Drop PDF or Word files here, or click to choose<small>Up to 20 files, 50 MB each and 200 MB together. Supervisors can check a whole cohort at once.</small></div>
+      <div class="legend">Which regulations?</div>
+      <span class="hint">Check a thesis against the edition that applied when it was submitted, or check a research proposal.</span>
+      <div class="cards">
+        <div class="card"><b>February 2024 (current)</b>Thesis or dissertation</div>
+        <div class="card"><b>March 2015</b>Thesis or dissertation</div>
+        <div class="card on"><b>Research proposal</b>Sections 23 and 24 (2024)</div>
+      </div>
+      <div class="legend">Programme type</div>
+      <span class="hint">Word limits and the THESIS / DISSERTATION designation depend on it.</span>
+      <p class="callout">↑ Neither applies to a proposal.</p>
+      <select><option>Choose…</option></select>
+      <span class="btn">Check</span>
+      <div class="tiles">
+        <div><b>Private</b><span>No account needed. Your file and results are deleted 24 hours after upload…</span></div>
+        <div><b>Clause by clause</b><span>Each finding names the regulation clause, shows where on the page it is…</span></div>
+        <div><b>Not an approval</b><span>It is a self-check before submission. Some requirements (paper, binding) need your own check.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="col">
+    <h2>Proposed (v0.8.3)</h2>
+    <div class="page">
+      <div class="appbar"><b>ETD Checker</b><span>About · Report a problem</span></div>
+      <h3 class="h1"><mark>Check your research proposal</mark></h3>
+      <p class="lead"><mark>Upload your proposal (PDF or Word .docx) to see how it measures up against the proposal requirements in the UNZA
+      postgraduate regulations (sections 23 and 24): cover page, length, typography, the sections of the summarised format,
+      objectives, references and appendices.</mark></p>
+      <div class="drop">Drop PDF or Word files here, or click to choose<small>Up to 20 files, 50 MB each and 200 MB together. <mark>Coordinators can check a whole cohort's proposals at once.</mark></small></div>
+      <div class="legend">Which regulations?</div>
+      <span class="hint">Check a thesis against the edition that applied when it was submitted, or check a research proposal.</span>
+      <div class="cards">
+        <div class="card"><b>February 2024 (current)</b>Thesis or dissertation</div>
+        <div class="card"><b>March 2015</b>Thesis or dissertation</div>
+        <div class="card on"><b>Research proposal</b>Sections 23 and 24 (2024)</div>
+      </div>
+      <div class="note"><mark>How well the title, problem statement, objectives, literature review and research design are written, and the separate summary (one, three or five pages), are for you to check; the results list them.</mark></div>
+      <div class="legend">Programme type</div>
+      <span class="hint"><mark>The submission statement, the number of specific objectives (three for Master's, five for PhD) and whether a theoretical or conceptual framework is required depend on it.</mark></span>
+      <select><option>Choose…</option></select>
+      <span class="btn">Check</span>
+      <div class="tiles">
+        <div><b>Private</b><span>No account needed. Your file and results are deleted 24 hours after upload…</span></div>
+        <div><b>Clause by clause</b><span>Each finding names the regulation clause, shows where on the page it is…</span></div>
+        <div><b>Not an approval</b><span><mark>It is a self-check before the proposal goes to your supervisor or the departmental presentation.</mark></span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<footer class="doc">
+  <table>
+    <tr><th>Element</th><th>Thesis editions (unchanged)</th><th>Research proposal (proposed)</th></tr>
+    <tr><td>Heading</td><td>Check your thesis or dissertation</td><td>Check your research proposal</td></tr>
+    <tr><td>Intro</td><td>…title page, copyright page, declaration, abstract, typography, margins, pagination, referencing and length.</td><td>…(sections 23 and 24): cover page, length, typography, the sections of the summarised format, objectives, references and appendices.</td></tr>
+    <tr><td>Drop-zone line</td><td>Supervisors can check a whole cohort at once.</td><td>Coordinators can check a whole cohort's proposals at once.</td></tr>
+    <tr><td>Note under the choice</td><td>2015 only: Certificate of Approval note (unchanged)</td><td>Quality of title, problem statement, objectives, literature review and design, and the separate summary, are checked by hand.</td></tr>
+    <tr><td>Programme hint</td><td>Word limits and the THESIS / DISSERTATION designation depend on it.</td><td>Submission statement, number of specific objectives, framework.</td></tr>
+    <tr><td>"Not an approval" tile</td><td>…before submission. Some requirements (paper, binding) need your own check.</td><td>…before the proposal goes to your supervisor or the departmental presentation.</td></tr>
+  </table>
+</footer>
+</body>
+</html>

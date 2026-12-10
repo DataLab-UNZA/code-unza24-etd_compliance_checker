@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.4, December 10, 2026 (software v0.8.2). Next D28. |
+| Current version | 1.5, December 10, 2026 (software v0.8.3). Next D31. |
 
 ## Change history
 
@@ -16,6 +16,7 @@
 | 1.2 | December 8, 2026 | Session 10: the 2015 edition, re-checking, the text-reading rules and the batch run (D20 to D23); sections 6.1 to 6.3 and 10 updated. |
 | 1.3 | December 9, 2026 | Session 11: Report a wrong result (D24); sections 6.2, 6.3, 8, 9 and 10 updated. |
 | 1.4 | December 10, 2026 | Session 12: research proposal profile (D25), scanned preliminary pages (D26), accuracy evaluation harness and the session 12 rule changes (D27); sections 6.3 and 10 updated. |
+| 1.5 | December 10, 2026 | Session 13: proposal structure from the proposal's own headings (D28), heading and list recognition fixed on 11 real proposals and three shared reference-parser fixes (D29), evaluation data version-controlled and rebuilt (D30), proposal wording on the upload page (FR-55); sections 6.3 and 10 updated. |
 
 How this document is kept: every session that changes the design adds a numbered decision (next free D number, the version and FRs it serves) and updates the views it touches, in the same commit as the code.
 
@@ -104,6 +105,40 @@ A page with almost no text and a full-page image (`Page.scanned`) cannot be read
 ### D27. Accuracy evaluation with frozen gold labels; rule changes it led to (0.8.2; FR-54; plan approved by Lighton, December 10, 2026)
 `analysis/accuracy/`: the unit is thesis x automatic rule x edition (8 samples, 768 units). Every unit of the v0.8.1 run was checked against independent evidence (page renders, text, and margins, spacing, fonts and page labels measured with pdfplumber rather than the engine's PyMuPDF), and `score.py freeze` writes `gold_labels.csv` once: the v0.8.1 verdict where confirmed, `gold_overrides.csv` (with evidence) where not. `score.py score` compares any later run with those frozen labels (correct, false alarm, missed, not checkable; precision, recall, F1 for non-compliance; warnings counted as flags, and a lenient figure with warnings as passes). Labels marked uncertain and a random 10% are in Lighton's adjudication sheet. Changes made from it: LNG-04 no longer flags technical compounds, one-letter typos or fragments of accented names (Kırmusaoğlu); ABS-02 judges page length only; LNG-01 reports any US spelling (`min_count: 1`); the 2015 TTL-07 fails a date with day or month and a missing "THE". Because the fixes were made on the same eight theses, the after-fix figures are development-set figures; the v0.8.1 figures are the fair estimate until a held-out set is labelled.
 
+### D28. A proposal's structure comes from its own headings (0.8.3; FR-56)
+The thesis structure detector looks for chapters, preliminaries and end matter; a proposal starts its numbered sections on
+page 1 or 2 and often ends its reference list mid-page, so on 4 of 11 real proposals the referencing rules found no list.
+A profile now has `kind` (thesis by default; `kind: proposal` in `unza-2024-proposal.yaml`). For a proposal the engine calls
+`rules/proposal.adapt_structure` after `detect()` and before any rule: the main text starts at the Introduction heading, the
+reference list runs from the References (or Bibliography) heading to the page before the Appendices, and the main text ends
+on the references page (or the page before when the heading is at the top). REF-02, REF-03 and PRP-07 then use the shared
+reference parser (`extract/references.parse_entries`) on those pages; PRP-07 no longer has a splitter of its own. Thesis
+profiles are untouched.
+
+### D29. Heading, list and title recognition from real proposals; three shared parser fixes (0.8.3; FR-56)
+`proposal.sections()` accepts a line as a heading only if it is set apart (numbered, bold, in capitals or larger than the
+body), not smaller than the body text (figure labels and table cells are about 10 pt), not wrapped in brackets, and not
+inside a drawn frame smaller than the page; a filled box hugging the text is highlighting, not a frame. A heading is
+normalised keeping "/" and ":", then matched whole and in parts ("X and Y", "X or Y", "X/Y", "X: Y", plus "research design"
+from "research approach and design"); names of three or more words also match as a prefix; a run-in bold label ("Aim:")
+counts; on page 1 only a numbered heading counts; a body section found only after the References heading is dropped. One
+line may name several sections. PRP-05 counts list markers alone on their line ("O1.", "i.", "1.4.1." with a zero-width
+space) and unnumbered "To <verb>" sentences, and stops at the next numbered sub-heading. `cover_title()` skips the
+university, school, department and label rows above the title ("RESEARCH PROPOSAL", "... SUMMARY OF PROJECT PROPOSAL"),
+drops "TITLE:" and ends at By/Student/Supervisor/the statement. TTL-06 names the profile's own statement when none is found.
+Shared with theses (`extract/references.py`): a list label followed by a zero-width space; an APA entry ending with a DOI or
+URL and no full stop counts as finished; a bracketed acronym inside a citation group ("(... (IPCC), 2022)") is flattened
+before the bracket pattern runs. Thesis results on the 768-unit accuracy set are identical to v0.8.2, status and message.
+
+### D30. Evaluation data in the repository; session 12's labels rebuilt (0.8.3; FR-57)
+`*.csv` and `results*.jsonl` were git-ignored, so session 12's gold labels, overrides and manifest stayed in its workspace
+and were lost. `.gitignore` now keeps `analysis/accuracy/*.csv`, `results/*.csv` and `runs/*.jsonl`; runs are stored as
+rule and status only (no thesis text, about 36 KB per release). `rebuild_gold.py` rebuilt `gold_overrides.csv` from the
+v0.8.1 and v0.8.2 runs (where v0.8.2 changed a verdict, its verdict is the label, as session 12 found it had no errors; a
+unit v0.8.1 flagged and v0.8.2 calls not checkable is C) and the 14 uncertain labels of the adjudication sheet; frozen
+again, it reproduces all four published rows (2024 and 2015, v0.8.1 and v0.8.2) exactly. Lighton's own labels in the sheet
+were still blank at the v0.8.3 release, so agreement with him is not yet reported.
+
 ## 3. Context view
 
 ```mermaid
@@ -187,7 +222,7 @@ Issue (web and PDF): a result with status fail or warning plus its number `n` (D
 ### 6.3 Screens
 | Screen | Route | FRs | Built screens |
 |---|---|---|---|
-| Upload (with "Which regulations?": February 2024, March 2015, Research proposal) | `/` | FR-17, FR-46, FR-49, FR-52 | mock-up `docs/mockups/0.8.0-regulations_chooser/`; built `docs/mockups/0.8.0-regulations_built/` |
+| Upload (with "Which regulations?": February 2024, March 2015, Research proposal; proposal wording when Research proposal is chosen) | `/` | FR-17, FR-46, FR-49, FR-52, FR-55 | mock-ups `docs/mockups/0.8.0-regulations_chooser/`, `docs/mockups/0.8.3-proposal_upload_wording/`; built `docs/mockups/0.8.0-regulations_built/`, `docs/mockups/0.8.3-proposal_upload_built/` |
 | About (both editions) | `/about/` | FR-45, FR-46 | mock-up `docs/mockups/0.7.0-about_page/`; built `docs/mockups/0.8.0-regulations_built/` |
 | Edition chip and Change regulations (summary and batch) | `/job/` | FR-46, FR-50 | mock-up `docs/mockups/0.8.0-regulations_chooser/`; built `docs/mockups/0.8.0-regulations_built/` |
 | Summary tab | `/job/?id=&file=` | FR-20 to FR-24, FR-43 | `docs/mockups/0.6.0-document_view_built/` |
@@ -263,5 +298,8 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-52 | D25 | profiles/unza-2024-proposal.yaml, rules/proposal.py, rules/frontmatter.py (TTL-07 `foot`), web/src/lib/api.ts, web/src/components/EditionChip.tsx | test_proposal.py, test_coverage.py, test_api.py |
 | FR-53 | D26 | rules/frontmatter.py (DEC-04), rules/pag.py (PAG-01) | test_samples.py (unza-7245) |
 | FR-54 | D27 | analysis/accuracy/score.py, gold_overrides.csv, gold_labels.csv | re-scored each release |
+| FR-55 | — | web/src/app/page.tsx | mock-up `docs/mockups/0.8.3-proposal_upload_wording/` (approved); built `docs/mockups/0.8.3-proposal_upload_built/` |
+| FR-56 | D28, D29 | profile.py (`kind`), engine.py, rules/proposal.py, rules/frontmatter.py (TTL-06), extract/references.py | test_proposal.py (session 13 cases); analysis/proposals/README.md (11 real proposals) |
+| FR-57 | D30 | analysis/accuracy/rebuild_gold.py, *.csv, runs/, results/, .gitignore | rebuild reproduces session 12's figures; re-scored each release |
 | NFR-18 | — | web/src/app/layout.tsx, components/FeedbackDialog.tsx | mock-up `docs/mockups/0.8.2-phone_header/`; built `docs/mockups/0.8.2-proposal_and_header_built/` |
 | FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

@@ -12,7 +12,10 @@ venv/
 build/
 dist/
 results*.jsonl
+!analysis/accuracy/runs/*.jsonl
 *.csv
+!analysis/accuracy/*.csv
+!analysis/accuracy/results/*.csv
 .env
 node_modules/
 # web service data (uploads, reports; deleted after 24 h)
