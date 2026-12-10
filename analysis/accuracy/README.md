@@ -59,3 +59,9 @@ types), `gold_overrides.csv`, `gold_labels.csv`, `adjudication_sample.csv` (the 
 Lighton's adjudication: the "Your label" column of the sheet was still blank at the v0.8.3 release, so checker-vs-human
 agreement is not reported yet; when he fills it in, copy his labels into `adjudication_sample.csv` (your_label, your_comment),
 update `gold_overrides.csv` where he disagrees, re-freeze and re-score.
+
+## Session 14: adjudication decision and held-out figures (December 10, 2026)
+Lighton chose to accept Claude's labels for the 91-unit adjudication sample without labelling it himself, so `your_label`
+stays blank and these figures are a single-labeller evaluation (no Cohen's kappa). A fair estimate on 8 theses not used for
+development is in `../heldout/` (v0.8.3: 89.4% of 424 units for 2024, 89.8% of 344 for 2015, against frozen labels).
+

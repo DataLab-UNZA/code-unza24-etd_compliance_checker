@@ -16,6 +16,8 @@ results*.jsonl
 *.csv
 !analysis/accuracy/*.csv
 !analysis/accuracy/results/*.csv
+!analysis/heldout/*.csv
+!analysis/heldout/runs/*.jsonl
 .env
 node_modules/
 # web service data (uploads, reports; deleted after 24 h)

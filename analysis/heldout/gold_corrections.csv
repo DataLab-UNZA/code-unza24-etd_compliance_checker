@@ -1,0 +1,9 @@
+profile,file,rule,frozen,gold,evidence
+unza-2024,unza-5880.pdf,PRE-02,C,N,"14 abbreviations used (OLS, MSME, SME, GEM, VIF) and no list of abbreviations; 'where applicable' applies"
+unza-2015,unza-5880.pdf,PRE-02,C,N,"14 abbreviations used (OLS, MSME, SME, GEM, VIF) and no list of abbreviations; 'where applicable' applies"
+unza-2024,unza-5880.pdf,PRE-04,C,N,"List of tables: Table 2.1 listed on p58, printed on p55 (indep_deep.py missed list pages whose numbers repeat)"
+unza-2015,unza-5880.pdf,PRE-04,C,N,"List of tables: Table 2.1 listed on p58, printed on p55 (indep_deep.py missed list pages whose numbers repeat)"
+unza-2024,unza-7528.pdf,LNG-04,C,N,"Greek 'paradiegma' (p75) in roman type, in quotation marks; missed by the candidate list (top 40 only)"
+unza-2015,unza-7528.pdf,LNG-04,C,N,"Greek 'paradiegma' (p75) in roman type, in quotation marks; missed by the candidate list (top 40 only)"
+unza-2024,unza-7353.pdf,PRD-06,C,N,"Right margin 23.9 mm on pages 48, 54 and others (character-level measure; word-level measure had read 24.9)"
+unza-2015,unza-7353.pdf,PRD-06,C,N,"Right margin 23.9 mm on pages 48, 54 and others (character-level measure; word-level measure had read 24.9)"

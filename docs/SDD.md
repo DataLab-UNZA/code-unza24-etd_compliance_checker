@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.5, December 10, 2026 (software v0.8.3). Next D31. |
+| Current version | 1.6, December 10, 2026 (software v0.8.3). Next D32. |
 
 ## Change history
 
@@ -17,6 +17,7 @@
 | 1.3 | December 9, 2026 | Session 11: Report a wrong result (D24); sections 6.2, 6.3, 8, 9 and 10 updated. |
 | 1.4 | December 10, 2026 | Session 12: research proposal profile (D25), scanned preliminary pages (D26), accuracy evaluation harness and the session 12 rule changes (D27); sections 6.3 and 10 updated. |
 | 1.5 | December 10, 2026 | Session 13: proposal structure from the proposal's own headings (D28), heading and list recognition fixed on 11 real proposals and three shared reference-parser fixes (D29), evaluation data version-controlled and rebuilt (D30), proposal wording on the upload page (FR-55); sections 6.3 and 10 updated. |
+| 1.6 | December 10, 2026 | Session 14: held-out evaluation set and scoring (D31); section 10 updated. No code change. |
 
 How this document is kept: every session that changes the design adds a numbered decision (next free D number, the version and FRs it serves) and updates the views it touches, in the same commit as the code.
 
@@ -137,7 +138,19 @@ rule and status only (no thesis text, about 36 KB per release). `rebuild_gold.py
 v0.8.1 and v0.8.2 runs (where v0.8.2 changed a verdict, its verdict is the label, as session 12 found it had no errors; a
 unit v0.8.1 flagged and v0.8.2 calls not checkable is C) and the 14 uncertain labels of the adjudication sheet; frozen
 again, it reproduces all four published rows (2024 and 2015, v0.8.1 and v0.8.2) exactly. Lighton's own labels in the sheet
-were still blank at the v0.8.3 release, so agreement with him is not yet reported.
+were still blank at the v0.8.3 release, so agreement with him is not yet reported. Session 14: Lighton accepted Claude's
+labels without his own (December 10, 2026); the evaluation is reported as single-labeller and no kappa is computed.
+
+### D31. Held-out evaluation set, labelled before the checker is run (0.8.3; FR-58)
+The development-set figures (D27) are measured on the theses the fixes were tuned on. `analysis/heldout/draw_heldout.py`
+draws 5 doctoral and 3 Master's theses (seed 20261210, at least 2 before 2020) from the session 10 repository sample,
+excluding the 8 development theses. Labels come only from evidence gathered without the engine (`indep_evidence.py`,
+`indep_deep.py`: pdfplumber and pdftotext, no `etdcheck` import; the engine reads PDFs with PyMuPDF) and from reading the
+pages; `make_gold.py` writes `gold_heldout.csv`, frozen (timestamp and SHA-256 in the README) before any run on these
+theses. Labelling errors found when disagreements are reviewed go into `gold_corrections.csv` with their evidence; the
+frozen file is never edited, and `score_heldout.py` reports both. Releases made after the set's errors were seen are tuned
+on it, so their held-out scores are regression checks, not new accuracy estimates. v0.8.3: 2024 89.4% (frozen) / 90.3%
+(reviewed), 2015 89.8% / 91.0%; most errors are structure detection on layouts the development theses lacked.
 
 ## 3. Context view
 
@@ -301,5 +314,6 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-55 | — | web/src/app/page.tsx | mock-up `docs/mockups/0.8.3-proposal_upload_wording/` (approved); built `docs/mockups/0.8.3-proposal_upload_built/` |
 | FR-56 | D28, D29 | profile.py (`kind`), engine.py, rules/proposal.py, rules/frontmatter.py (TTL-06), extract/references.py | test_proposal.py (session 13 cases); analysis/proposals/README.md (11 real proposals) |
 | FR-57 | D30 | analysis/accuracy/rebuild_gold.py, *.csv, runs/, results/, .gitignore | rebuild reproduces session 12's figures; re-scored each release |
+| FR-58 | D31 | analysis/heldout/ (draw_heldout.py, indep_*.py, make_gold.py, gold_heldout.csv, gold_corrections.csv, score_heldout.py, runs/) | v0.8.3 scored; later releases re-scored as regression |
 | NFR-18 | — | web/src/app/layout.tsx, components/FeedbackDialog.tsx | mock-up `docs/mockups/0.8.2-phone_header/`; built `docs/mockups/0.8.2-proposal_and_header_built/` |
 | FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

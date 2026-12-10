@@ -1,0 +1,769 @@
+profile,file,rule,gold,uncertain,evidence
+unza-2024,unza-4785.pdf,PRE-01,N,,declaration before copyright; list of figures before list of tables
+unza-2024,unza-4785.pdf,PRE-02,C,,"ack, contents, figures, tables, acronyms"
+unza-2024,unza-4785.pdf,PRE-04,C,,177 contents/list entries checked against pages
+unza-2024,unza-4785.pdf,TTL-01,N,,"blocks at 2.6, 5.5, 8.0, 12.8, 20.4 cm"
+unza-2024,unza-4785.pdf,TTL-02,C,,"centred, capitals"
+unza-2024,unza-4785.pdf,TTL-03,C,,no number
+unza-2024,unza-4785.pdf,TTL-04,C,,THESIS for a PhD
+unza-2024,unza-4785.pdf,TTL-05,C,,BY + name
+unza-2024,unza-4785.pdf,TTL-06,N,,"'THESIS SUBMITTED ... FOR THE FULFILLMENT OF THE DEGREE OF ...': no 'A', no 'in fulfilment of the requirements'"
+unza-2024,unza-4785.pdf,TTL-07,N,,foot 'THE UNIVERSITY OF ZAMBIA- LUSAKA 2017': year only
+unza-2024,unza-4785.pdf,CPY-01,N,,"'NOTICE OF COPY RIGHT All rights reserved': no (c), year or name"
+unza-2024,unza-4785.pdf,CPY-02,N,,text at the top of the page
+unza-2024,unza-4785.pdf,CPY-03,N,,numbered ii
+unza-2024,unza-4785.pdf,CPY-04,NA,,no name on the copyright page
+unza-2024,unza-4785.pdf,CPY-05,NA,,no year on the copyright page
+unza-2024,unza-4785.pdf,DEC-01,C,,"own work, not previously submitted"
+unza-2024,unza-4785.pdf,DEC-02,C,,Signed/Date lines
+unza-2024,unza-4785.pdf,DEC-03,NA,,nothing incorporated
+unza-2024,unza-4785.pdf,DEC-04,C,,not required in 2024
+unza-2024,unza-4785.pdf,ABS-01,N,,about 580 words
+unza-2024,unza-4785.pdf,ABS-02,C,,one page
+unza-2024,unza-4785.pdf,ABS-03,N,,four paragraphs
+unza-2024,unza-4785.pdf,ABS-04,C,,single (pitch 1.15)
+unza-2024,unza-4785.pdf,ABS-05,N,,no author/title heading
+unza-2024,unza-4785.pdf,ABS-06,C,,before Chapter One
+unza-2024,unza-4785.pdf,TXT-01,C,,"Intro, Theory, Lit review, Methodology, Findings and discussions, Critique, Conclusions"
+unza-2024,unza-4785.pdf,TXT-02,C,,"References p190, Appendices p211"
+unza-2024,unza-4785.pdf,TXT-03,NA,,not cumulative
+unza-2024,unza-4785.pdf,LNG-01,N,,"analyzing (9), behavior (9), fulfill in author's text"
+unza-2024,unza-4785.pdf,LNG-02,C,,no imperial units
+unza-2024,unza-4785.pdf,LNG-04,N,,"Greek presbyteros, episkopos, didaskalos in roman type"
+unza-2024,unza-4785.pdf,LNG-05,N,,"'five (5)', 'two (02)'"
+unza-2024,unza-4785.pdf,LNG-06,C,,words 271 vs single-digit figures ~123
+unza-2024,unza-4785.pdf,LNG-07,N,,'38.7%' in the abstract and running text
+unza-2024,unza-4785.pdf,LNG-08,N,,double exterior quotes (61 spans)
+unza-2024,unza-4785.pdf,LNG-09,N,,11 Source lines for 28 captions
+unza-2024,unza-4785.pdf,PRD-01,C,,A4
+unza-2024,unza-4785.pdf,PRD-02,C,,12 pt
+unza-2024,unza-4785.pdf,PRD-03,C,,Times New Roman
+unza-2024,unza-4785.pdf,PRD-04,C,,double (pitch 2.3)
+unza-2024,unza-4785.pdf,PRD-05,N,,left 25.4 mm
+unza-2024,unza-4785.pdf,PRD-06,N,,right about 22.7 mm on 83 pages
+unza-2024,unza-4785.pdf,PAG-01,N,,declaration page (PDF 2) unnumbered
+unza-2024,unza-4785.pdf,PAG-02,C,,lower-case Roman
+unza-2024,unza-4785.pdf,PAG-03,C,,Arabic
+unza-2024,unza-4785.pdf,PAG-04,C,,"ii-xv, 1-224"
+unza-2024,unza-4785.pdf,PAG-06,C,,"Appendix A-H, pages continue"
+unza-2024,unza-4785.pdf,PAG-07,N,,12.7 mm from the bottom
+unza-2024,unza-4785.pdf,REF-01,C,,author-date
+unza-2024,unza-4785.pdf,REF-02,C,,author-date throughout
+unza-2024,unza-4785.pdf,REF-03,N,,e.g. Bachrach 1962 cited vs 1963 listed; Alimo-Metcalf vs Alimo-Metcalfe
+unza-2024,unza-4785.pdf,REF-04,N,,Catford before Carroll; Crow before Chaves
+unza-2024,unza-4785.pdf,LEN-01,N,,"about 51,800 words, PhD 65,000-90,000"
+unza-2015,unza-4785.pdf,PRE-01,N,,declaration before copyright; list of figures before list of tables
+unza-2015,unza-4785.pdf,PRE-02,C,,"ack, contents, figures, tables, acronyms"
+unza-2015,unza-4785.pdf,PRE-04,C,,177 contents/list entries checked against pages
+unza-2015,unza-4785.pdf,TTL-02,C,,"centred, capitals"
+unza-2015,unza-4785.pdf,TTL-05,C,,BY + name
+unza-2015,unza-4785.pdf,TTL-06,N,,"'THESIS SUBMITTED ... FOR THE FULFILLMENT OF THE DEGREE OF ...': no 'A', no 'in fulfilment of the requirements'"
+unza-2015,unza-4785.pdf,TTL-07,C,,"THE UNIVERSITY OF ZAMBIA- LUSAKA, 2017"
+unza-2015,unza-4785.pdf,CPY-01,C,,copyright notice present
+unza-2015,unza-4785.pdf,DEC-01,C,,"own work, not previously submitted"
+unza-2015,unza-4785.pdf,DEC-02,C,,Signed/Date lines
+unza-2015,unza-4785.pdf,DEC-03,NA,,nothing incorporated
+unza-2015,unza-4785.pdf,DEC-04,C,,"certificate 'is approved as fulfilling the requirements', signature/date spaces"
+unza-2015,unza-4785.pdf,ABS-01,C,,one page
+unza-2015,unza-4785.pdf,ABS-04,C,,single (pitch 1.15)
+unza-2015,unza-4785.pdf,ABS-05,N,,no author/title heading
+unza-2015,unza-4785.pdf,ABS-06,C,,before Chapter One
+unza-2015,unza-4785.pdf,TXT-01,C,,"Intro, Theory, Lit review, Methodology, Findings and discussions, Critique, Conclusions"
+unza-2015,unza-4785.pdf,TXT-02,C,,"References p190, Appendices p211"
+unza-2015,unza-4785.pdf,LNG-01,C,,English
+unza-2015,unza-4785.pdf,LNG-02,C,,no imperial units
+unza-2015,unza-4785.pdf,LNG-04,N,,"Greek presbyteros, episkopos, didaskalos in roman type"
+unza-2015,unza-4785.pdf,LNG-05,N,,"'five (5)', 'two (02)'"
+unza-2015,unza-4785.pdf,LNG-06,C,,words 271 vs single-digit figures ~123
+unza-2015,unza-4785.pdf,LNG-07,N,,'38.7%' in the abstract and running text
+unza-2015,unza-4785.pdf,LNG-08,N,,double exterior quotes (61 spans)
+unza-2015,unza-4785.pdf,LNG-09,N,,11 Source lines for 28 captions
+unza-2015,unza-4785.pdf,PRD-01,C,,A4
+unza-2015,unza-4785.pdf,PRD-02,C,,12 pt
+unza-2015,unza-4785.pdf,PRD-03,C,,Times New Roman
+unza-2015,unza-4785.pdf,PRD-04,C,,double (pitch 2.3)
+unza-2015,unza-4785.pdf,PRD-05,N,,left 25.4 mm
+unza-2015,unza-4785.pdf,PRD-06,N,,right about 22.7 mm on 83 pages
+unza-2015,unza-4785.pdf,PAG-01,N,,declaration page (PDF 2) unnumbered
+unza-2015,unza-4785.pdf,PAG-02,C,,lower-case Roman
+unza-2015,unza-4785.pdf,PAG-03,C,,Arabic
+unza-2015,unza-4785.pdf,PAG-04,C,,"ii-xv, 1-224"
+unza-2015,unza-4785.pdf,PAG-06,C,,"Appendix A-H, pages continue"
+unza-2015,unza-4785.pdf,PAG-07,N,,12.7 mm from the bottom
+unza-2015,unza-4785.pdf,REF-01,C,,author-date
+unza-2015,unza-4785.pdf,REF-02,C,,author-date throughout
+unza-2015,unza-4785.pdf,REF-03,N,,e.g. Bachrach 1962 cited vs 1963 listed; Alimo-Metcalf vs Alimo-Metcalfe
+unza-2015,unza-4785.pdf,REF-04,N,,Catford before Carroll; Crow before Chaves
+unza-2015,unza-4785.pdf,LEN-01,C,,"under 100,000"
+unza-2024,unza-5880.pdf,PRE-01,N,,declaration before copyright; acknowledgements before abstract
+unza-2024,unza-5880.pdf,PRE-02,C,,"ack, contents, tables, figures (no abbreviations list needed)"
+unza-2024,unza-5880.pdf,PRE-04,C,,"entries checked (3.3.1 p83, 4.4.9 p109 right)"
+unza-2024,unza-5880.pdf,TTL-01,N,,"blocks at 3.2, 7.6, 10.3, 13.7, 17.1 cm"
+unza-2024,unza-5880.pdf,TTL-02,C,,"centred on the text block, capitals"
+unza-2024,unza-5880.pdf,TTL-03,C,,no number
+unza-2024,unza-5880.pdf,TTL-04,N,,PhD designated 'Dissertation'
+unza-2024,unza-5880.pdf,TTL-05,C,,BY + name
+unza-2024,unza-5880.pdf,TTL-06,N,,'A Dissertation ... University of Zambia - Zimbabwe Open University in fulfilment ...'
+unza-2024,unza-5880.pdf,TTL-07,N,,'UNIVERSITY OF ZAMBIA - ZIMBABWE OPEN UNIVERSITY LUSAKA AUGUST 2018': no 'The'
+unza-2024,unza-5880.pdf,CPY-01,N,,"'(c) 2018' with the name below, not '(c) year by name. All rights reserved.'"
+unza-2024,unza-5880.pdf,CPY-02,N,,text at the top
+unza-2024,unza-5880.pdf,CPY-03,N,,numbered iii
+unza-2024,unza-5880.pdf,CPY-04,C,,Mary Mandiringana
+unza-2024,unza-5880.pdf,CPY-05,C,,2018
+unza-2024,unza-5880.pdf,DEC-01,N,,says own work; no statement that it was not previously submitted elsewhere
+unza-2024,unza-5880.pdf,DEC-02,C,,Signed/Date lines
+unza-2024,unza-5880.pdf,DEC-03,NA,,nothing incorporated
+unza-2024,unza-5880.pdf,DEC-04,C,,not required in 2024
+unza-2024,unza-5880.pdf,ABS-01,C,,about 327 words
+unza-2024,unza-5880.pdf,ABS-02,N,,two pages
+unza-2024,unza-5880.pdf,ABS-03,N,,"structured (Aim, Methods, Findings ...)"
+unza-2024,unza-5880.pdf,ABS-04,N,,pitch 1.73
+unza-2024,unza-5880.pdf,ABS-05,N,,no author/title heading
+unza-2024,unza-5880.pdf,ABS-06,C,,before Chapter One
+unza-2024,unza-5880.pdf,TXT-01,C,yes,"Intro, Lit review, Methodology, Findings (with 4.4 Discussion), Conclusion"
+unza-2024,unza-5880.pdf,TXT-02,C,,References then Appendices
+unza-2024,unza-5880.pdf,TXT-03,NA,,not cumulative
+unza-2024,unza-5880.pdf,LNG-01,N,,'Analyzing' p.33 of the main text
+unza-2024,unza-5880.pdf,LNG-02,C,,no imperial units
+unza-2024,unza-5880.pdf,LNG-04,C,,no non-English words found in roman type
+unza-2024,unza-5880.pdf,LNG-05,N,,"'one (1)', 'five (5)'"
+unza-2024,unza-5880.pdf,LNG-06,C,,words mostly
+unza-2024,unza-5880.pdf,LNG-07,N,,'(94%)' in running text
+unza-2024,unza-5880.pdf,LNG-08,N,,double exterior quotes
+unza-2024,unza-5880.pdf,LNG-09,N,,"no Source lines, 12 captions"
+unza-2024,unza-5880.pdf,PRD-01,N,,216 x 288 mm
+unza-2024,unza-5880.pdf,PRD-02,C,,12 pt
+unza-2024,unza-5880.pdf,PRD-03,N,,Helvetica
+unza-2024,unza-5880.pdf,PRD-04,C,,pitch 1.73
+unza-2024,unza-5880.pdf,PRD-05,N,,left about 25 mm on 67 pages
+unza-2024,unza-5880.pdf,PRD-06,N,,17 pages under 23.5 mm (down to 3.7)
+unza-2024,unza-5880.pdf,PAG-01,C,,all but the title page numbered
+unza-2024,unza-5880.pdf,PAG-02,N,,"lists of tables/figures numbered 2, 3"
+unza-2024,unza-5880.pdf,PAG-03,C,,Arabic
+unza-2024,unza-5880.pdf,PAG-04,N,,after xi the next page is 2 (no 1)
+unza-2024,unza-5880.pdf,PAG-06,N,,"Appendix 1, 2 (not A, B)"
+unza-2024,unza-5880.pdf,PAG-07,C,yes,"19.7 mm from the bottom, 6 mm right of the text-block centre"
+unza-2024,unza-5880.pdf,REF-01,C,,author-date (Harvard)
+unza-2024,unza-5880.pdf,REF-02,C,,author-date throughout
+unza-2024,unza-5880.pdf,REF-03,N,,"e.g. Abbot 2005 cited, not listed"
+unza-2024,unza-5880.pdf,REF-04,N,,Boohene before Boden
+unza-2024,unza-5880.pdf,LEN-01,N,,"about 33,000 words, PhD"
+unza-2015,unza-5880.pdf,PRE-01,N,,declaration before copyright; acknowledgements before abstract
+unza-2015,unza-5880.pdf,PRE-02,C,,"ack, contents, tables, figures (no abbreviations list needed)"
+unza-2015,unza-5880.pdf,PRE-04,C,,"entries checked (3.3.1 p83, 4.4.9 p109 right)"
+unza-2015,unza-5880.pdf,TTL-02,C,,"centred on the text block, capitals"
+unza-2015,unza-5880.pdf,TTL-05,C,,BY + name
+unza-2015,unza-5880.pdf,TTL-06,N,yes,full-fulfilment wording but 'University of Zambia - Zimbabwe Open University' inserted
+unza-2015,unza-5880.pdf,TTL-07,N,,no 'THE'; month in the date
+unza-2015,unza-5880.pdf,CPY-01,C,,copyright notice
+unza-2015,unza-5880.pdf,DEC-01,N,,says own work; no statement that it was not previously submitted elsewhere
+unza-2015,unza-5880.pdf,DEC-02,C,,Signed/Date lines
+unza-2015,unza-5880.pdf,DEC-03,NA,,nothing incorporated
+unza-2015,unza-5880.pdf,DEC-04,N,yes,"certificate says examiners 'recommend that this thesis has fulfilled', not 'has been approved'"
+unza-2015,unza-5880.pdf,ABS-01,C,,about 327 words
+unza-2015,unza-5880.pdf,ABS-04,N,,pitch 1.73
+unza-2015,unza-5880.pdf,ABS-05,N,,no author/title heading
+unza-2015,unza-5880.pdf,ABS-06,C,,before Chapter One
+unza-2015,unza-5880.pdf,TXT-01,C,yes,"Intro, Lit review, Methodology, Findings (with 4.4 Discussion), Conclusion"
+unza-2015,unza-5880.pdf,TXT-02,C,,References then Appendices
+unza-2015,unza-5880.pdf,LNG-01,C,,English
+unza-2015,unza-5880.pdf,LNG-02,C,,no imperial units
+unza-2015,unza-5880.pdf,LNG-04,C,,no non-English words found in roman type
+unza-2015,unza-5880.pdf,LNG-05,N,,"'one (1)', 'five (5)'"
+unza-2015,unza-5880.pdf,LNG-06,C,,words mostly
+unza-2015,unza-5880.pdf,LNG-07,N,,'(94%)' in running text
+unza-2015,unza-5880.pdf,LNG-08,N,,double exterior quotes
+unza-2015,unza-5880.pdf,LNG-09,N,,"no Source lines, 12 captions"
+unza-2015,unza-5880.pdf,PRD-01,N,,216 x 288 mm
+unza-2015,unza-5880.pdf,PRD-02,C,,12 pt
+unza-2015,unza-5880.pdf,PRD-03,N,,Helvetica
+unza-2015,unza-5880.pdf,PRD-04,C,,pitch 1.73
+unza-2015,unza-5880.pdf,PRD-05,N,,left about 25 mm on 67 pages
+unza-2015,unza-5880.pdf,PRD-06,N,,17 pages under 23.5 mm (down to 3.7)
+unza-2015,unza-5880.pdf,PAG-01,C,,all but the title page numbered
+unza-2015,unza-5880.pdf,PAG-02,N,,"lists of tables/figures numbered 2, 3"
+unza-2015,unza-5880.pdf,PAG-03,C,,Arabic
+unza-2015,unza-5880.pdf,PAG-04,N,,after xi the next page is 2 (no 1)
+unza-2015,unza-5880.pdf,PAG-06,N,,"Appendix 1, 2 (not A, B)"
+unza-2015,unza-5880.pdf,PAG-07,C,yes,"19.7 mm from the bottom, 6 mm right of the text-block centre"
+unza-2015,unza-5880.pdf,REF-01,C,,author-date (Harvard)
+unza-2015,unza-5880.pdf,REF-02,C,,author-date throughout
+unza-2015,unza-5880.pdf,REF-03,N,,"e.g. Abbot 2005 cited, not listed"
+unza-2015,unza-5880.pdf,REF-04,N,,Boohene before Boden
+unza-2015,unza-5880.pdf,LEN-01,C,,"under 100,000"
+unza-2024,unza-7353.pdf,PRE-01,C,,"title, copyright, declaration, approval, abstract, dedication, ack, contents, tables, figures, appendices, abbreviations"
+unza-2024,unza-7353.pdf,PRE-02,C,,all present
+unza-2024,unza-7353.pdf,PRE-04,C,yes,"pages right; two entries misspelt ('Illeterate', 'embarrased')"
+unza-2024,unza-7353.pdf,TTL-01,N,,"blocks at 2.6, 10.3, 16.0, 20.8 cm"
+unza-2024,unza-7353.pdf,TTL-02,C,,"centred on the text block, capitals"
+unza-2024,unza-7353.pdf,TTL-03,N,,title page numbered 1
+unza-2024,unza-7353.pdf,TTL-04,C,,dissertation (Master's)
+unza-2024,unza-7353.pdf,TTL-05,C,,By + name
+unza-2024,unza-7353.pdf,TTL-06,C,,prescribed partial-fulfilment wording
+unza-2024,unza-7353.pdf,TTL-07,N,,year only
+unza-2024,unza-7353.pdf,CPY-01,N,,"'(c) Violet Mwanamwambwa, 2021' form"
+unza-2024,unza-7353.pdf,CPY-02,N,,text at the top
+unza-2024,unza-7353.pdf,CPY-03,N,,numbered i
+unza-2024,unza-7353.pdf,CPY-04,C,,same name
+unza-2024,unza-7353.pdf,CPY-05,C,,2021
+unza-2024,unza-7353.pdf,DEC-01,C,,"own work, not previously presented"
+unza-2024,unza-7353.pdf,DEC-02,C,,signature/date line
+unza-2024,unza-7353.pdf,DEC-03,NA,,nothing incorporated
+unza-2024,unza-7353.pdf,DEC-04,C,,not required
+unza-2024,unza-7353.pdf,ABS-01,C,,about 460 words
+unza-2024,unza-7353.pdf,ABS-02,C,,one page
+unza-2024,unza-7353.pdf,ABS-03,C,,one paragraph + keywords
+unza-2024,unza-7353.pdf,ABS-04,N,yes,"pitch 1.32 (Word 1.15 multiple, not single)"
+unza-2024,unza-7353.pdf,ABS-05,N,,no author/title heading
+unza-2024,unza-7353.pdf,ABS-06,C,,before Chapter One
+unza-2024,unza-7353.pdf,TXT-01,C,,all chapters
+unza-2024,unza-7353.pdf,TXT-02,C,,References then Appendices
+unza-2024,unza-7353.pdf,TXT-03,NA,,not cumulative
+unza-2024,unza-7353.pdf,LNG-01,C,,no US spellings found
+unza-2024,unza-7353.pdf,LNG-02,C,,none
+unza-2024,unza-7353.pdf,LNG-04,C,,none found
+unza-2024,unza-7353.pdf,LNG-05,N,,"'Three (3)', 'ten (10)'"
+unza-2024,unza-7353.pdf,LNG-06,C,,mostly words
+unza-2024,unza-7353.pdf,LNG-07,N,,'69%' in running text
+unza-2024,unza-7353.pdf,LNG-08,N,,double exterior quotes
+unza-2024,unza-7353.pdf,LNG-09,N,,no Source lines
+unza-2024,unza-7353.pdf,PRD-01,N,,US Letter
+unza-2024,unza-7353.pdf,PRD-02,C,,12 pt
+unza-2024,unza-7353.pdf,PRD-03,C,,Times New Roman
+unza-2024,unza-7353.pdf,PRD-04,C,,double
+unza-2024,unza-7353.pdf,PRD-05,C,,left about 40 mm
+unza-2024,unza-7353.pdf,PRD-06,C,,all at least about 25 mm
+unza-2024,unza-7353.pdf,PAG-01,C,,all numbered
+unza-2024,unza-7353.pdf,PAG-02,C,,lower-case Roman
+unza-2024,unza-7353.pdf,PAG-03,C,,Arabic
+unza-2024,unza-7353.pdf,PAG-04,C,yes,"i-xv, 1-125 (title page carries a stray 1)"
+unza-2024,unza-7353.pdf,PAG-06,N,,"Appendix 1, 2, 3"
+unza-2024,unza-7353.pdf,PAG-07,C,,"18 mm, centred on the text block"
+unza-2024,unza-7353.pdf,REF-01,C,,APA-like author-date
+unza-2024,unza-7353.pdf,REF-02,C,,consistent
+unza-2024,unza-7353.pdf,REF-03,N,,"e.g. Dewey 1933 cited, Dewey 1993 listed"
+unza-2024,unza-7353.pdf,REF-04,C,,alphabetical
+unza-2024,unza-7353.pdf,LEN-01,C,,"about 28,300 words, taught master's"
+unza-2015,unza-7353.pdf,PRE-01,C,,"title, copyright, declaration, approval, abstract, dedication, ack, contents, tables, figures, appendices, abbreviations"
+unza-2015,unza-7353.pdf,PRE-02,C,,all present
+unza-2015,unza-7353.pdf,PRE-04,C,yes,"pages right; two entries misspelt ('Illeterate', 'embarrased')"
+unza-2015,unza-7353.pdf,TTL-02,C,,"centred on the text block, capitals"
+unza-2015,unza-7353.pdf,TTL-05,C,,By + name
+unza-2015,unza-7353.pdf,TTL-06,C,,prescribed partial-fulfilment wording
+unza-2015,unza-7353.pdf,TTL-07,C,,THE UNIVERSITY OF ZAMBIA LUSAKA 2021
+unza-2015,unza-7353.pdf,CPY-01,C,,copyright page
+unza-2015,unza-7353.pdf,DEC-01,C,,"own work, not previously presented"
+unza-2015,unza-7353.pdf,DEC-02,C,,signature/date line
+unza-2015,unza-7353.pdf,DEC-03,NA,,nothing incorporated
+unza-2015,unza-7353.pdf,DEC-04,C,,approval statement with signature/date spaces
+unza-2015,unza-7353.pdf,ABS-01,C,,about 460 words
+unza-2015,unza-7353.pdf,ABS-04,N,yes,"pitch 1.32 (Word 1.15 multiple, not single)"
+unza-2015,unza-7353.pdf,ABS-05,N,,no author/title heading
+unza-2015,unza-7353.pdf,ABS-06,C,,before Chapter One
+unza-2015,unza-7353.pdf,TXT-01,C,,all chapters
+unza-2015,unza-7353.pdf,TXT-02,C,,References then Appendices
+unza-2015,unza-7353.pdf,LNG-01,C,,no US spellings found
+unza-2015,unza-7353.pdf,LNG-02,C,,none
+unza-2015,unza-7353.pdf,LNG-04,C,,none found
+unza-2015,unza-7353.pdf,LNG-05,N,,"'Three (3)', 'ten (10)'"
+unza-2015,unza-7353.pdf,LNG-06,C,,mostly words
+unza-2015,unza-7353.pdf,LNG-07,N,,'69%' in running text
+unza-2015,unza-7353.pdf,LNG-08,N,,double exterior quotes
+unza-2015,unza-7353.pdf,LNG-09,N,,no Source lines
+unza-2015,unza-7353.pdf,PRD-01,N,,US Letter
+unza-2015,unza-7353.pdf,PRD-02,C,,12 pt
+unza-2015,unza-7353.pdf,PRD-03,C,,Times New Roman
+unza-2015,unza-7353.pdf,PRD-04,C,,double
+unza-2015,unza-7353.pdf,PRD-05,C,,left about 40 mm
+unza-2015,unza-7353.pdf,PRD-06,C,,all at least about 25 mm
+unza-2015,unza-7353.pdf,PAG-01,C,,all numbered
+unza-2015,unza-7353.pdf,PAG-02,C,,lower-case Roman
+unza-2015,unza-7353.pdf,PAG-03,C,,Arabic
+unza-2015,unza-7353.pdf,PAG-04,C,yes,"i-xv, 1-125 (title page carries a stray 1)"
+unza-2015,unza-7353.pdf,PAG-06,N,,"Appendix 1, 2, 3"
+unza-2015,unza-7353.pdf,PAG-07,C,,"18 mm, centred on the text block"
+unza-2015,unza-7353.pdf,REF-01,C,,APA-like author-date
+unza-2015,unza-7353.pdf,REF-02,C,,consistent
+unza-2015,unza-7353.pdf,REF-03,N,,"e.g. Dewey 1933 cited, Dewey 1993 listed"
+unza-2015,unza-7353.pdf,REF-04,C,,alphabetical
+unza-2015,unza-7353.pdf,LEN-01,C,,"about 28,300 words, taught master's"
+unza-2024,unza-7528.pdf,PRE-01,N,,declaration before copyright; contents before acknowledgements and abstract
+unza-2024,unza-7528.pdf,PRE-02,C,,"ack, contents, acronyms (no tables or figures)"
+unza-2024,unza-7528.pdf,PRE-04,C,,108 entries right
+unza-2024,unza-7528.pdf,TTL-01,N,,"blocks at 3.0, 10.6, 16.2, 21.6 cm"
+unza-2024,unza-7528.pdf,TTL-02,C,,"centred, capitals"
+unza-2024,unza-7528.pdf,TTL-03,C,,no number
+unza-2024,unza-7528.pdf,TTL-04,C,,Thesis (PhD)
+unza-2024,unza-7528.pdf,TTL-05,C,,BY + name
+unza-2024,unza-7528.pdf,TTL-06,N,yes,"'Thesis submitted ... in collaboration with Zimbabwe Open University in fulfilment ...' (no 'A', partner inserted)"
+unza-2024,unza-7528.pdf,TTL-07,N,,year only
+unza-2024,unza-7528.pdf,CPY-01,N,,"'(c) Mundia Likando, 2019.' form"
+unza-2024,unza-7528.pdf,CPY-02,N,,text at the top
+unza-2024,unza-7528.pdf,CPY-03,N,,numbered ii
+unza-2024,unza-7528.pdf,CPY-04,C,,same name
+unza-2024,unza-7528.pdf,CPY-05,C,,2019
+unza-2024,unza-7528.pdf,DEC-01,C,,"own work, not previously submitted"
+unza-2024,unza-7528.pdf,DEC-02,N,,"no signature, line or date"
+unza-2024,unza-7528.pdf,DEC-03,NA,,nothing incorporated
+unza-2024,unza-7528.pdf,DEC-04,C,,not required
+unza-2024,unza-7528.pdf,ABS-01,C,,about 454 words
+unza-2024,unza-7528.pdf,ABS-02,N,,two pages
+unza-2024,unza-7528.pdf,ABS-03,N,,six paragraphs
+unza-2024,unza-7528.pdf,ABS-04,N,,pitch 1.73
+unza-2024,unza-7528.pdf,ABS-05,N,,no heading
+unza-2024,unza-7528.pdf,ABS-06,C,,before Chapter One
+unza-2024,unza-7528.pdf,TXT-01,C,,all chapters
+unza-2024,unza-7528.pdf,TXT-02,C,,References then Appendices
+unza-2024,unza-7528.pdf,TXT-03,NA,,not cumulative
+unza-2024,unza-7528.pdf,LNG-01,N,,"'teacher-centered', 'modeling'"
+unza-2024,unza-7528.pdf,LNG-02,C,,none
+unza-2024,unza-7528.pdf,LNG-04,C,,none found
+unza-2024,unza-7528.pdf,LNG-05,N,,"'four (4)', 'eighty (80)'"
+unza-2024,unza-7528.pdf,LNG-06,C,,mostly words
+unza-2024,unza-7528.pdf,LNG-07,N,,'(67.9%)' in running text
+unza-2024,unza-7528.pdf,LNG-08,N,,double exterior quotes
+unza-2024,unza-7528.pdf,LNG-09,NA,,no tables or figures
+unza-2024,unza-7528.pdf,PRD-01,N,,US Letter
+unza-2024,unza-7528.pdf,PRD-02,C,,12 pt
+unza-2024,unza-7528.pdf,PRD-03,C,,Times New Roman
+unza-2024,unza-7528.pdf,PRD-04,C,,pitch 1.72
+unza-2024,unza-7528.pdf,PRD-05,N,,left about 30 mm on 49 pages
+unza-2024,unza-7528.pdf,PRD-06,N,,4 pages under 23.5 mm (8.7)
+unza-2024,unza-7528.pdf,PAG-01,C,,all but the title numbered
+unza-2024,unza-7528.pdf,PAG-02,C,,lower-case Roman
+unza-2024,unza-7528.pdf,PAG-03,C,,Arabic
+unza-2024,unza-7528.pdf,PAG-04,C,,"i-xii, 1-196"
+unza-2024,unza-7528.pdf,PAG-06,N,,Appendix 1-5
+unza-2024,unza-7528.pdf,PAG-07,C,,"22 mm, centred"
+unza-2024,unza-7528.pdf,REF-01,C,,APA-like author-date
+unza-2024,unza-7528.pdf,REF-02,C,,consistent
+unza-2024,unza-7528.pdf,REF-03,N,,"e.g. Aikenhead cited, 'Aikhead' listed"
+unza-2024,unza-7528.pdf,REF-04,N,yes,O'Donnell before Odhiambo (one break in 303)
+unza-2024,unza-7528.pdf,LEN-01,N,,"about 49,000 words, PhD"
+unza-2015,unza-7528.pdf,PRE-01,N,,declaration before copyright; contents before acknowledgements and abstract
+unza-2015,unza-7528.pdf,PRE-02,C,,"ack, contents, acronyms (no tables or figures)"
+unza-2015,unza-7528.pdf,PRE-04,C,,108 entries right
+unza-2015,unza-7528.pdf,TTL-02,C,,"centred, capitals"
+unza-2015,unza-7528.pdf,TTL-05,C,,BY + name
+unza-2015,unza-7528.pdf,TTL-06,N,yes,"'Thesis submitted ... in collaboration with Zimbabwe Open University in fulfilment ...' (no 'A', partner inserted)"
+unza-2015,unza-7528.pdf,TTL-07,N,yes,'The University of Zambia-Zimbabwe Open University'
+unza-2015,unza-7528.pdf,CPY-01,C,,copyright page
+unza-2015,unza-7528.pdf,DEC-01,C,,"own work, not previously submitted"
+unza-2015,unza-7528.pdf,DEC-02,N,,"no signature, line or date"
+unza-2015,unza-7528.pdf,DEC-03,NA,,nothing incorporated
+unza-2015,unza-7528.pdf,DEC-04,C,,approval statement with signature/date spaces
+unza-2015,unza-7528.pdf,ABS-01,C,,about 454 words
+unza-2015,unza-7528.pdf,ABS-04,N,,pitch 1.73
+unza-2015,unza-7528.pdf,ABS-05,N,,no heading
+unza-2015,unza-7528.pdf,ABS-06,C,,before Chapter One
+unza-2015,unza-7528.pdf,TXT-01,C,,all chapters
+unza-2015,unza-7528.pdf,TXT-02,C,,References then Appendices
+unza-2015,unza-7528.pdf,LNG-01,C,,English
+unza-2015,unza-7528.pdf,LNG-02,C,,none
+unza-2015,unza-7528.pdf,LNG-04,C,,none found
+unza-2015,unza-7528.pdf,LNG-05,N,,"'four (4)', 'eighty (80)'"
+unza-2015,unza-7528.pdf,LNG-06,C,,mostly words
+unza-2015,unza-7528.pdf,LNG-07,N,,'(67.9%)' in running text
+unza-2015,unza-7528.pdf,LNG-08,N,,double exterior quotes
+unza-2015,unza-7528.pdf,LNG-09,NA,,no tables or figures
+unza-2015,unza-7528.pdf,PRD-01,N,,US Letter
+unza-2015,unza-7528.pdf,PRD-02,C,,12 pt
+unza-2015,unza-7528.pdf,PRD-03,C,,Times New Roman
+unza-2015,unza-7528.pdf,PRD-04,C,,pitch 1.72
+unza-2015,unza-7528.pdf,PRD-05,N,,left about 30 mm on 49 pages
+unza-2015,unza-7528.pdf,PRD-06,N,,4 pages under 23.5 mm (8.7)
+unza-2015,unza-7528.pdf,PAG-01,C,,all but the title numbered
+unza-2015,unza-7528.pdf,PAG-02,C,,lower-case Roman
+unza-2015,unza-7528.pdf,PAG-03,C,,Arabic
+unza-2015,unza-7528.pdf,PAG-04,C,,"i-xii, 1-196"
+unza-2015,unza-7528.pdf,PAG-06,N,,Appendix 1-5
+unza-2015,unza-7528.pdf,PAG-07,C,,"22 mm, centred"
+unza-2015,unza-7528.pdf,REF-01,C,,APA-like author-date
+unza-2015,unza-7528.pdf,REF-02,C,,consistent
+unza-2015,unza-7528.pdf,REF-03,N,,"e.g. Aikenhead cited, 'Aikhead' listed"
+unza-2015,unza-7528.pdf,REF-04,N,yes,O'Donnell before Odhiambo (one break in 303)
+unza-2015,unza-7528.pdf,LEN-01,C,,"under 100,000"
+unza-2024,unza-8116.pdf,PRE-01,N,,abbreviations before the table of contents
+unza-2024,unza-8116.pdf,PRE-02,C,,all present
+unza-2024,unza-8116.pdf,PRE-04,C,,entries and figure captions on the listed pages
+unza-2024,unza-8116.pdf,TTL-01,N,,"blocks at 2.6, 8.3, 15.0, 22.5 cm"
+unza-2024,unza-8116.pdf,TTL-02,C,,"centred, capitals"
+unza-2024,unza-8116.pdf,TTL-03,C,,no number
+unza-2024,unza-8116.pdf,TTL-04,C,,Dissertation (Master's)
+unza-2024,unza-8116.pdf,TTL-05,C,,BY + name
+unza-2024,unza-8116.pdf,TTL-06,C,,prescribed partial-fulfilment wording ('of the Degree')
+unza-2024,unza-8116.pdf,TTL-07,N,,year only
+unza-2024,unza-8116.pdf,CPY-01,N,,"no (c), year or name"
+unza-2024,unza-8116.pdf,CPY-02,N,,text at the top
+unza-2024,unza-8116.pdf,CPY-03,N,,numbered i
+unza-2024,unza-8116.pdf,CPY-04,NA,,no name
+unza-2024,unza-8116.pdf,CPY-05,NA,,no year
+unza-2024,unza-8116.pdf,DEC-01,C,,"own work, not previously submitted"
+unza-2024,unza-8116.pdf,DEC-02,C,,signature/date lines
+unza-2024,unza-8116.pdf,DEC-03,NA,,states no published work incorporated
+unza-2024,unza-8116.pdf,DEC-04,C,,not required
+unza-2024,unza-8116.pdf,ABS-01,C,,about 398 words
+unza-2024,unza-8116.pdf,ABS-02,C,,one page
+unza-2024,unza-8116.pdf,ABS-03,C,,one paragraph
+unza-2024,unza-8116.pdf,ABS-04,N,,pitch 1.73
+unza-2024,unza-8116.pdf,ABS-05,N,,no heading
+unza-2024,unza-8116.pdf,ABS-06,C,,before Chapter One
+unza-2024,unza-8116.pdf,TXT-01,N,yes,no chapter recognisable as Results or Discussion (thematic analysis chapters 5-7)
+unza-2024,unza-8116.pdf,TXT-02,C,,References then Appendices
+unza-2024,unza-8116.pdf,TXT-03,NA,,not cumulative
+unza-2024,unza-8116.pdf,LNG-01,C,,no US spellings found
+unza-2024,unza-8116.pdf,LNG-02,C,,none
+unza-2024,unza-8116.pdf,LNG-04,C,yes,station and place names in roman are proper nouns; glossed words italic
+unza-2024,unza-8116.pdf,LNG-05,N,,"'sixty percent (60%)', 'one (1)'"
+unza-2024,unza-8116.pdf,LNG-06,C,,mostly words
+unza-2024,unza-8116.pdf,LNG-07,N,,'87%' in running text
+unza-2024,unza-8116.pdf,LNG-08,N,,double exterior quotes
+unza-2024,unza-8116.pdf,LNG-09,N,,"no Source lines, 18 captions"
+unza-2024,unza-8116.pdf,PRD-01,C,,A4
+unza-2024,unza-8116.pdf,PRD-02,C,,12 pt
+unza-2024,unza-8116.pdf,PRD-03,C,,Times New Roman
+unza-2024,unza-8116.pdf,PRD-04,C,,double
+unza-2024,unza-8116.pdf,PRD-05,N,,left 25.4 mm
+unza-2024,unza-8116.pdf,PRD-06,N,,3 pages under 23.5 mm
+unza-2024,unza-8116.pdf,PAG-01,C,,all but the title numbered
+unza-2024,unza-8116.pdf,PAG-02,C,,lower-case Roman
+unza-2024,unza-8116.pdf,PAG-03,C,,Arabic
+unza-2024,unza-8116.pdf,PAG-04,C,,"i-xiv, 1-130"
+unza-2024,unza-8116.pdf,PAG-06,C,,"Appendix A-C, pages continue"
+unza-2024,unza-8116.pdf,PAG-07,C,,"17.5 mm, centred"
+unza-2024,unza-8116.pdf,REF-01,C,,APA-like author-date
+unza-2024,unza-8116.pdf,REF-02,C,,consistent
+unza-2024,unza-8116.pdf,REF-03,N,,"e.g. Halliday 1978 cited, not listed"
+unza-2024,unza-8116.pdf,REF-04,N,,Bezemer before Berg
+unza-2024,unza-8116.pdf,LEN-01,C,,"about 31,000 words, taught master's"
+unza-2015,unza-8116.pdf,PRE-01,N,,abbreviations before the table of contents
+unza-2015,unza-8116.pdf,PRE-02,C,,all present
+unza-2015,unza-8116.pdf,PRE-04,C,,entries and figure captions on the listed pages
+unza-2015,unza-8116.pdf,TTL-02,C,,"centred, capitals"
+unza-2015,unza-8116.pdf,TTL-05,C,,BY + name
+unza-2015,unza-8116.pdf,TTL-06,C,,prescribed partial-fulfilment wording ('of the Degree')
+unza-2015,unza-8116.pdf,TTL-07,C,,THE UNIVERSITY OF ZAMBIA LUSAKA 2020
+unza-2015,unza-8116.pdf,CPY-01,C,,copyright page
+unza-2015,unza-8116.pdf,DEC-01,C,,"own work, not previously submitted"
+unza-2015,unza-8116.pdf,DEC-02,C,,signature/date lines
+unza-2015,unza-8116.pdf,DEC-03,NA,,states no published work incorporated
+unza-2015,unza-8116.pdf,DEC-04,C,,'has been approved as fulfilling ...' with spaces
+unza-2015,unza-8116.pdf,ABS-01,C,,about 398 words
+unza-2015,unza-8116.pdf,ABS-04,N,,pitch 1.73
+unza-2015,unza-8116.pdf,ABS-05,N,,no heading
+unza-2015,unza-8116.pdf,ABS-06,C,,before Chapter One
+unza-2015,unza-8116.pdf,TXT-01,N,yes,no chapter recognisable as Results or Discussion (thematic analysis chapters 5-7)
+unza-2015,unza-8116.pdf,TXT-02,C,,References then Appendices
+unza-2015,unza-8116.pdf,LNG-01,C,,no US spellings found
+unza-2015,unza-8116.pdf,LNG-02,C,,none
+unza-2015,unza-8116.pdf,LNG-04,C,yes,station and place names in roman are proper nouns; glossed words italic
+unza-2015,unza-8116.pdf,LNG-05,N,,"'sixty percent (60%)', 'one (1)'"
+unza-2015,unza-8116.pdf,LNG-06,C,,mostly words
+unza-2015,unza-8116.pdf,LNG-07,N,,'87%' in running text
+unza-2015,unza-8116.pdf,LNG-08,N,,double exterior quotes
+unza-2015,unza-8116.pdf,LNG-09,N,,"no Source lines, 18 captions"
+unza-2015,unza-8116.pdf,PRD-01,C,,A4
+unza-2015,unza-8116.pdf,PRD-02,C,,12 pt
+unza-2015,unza-8116.pdf,PRD-03,C,,Times New Roman
+unza-2015,unza-8116.pdf,PRD-04,C,,double
+unza-2015,unza-8116.pdf,PRD-05,N,,left 25.4 mm
+unza-2015,unza-8116.pdf,PRD-06,N,,3 pages under 23.5 mm
+unza-2015,unza-8116.pdf,PAG-01,C,,all but the title numbered
+unza-2015,unza-8116.pdf,PAG-02,C,,lower-case Roman
+unza-2015,unza-8116.pdf,PAG-03,C,,Arabic
+unza-2015,unza-8116.pdf,PAG-04,C,,"i-xiv, 1-130"
+unza-2015,unza-8116.pdf,PAG-06,C,,"Appendix A-C, pages continue"
+unza-2015,unza-8116.pdf,PAG-07,C,,"17.5 mm, centred"
+unza-2015,unza-8116.pdf,REF-01,C,,APA-like author-date
+unza-2015,unza-8116.pdf,REF-02,C,,consistent
+unza-2015,unza-8116.pdf,REF-03,N,,"e.g. Halliday 1978 cited, not listed"
+unza-2015,unza-8116.pdf,REF-04,N,,Bezemer before Berg
+unza-2015,unza-8116.pdf,LEN-01,C,,"about 31,000 words, taught master's"
+unza-2024,unza-8154.pdf,PRE-01,N,,declaration before copyright; abbreviations before abstract
+unza-2024,unza-8154.pdf,PRE-02,C,,"ack, contents, tables, figures, abbreviations"
+unza-2024,unza-8154.pdf,PRE-04,N,,"'4.2.1 Traditions/Culture' (p29) not in the text; '1.2' listed p2, on p3"
+unza-2024,unza-8154.pdf,TTL-01,N,,"blocks at 3.2, 9.0, 14.9, 19.8 cm"
+unza-2024,unza-8154.pdf,TTL-02,C,,"centred, capitals"
+unza-2024,unza-8154.pdf,TTL-03,C,,no number
+unza-2024,unza-8154.pdf,TTL-04,C,,Dissertation (Master's)
+unza-2024,unza-8154.pdf,TTL-05,C,,By + name
+unza-2024,unza-8154.pdf,TTL-06,C,,prescribed partial-fulfilment wording
+unza-2024,unza-8154.pdf,TTL-07,N,,year only
+unza-2024,unza-8154.pdf,CPY-01,N,,"confidentiality notice, no (c), year or name"
+unza-2024,unza-8154.pdf,CPY-02,N,,text at the top
+unza-2024,unza-8154.pdf,CPY-03,N,,numbered ii
+unza-2024,unza-8154.pdf,CPY-04,NA,,no name
+unza-2024,unza-8154.pdf,CPY-05,NA,,no year
+unza-2024,unza-8154.pdf,DEC-01,C,,"own work, not previously presented"
+unza-2024,unza-8154.pdf,DEC-02,C,,signature line with name and date
+unza-2024,unza-8154.pdf,DEC-03,NA,,nothing incorporated
+unza-2024,unza-8154.pdf,DEC-04,C,,not required
+unza-2024,unza-8154.pdf,ABS-01,C,,about 256 words
+unza-2024,unza-8154.pdf,ABS-02,C,,one page
+unza-2024,unza-8154.pdf,ABS-03,C,,one paragraph
+unza-2024,unza-8154.pdf,ABS-04,N,,pitch 1.72
+unza-2024,unza-8154.pdf,ABS-05,N,,no heading
+unza-2024,unza-8154.pdf,ABS-06,C,,before Chapter 1
+unza-2024,unza-8154.pdf,TXT-01,C,,all chapters
+unza-2024,unza-8154.pdf,TXT-02,C,,References then Appendices
+unza-2024,unza-8154.pdf,TXT-03,NA,,not cumulative
+unza-2024,unza-8154.pdf,LNG-01,N,,"'center', 'analyze', 'behaviors' in the author's text"
+unza-2024,unza-8154.pdf,LNG-02,C,,none
+unza-2024,unza-8154.pdf,LNG-04,C,,Bemba words in italics
+unza-2024,unza-8154.pdf,LNG-05,C,,no word-and-figure pairs
+unza-2024,unza-8154.pdf,LNG-06,C,,mostly words
+unza-2024,unza-8154.pdf,LNG-07,C,,no % in running text
+unza-2024,unza-8154.pdf,LNG-08,N,,double exterior quotes
+unza-2024,unza-8154.pdf,LNG-09,N,,"1 Source line, 7 captions"
+unza-2024,unza-8154.pdf,PRD-01,N,,US Letter
+unza-2024,unza-8154.pdf,PRD-02,C,,12 pt
+unza-2024,unza-8154.pdf,PRD-03,C,,Times New Roman
+unza-2024,unza-8154.pdf,PRD-04,C,,pitch 1.72
+unza-2024,unza-8154.pdf,PRD-05,N,,left about 24 mm
+unza-2024,unza-8154.pdf,PRD-06,N,yes,"right/top 23.2-23.3 mm on 6 pages, 24-24.5 on others"
+unza-2024,unza-8154.pdf,PAG-01,N,,PDF page 37 (24) unnumbered
+unza-2024,unza-8154.pdf,PAG-02,C,,lower-case Roman
+unza-2024,unza-8154.pdf,PAG-03,C,,Arabic
+unza-2024,unza-8154.pdf,PAG-04,N,,2 printed twice (PDF 14 and 15)
+unza-2024,unza-8154.pdf,PAG-06,N,,"Appendix 1, 2"
+unza-2024,unza-8154.pdf,PAG-07,N,yes,"22 mm on most pages, 30.5 mm on 13"
+unza-2024,unza-8154.pdf,REF-01,C,,author-date (Harvard)
+unza-2024,unza-8154.pdf,REF-02,C,,consistent
+unza-2024,unza-8154.pdf,REF-03,N,,"e.g. Atuhaire 2011 cited, not listed"
+unza-2024,unza-8154.pdf,REF-04,N,,Mensch before McIntyre; Riessman before Richard
+unza-2024,unza-8154.pdf,LEN-01,N,,"about 16,200 words, taught master's 20,000-35,000"
+unza-2015,unza-8154.pdf,PRE-01,N,,declaration before copyright; abbreviations before abstract
+unza-2015,unza-8154.pdf,PRE-02,C,,"ack, contents, tables, figures, abbreviations"
+unza-2015,unza-8154.pdf,PRE-04,N,,"'4.2.1 Traditions/Culture' (p29) not in the text; '1.2' listed p2, on p3"
+unza-2015,unza-8154.pdf,TTL-02,C,,"centred, capitals"
+unza-2015,unza-8154.pdf,TTL-05,C,,By + name
+unza-2015,unza-8154.pdf,TTL-06,C,,prescribed partial-fulfilment wording
+unza-2015,unza-8154.pdf,TTL-07,C,,THE UNIVERSITY OF ZAMBIA LUSAKA 2019
+unza-2015,unza-8154.pdf,CPY-01,C,yes,reproduction notice (no wording prescribed in 2015)
+unza-2015,unza-8154.pdf,DEC-01,C,,"own work, not previously presented"
+unza-2015,unza-8154.pdf,DEC-02,C,,signature line with name and date
+unza-2015,unza-8154.pdf,DEC-03,NA,,nothing incorporated
+unza-2015,unza-8154.pdf,DEC-04,C,,'has been approved as fulfilling ...' with spaces
+unza-2015,unza-8154.pdf,ABS-01,C,,about 256 words
+unza-2015,unza-8154.pdf,ABS-04,N,,pitch 1.72
+unza-2015,unza-8154.pdf,ABS-05,N,,no heading
+unza-2015,unza-8154.pdf,ABS-06,C,,before Chapter 1
+unza-2015,unza-8154.pdf,TXT-01,C,,all chapters
+unza-2015,unza-8154.pdf,TXT-02,C,,References then Appendices
+unza-2015,unza-8154.pdf,LNG-01,C,,English
+unza-2015,unza-8154.pdf,LNG-02,C,,none
+unza-2015,unza-8154.pdf,LNG-04,C,,Bemba words in italics
+unza-2015,unza-8154.pdf,LNG-05,C,,no word-and-figure pairs
+unza-2015,unza-8154.pdf,LNG-06,C,,mostly words
+unza-2015,unza-8154.pdf,LNG-07,C,,no % in running text
+unza-2015,unza-8154.pdf,LNG-08,N,,double exterior quotes
+unza-2015,unza-8154.pdf,LNG-09,N,,"1 Source line, 7 captions"
+unza-2015,unza-8154.pdf,PRD-01,N,,US Letter
+unza-2015,unza-8154.pdf,PRD-02,C,,12 pt
+unza-2015,unza-8154.pdf,PRD-03,C,,Times New Roman
+unza-2015,unza-8154.pdf,PRD-04,C,,pitch 1.72
+unza-2015,unza-8154.pdf,PRD-05,N,,left about 24 mm
+unza-2015,unza-8154.pdf,PRD-06,N,yes,"right/top 23.2-23.3 mm on 6 pages, 24-24.5 on others"
+unza-2015,unza-8154.pdf,PAG-01,N,,PDF page 37 (24) unnumbered
+unza-2015,unza-8154.pdf,PAG-02,C,,lower-case Roman
+unza-2015,unza-8154.pdf,PAG-03,C,,Arabic
+unza-2015,unza-8154.pdf,PAG-04,N,,2 printed twice (PDF 14 and 15)
+unza-2015,unza-8154.pdf,PAG-06,N,,"Appendix 1, 2"
+unza-2015,unza-8154.pdf,PAG-07,N,yes,"22 mm on most pages, 30.5 mm on 13"
+unza-2015,unza-8154.pdf,REF-01,C,,author-date (Harvard)
+unza-2015,unza-8154.pdf,REF-02,C,,consistent
+unza-2015,unza-8154.pdf,REF-03,N,,"e.g. Atuhaire 2011 cited, not listed"
+unza-2015,unza-8154.pdf,REF-04,N,,Mensch before McIntyre; Riessman before Richard
+unza-2015,unza-8154.pdf,LEN-01,C,,"under 60,000"
+unza-2024,unza-8550.pdf,PRE-01,N,,declaration before copyright; list of figures before list of tables
+unza-2024,unza-8550.pdf,PRE-02,C,,all present
+unza-2024,unza-8550.pdf,PRE-04,N,,"e.g. 2.3 listed p21, on p20; Chapter Three p38 not there"
+unza-2024,unza-8550.pdf,TTL-01,N,,"blocks at 3.8, 10.2, 12.9, 18.9, 22.3 cm"
+unza-2024,unza-8550.pdf,TTL-02,C,,"centred, capitals"
+unza-2024,unza-8550.pdf,TTL-03,N,,title page numbered I
+unza-2024,unza-8550.pdf,TTL-04,C,,PhD THESIS
+unza-2024,unza-8550.pdf,TTL-05,C,,By + name
+unza-2024,unza-8550.pdf,TTL-06,C,,full-fulfilment wording ('for the degree of')
+unza-2024,unza-8550.pdf,TTL-07,N,,"'UNIVERSITY OF ZAMBIA LUSAKA 2019': no 'The', no month"
+unza-2024,unza-8550.pdf,CPY-01,N,,'Copyright @ University of Zambia 2019'
+unza-2024,unza-8550.pdf,CPY-02,N,,text at the top
+unza-2024,unza-8550.pdf,CPY-03,N,,numbered III
+unza-2024,unza-8550.pdf,CPY-04,N,,"University of Zambia, not the candidate"
+unza-2024,unza-8550.pdf,CPY-05,C,,2019
+unza-2024,unza-8550.pdf,DEC-01,C,,"own work, not previously submitted"
+unza-2024,unza-8550.pdf,DEC-02,C,,signature/date lines
+unza-2024,unza-8550.pdf,DEC-03,NA,,no published material
+unza-2024,unza-8550.pdf,DEC-04,C,,not required
+unza-2024,unza-8550.pdf,ABS-01,N,,about 522 words
+unza-2024,unza-8550.pdf,ABS-02,N,,two pages
+unza-2024,unza-8550.pdf,ABS-03,N,,five paragraphs
+unza-2024,unza-8550.pdf,ABS-04,N,,pitch 1.73
+unza-2024,unza-8550.pdf,ABS-05,N,,no heading
+unza-2024,unza-8550.pdf,ABS-06,C,,before Chapter One
+unza-2024,unza-8550.pdf,TXT-01,C,,all chapters
+unza-2024,unza-8550.pdf,TXT-02,C,,References then Appendices
+unza-2024,unza-8550.pdf,TXT-03,NA,,not cumulative
+unza-2024,unza-8550.pdf,LNG-01,N,,"'counseling' (24), 'center(s)' in the author's text"
+unza-2024,unza-8550.pdf,LNG-02,C,,none
+unza-2024,unza-8550.pdf,LNG-04,C,,chitenge in italics
+unza-2024,unza-8550.pdf,LNG-05,N,,"'Five (5)', 'Ten (10)'"
+unza-2024,unza-8550.pdf,LNG-06,C,,mostly words
+unza-2024,unza-8550.pdf,LNG-07,N,,% in running text (228 lines)
+unza-2024,unza-8550.pdf,LNG-08,N,,double exterior quotes
+unza-2024,unza-8550.pdf,LNG-09,N,,"6 Source lines, 50 captions"
+unza-2024,unza-8550.pdf,PRD-01,C,,A4
+unza-2024,unza-8550.pdf,PRD-02,C,,12 pt
+unza-2024,unza-8550.pdf,PRD-03,C,,Times New Roman
+unza-2024,unza-8550.pdf,PRD-04,C,,pitch 1.73
+unza-2024,unza-8550.pdf,PRD-05,N,,left 25.4 mm
+unza-2024,unza-8550.pdf,PRD-06,N,,top 20.6 mm on most pages
+unza-2024,unza-8550.pdf,PAG-01,C,,all numbered
+unza-2024,unza-8550.pdf,PAG-02,N,,"upper-case Roman (I, II ...)"
+unza-2024,unza-8550.pdf,PAG-03,C,,Arabic
+unza-2024,unza-8550.pdf,PAG-04,C,,"I-XVIII, 1-159"
+unza-2024,unza-8550.pdf,PAG-06,N,,"Appendix I, II (Roman)"
+unza-2024,unza-8550.pdf,PAG-07,C,,"17.3 mm, centred"
+unza-2024,unza-8550.pdf,REF-01,C,,Harvard author-date
+unza-2024,unza-8550.pdf,REF-02,C,,consistent
+unza-2024,unza-8550.pdf,REF-03,N,,"e.g. Ahmed 2015 cited, not listed"
+unza-2024,unza-8550.pdf,REF-04,C,yes,alphabetical as far as checked
+unza-2024,unza-8550.pdf,LEN-01,N,,"about 47,500 words, PhD"
+unza-2015,unza-8550.pdf,PRE-01,N,,declaration before copyright; list of figures before list of tables
+unza-2015,unza-8550.pdf,PRE-02,C,,all present
+unza-2015,unza-8550.pdf,PRE-04,N,,"e.g. 2.3 listed p21, on p20; Chapter Three p38 not there"
+unza-2015,unza-8550.pdf,TTL-02,C,,"centred, capitals"
+unza-2015,unza-8550.pdf,TTL-05,C,,By + name
+unza-2015,unza-8550.pdf,TTL-06,C,,full-fulfilment wording ('for the degree of')
+unza-2015,unza-8550.pdf,TTL-07,N,,no 'THE'
+unza-2015,unza-8550.pdf,CPY-01,C,,copyright page
+unza-2015,unza-8550.pdf,DEC-01,C,,"own work, not previously submitted"
+unza-2015,unza-8550.pdf,DEC-02,C,,signature/date lines
+unza-2015,unza-8550.pdf,DEC-03,NA,,no published material
+unza-2015,unza-8550.pdf,DEC-04,C,,approval statement with spaces
+unza-2015,unza-8550.pdf,ABS-01,N,,about 522 words over two pages
+unza-2015,unza-8550.pdf,ABS-04,N,,pitch 1.73
+unza-2015,unza-8550.pdf,ABS-05,N,,no heading
+unza-2015,unza-8550.pdf,ABS-06,C,,before Chapter One
+unza-2015,unza-8550.pdf,TXT-01,C,,all chapters
+unza-2015,unza-8550.pdf,TXT-02,C,,References then Appendices
+unza-2015,unza-8550.pdf,LNG-01,C,,English
+unza-2015,unza-8550.pdf,LNG-02,C,,none
+unza-2015,unza-8550.pdf,LNG-04,C,,chitenge in italics
+unza-2015,unza-8550.pdf,LNG-05,N,,"'Five (5)', 'Ten (10)'"
+unza-2015,unza-8550.pdf,LNG-06,C,,mostly words
+unza-2015,unza-8550.pdf,LNG-07,N,,% in running text (228 lines)
+unza-2015,unza-8550.pdf,LNG-08,N,,double exterior quotes
+unza-2015,unza-8550.pdf,LNG-09,N,,"6 Source lines, 50 captions"
+unza-2015,unza-8550.pdf,PRD-01,C,,A4
+unza-2015,unza-8550.pdf,PRD-02,C,,12 pt
+unza-2015,unza-8550.pdf,PRD-03,C,,Times New Roman
+unza-2015,unza-8550.pdf,PRD-04,C,,pitch 1.73
+unza-2015,unza-8550.pdf,PRD-05,N,,left 25.4 mm
+unza-2015,unza-8550.pdf,PRD-06,N,,top 20.6 mm on most pages
+unza-2015,unza-8550.pdf,PAG-01,C,,all numbered
+unza-2015,unza-8550.pdf,PAG-02,N,,"upper-case Roman (I, II ...)"
+unza-2015,unza-8550.pdf,PAG-03,C,,Arabic
+unza-2015,unza-8550.pdf,PAG-04,C,,"I-XVIII, 1-159"
+unza-2015,unza-8550.pdf,PAG-06,N,,"Appendix I, II (Roman)"
+unza-2015,unza-8550.pdf,PAG-07,C,,"17.3 mm, centred"
+unza-2015,unza-8550.pdf,REF-01,C,,Harvard author-date
+unza-2015,unza-8550.pdf,REF-02,C,,consistent
+unza-2015,unza-8550.pdf,REF-03,N,,"e.g. Ahmed 2015 cited, not listed"
+unza-2015,unza-8550.pdf,REF-04,C,yes,alphabetical as far as checked
+unza-2015,unza-8550.pdf,LEN-01,C,,"under 100,000"
+unza-2024,unza-8839.pdf,PRE-01,N,,declaration before copyright
+unza-2024,unza-8839.pdf,PRE-02,C,,all present
+unza-2024,unza-8839.pdf,PRE-04,C,,292 entries right (figure entries checked)
+unza-2024,unza-8839.pdf,TTL-01,N,,"blocks at 3.3, 7.0, 9.2, 12.6, 18.9 cm"
+unza-2024,unza-8839.pdf,TTL-02,C,,"centred, capitals"
+unza-2024,unza-8839.pdf,TTL-03,C,,no number
+unza-2024,unza-8839.pdf,TTL-04,N,,PhD designated 'Dissertation'
+unza-2024,unza-8839.pdf,TTL-05,C,,BY + name
+unza-2024,unza-8839.pdf,TTL-06,N,,PhD 'Dissertation ... in partial fulfilment'
+unza-2024,unza-8839.pdf,TTL-07,N,,year only
+unza-2024,unza-8839.pdf,CPY-01,N,,"'(c) JOSHUA MUNKOMBWE,2024' form"
+unza-2024,unza-8839.pdf,CPY-02,N,,text at the top
+unza-2024,unza-8839.pdf,CPY-03,N,,numbered ii
+unza-2024,unza-8839.pdf,CPY-04,C,,same person (name order swapped)
+unza-2024,unza-8839.pdf,CPY-05,C,,2024
+unza-2024,unza-8839.pdf,DEC-01,C,,"own work, never submitted"
+unza-2024,unza-8839.pdf,DEC-02,C,,Signed/Date line
+unza-2024,unza-8839.pdf,DEC-03,NA,yes,Appendix 3 lists the candidate's publications; none incorporated as chapters
+unza-2024,unza-8839.pdf,DEC-04,C,,not required
+unza-2024,unza-8839.pdf,ABS-01,C,,about 461 words
+unza-2024,unza-8839.pdf,ABS-02,C,,one page
+unza-2024,unza-8839.pdf,ABS-03,C,,one paragraph
+unza-2024,unza-8839.pdf,ABS-04,C,,single (pitch 1.15)
+unza-2024,unza-8839.pdf,ABS-05,N,,no heading
+unza-2024,unza-8839.pdf,ABS-06,C,,before Chapter 1
+unza-2024,unza-8839.pdf,TXT-01,C,,all chapters
+unza-2024,unza-8839.pdf,TXT-02,C,,References then Appendices
+unza-2024,unza-8839.pdf,TXT-03,NA,,not cumulative
+unza-2024,unza-8839.pdf,LNG-01,N,,"'analyze', 'modeling', 'behavior' in the author's text"
+unza-2024,unza-8839.pdf,LNG-02,C,,none
+unza-2024,unza-8839.pdf,LNG-04,C,,"teff, iddir in italics"
+unza-2024,unza-8839.pdf,LNG-05,N,,"'four (4)', 'FOUR (4)' in the title"
+unza-2024,unza-8839.pdf,LNG-06,C,,mostly words
+unza-2024,unza-8839.pdf,LNG-07,N,,% in running text
+unza-2024,unza-8839.pdf,LNG-08,N,,double exterior quotes
+unza-2024,unza-8839.pdf,LNG-09,N,,"12 Source lines, 48 table captions"
+unza-2024,unza-8839.pdf,PRD-01,N,,19 pages US Letter
+unza-2024,unza-8839.pdf,PRD-02,C,,12 pt
+unza-2024,unza-8839.pdf,PRD-03,C,,Times New Roman
+unza-2024,unza-8839.pdf,PRD-04,C,,pitch 1.73
+unza-2024,unza-8839.pdf,PRD-05,N,,left 25.4 mm
+unza-2024,unza-8839.pdf,PRD-06,N,,8 pages under 23.5 mm
+unza-2024,unza-8839.pdf,PAG-01,C,,all but the title numbered
+unza-2024,unza-8839.pdf,PAG-02,C,,lower-case Roman
+unza-2024,unza-8839.pdf,PAG-03,C,,Arabic
+unza-2024,unza-8839.pdf,PAG-04,C,,"i-xviii, 1-268"
+unza-2024,unza-8839.pdf,PAG-06,N,,Appendix 1-3
+unza-2024,unza-8839.pdf,PAG-07,N,,"numbers at the side, 27 mm up"
+unza-2024,unza-8839.pdf,REF-01,C,,APA-like author-date
+unza-2024,unza-8839.pdf,REF-02,C,,consistent
+unza-2024,unza-8839.pdf,REF-03,N,,"e.g. Ajzen 1975 cited, not listed"
+unza-2024,unza-8839.pdf,REF-04,N,,Allen before Ali; Balafoutis before Bageant
+unza-2024,unza-8839.pdf,LEN-01,C,,"about 72,600 words, PhD"
+unza-2015,unza-8839.pdf,PRE-01,N,,declaration before copyright
+unza-2015,unza-8839.pdf,PRE-02,C,,all present
+unza-2015,unza-8839.pdf,PRE-04,C,,292 entries right (figure entries checked)
+unza-2015,unza-8839.pdf,TTL-02,C,,"centred, capitals"
+unza-2015,unza-8839.pdf,TTL-05,C,,BY + name
+unza-2015,unza-8839.pdf,TTL-06,C,,2015 partial wording allows thesis/dissertation
+unza-2015,unza-8839.pdf,TTL-07,C,,THE UNIVERSITY OF ZAMBIA LUSAKA 2024
+unza-2015,unza-8839.pdf,CPY-01,C,,copyright page
+unza-2015,unza-8839.pdf,DEC-01,C,,"own work, never submitted"
+unza-2015,unza-8839.pdf,DEC-02,C,,Signed/Date line
+unza-2015,unza-8839.pdf,DEC-03,NA,yes,Appendix 3 lists the candidate's publications; none incorporated as chapters
+unza-2015,unza-8839.pdf,DEC-04,C,,approval statement with spaces
+unza-2015,unza-8839.pdf,ABS-01,C,,about 461 words
+unza-2015,unza-8839.pdf,ABS-04,C,,single (pitch 1.15)
+unza-2015,unza-8839.pdf,ABS-05,N,,no heading
+unza-2015,unza-8839.pdf,ABS-06,C,,before Chapter 1
+unza-2015,unza-8839.pdf,TXT-01,C,,all chapters
+unza-2015,unza-8839.pdf,TXT-02,C,,References then Appendices
+unza-2015,unza-8839.pdf,LNG-01,C,,English
+unza-2015,unza-8839.pdf,LNG-02,C,,none
+unza-2015,unza-8839.pdf,LNG-04,C,,"teff, iddir in italics"
+unza-2015,unza-8839.pdf,LNG-05,N,,"'four (4)', 'FOUR (4)' in the title"
+unza-2015,unza-8839.pdf,LNG-06,C,,mostly words
+unza-2015,unza-8839.pdf,LNG-07,N,,% in running text
+unza-2015,unza-8839.pdf,LNG-08,N,,double exterior quotes
+unza-2015,unza-8839.pdf,LNG-09,N,,"12 Source lines, 48 table captions"
+unza-2015,unza-8839.pdf,PRD-01,N,,19 pages US Letter
+unza-2015,unza-8839.pdf,PRD-02,C,,12 pt
+unza-2015,unza-8839.pdf,PRD-03,C,,Times New Roman
+unza-2015,unza-8839.pdf,PRD-04,C,,pitch 1.73
+unza-2015,unza-8839.pdf,PRD-05,N,,left 25.4 mm
+unza-2015,unza-8839.pdf,PRD-06,N,,8 pages under 23.5 mm
+unza-2015,unza-8839.pdf,PAG-01,C,,all but the title numbered
+unza-2015,unza-8839.pdf,PAG-02,C,,lower-case Roman
+unza-2015,unza-8839.pdf,PAG-03,C,,Arabic
+unza-2015,unza-8839.pdf,PAG-04,C,,"i-xviii, 1-268"
+unza-2015,unza-8839.pdf,PAG-06,N,,Appendix 1-3
+unza-2015,unza-8839.pdf,PAG-07,N,,"numbers at the side, 27 mm up"
+unza-2015,unza-8839.pdf,REF-01,C,,APA-like author-date
+unza-2015,unza-8839.pdf,REF-02,C,,consistent
+unza-2015,unza-8839.pdf,REF-03,N,,"e.g. Ajzen 1975 cited, not listed"
+unza-2015,unza-8839.pdf,REF-04,N,,Allen before Ali; Balafoutis before Bageant
+unza-2015,unza-8839.pdf,LEN-01,C,,"about 72,600 words, PhD"
