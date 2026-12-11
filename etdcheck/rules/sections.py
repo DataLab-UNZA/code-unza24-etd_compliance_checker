@@ -7,7 +7,7 @@ from collections import Counter
 
 from rapidfuzz import fuzz
 
-from ..extract.structure import Section, normalise
+from ..extract.structure import Section, norm_label, normalise
 from .abstract import count_words
 from .base import Context, ev, failed, not_applicable, not_checkable, passed, rule
 
@@ -199,20 +199,28 @@ def toc_matches(ctx: Context, spec):
         else:
             unlocated.append(e)
     # list of tables / figures against the captions
-    caps = {(c.kind, c.label): c for c in st.captions if not c.in_lists}
+    caps: dict = {}
+    for c in st.captions:
+        if not c.in_lists:  # a label can be used twice (held-out 8839: two Tables 4.5); any of them may match
+            caps.setdefault((c.kind, c.label), []).append(c)
     list_checked = 0
     for ents in st.list_entries.values():
         for e in ents:
-            m = re.match(r"^(table|figure|fig\.?|map|plate|chart)\s*:?\s*(\d{1,2}(?:[.\-–]\d{1,3}){0,2})", e.title, re.I)
+            m = re.match(
+                r"^(table|figure|fig\.?|map|plate|chart)\s*:?\s*(\d{1,2}(?:\.?\s)\d{1,3}(?=\s*[:\-–—])|\d{1,2}(?:[.\-–]\d{1,3}){0,2})",
+                e.title,
+                re.I,
+            )
             if not m or e.target is None:
                 continue
             ck = "table" if m.group(1).lower() == "table" else "figure"
-            cap = caps.get((ck, m.group(2)))
-            if cap is None:
+            found = caps.get((ck, norm_label(m.group(2))))
+            if not found:
                 continue
             list_checked += 1
-            if cap.page not in _same_number(ctx, e.target):
-                wrong.append((e, cap.page))
+            here = _same_number(ctx, e.target)
+            if not any(c.page in here for c in found):
+                wrong.append((e, found[0].page))
     # chapters missing from the TOC
     toc_norm = [_norm(e.title) for e in st.toc_entries]
     absent = []
@@ -288,6 +296,24 @@ def chapter_titles(ctx: Context) -> list[tuple[Section, str]]:
     return out
 
 
+def _numbered_section_in(ctx: Context, chap: Section, word: str) -> str | None:
+    """A numbered section heading ("4.4 Discussion ...") containing ``word`` inside chapter ``chap``."""
+    st = ctx.structure
+    num = chap.number
+    pat = re.compile(rf"^{num}\.\d{{1,2}}\.?\s+(?P<t>.{{3,100}})$" if num is not None else r"^\d{1,2}\.\d{1,2}\.?\s+(?P<t>.{3,100})$")
+    for e in st.toc_entries:
+        if e.level == 2 and e.target is not None and chap.start <= e.target <= chap.end:
+            m = pat.match(e.title)
+            if m and word in normalise(m.group("t")):
+                return e.title
+    for p in ctx.doc.pages[chap.start : chap.end + 1]:
+        for ln in p.content_lines:
+            m = pat.match(ln.text.strip())
+            if m and word in normalise(m.group("t")).split()[:4]:
+                return ln.text.strip()
+    return None
+
+
 @rule("TXT-01")
 def chapter_organisation(ctx: Context, spec):
     st = ctx.structure
@@ -295,16 +321,30 @@ def chapter_organisation(ctx: Context, spec):
         return not_checkable("No chapter headings were detected.")
     titles = chapter_titles(ctx)
     found: dict[str, Section] = {}
-    for c, t in titles:
+    for k, (c, t) in enumerate(titles):
         n = normalise(t)
         for role, keys in CHAPTER_ROLES.items():
-            if role not in found and any(re.search(rf"\b{re.escape(k)}", n) for k in keys):
+            if role == "Introduction" and k > 0:
+                keys = [x for x in keys if x != "background"]  # "Background" is the Introduction only as Chapter One
+            if role not in found and any(re.search(rf"\b{re.escape(x)}", n) for x in keys):
                 found[role] = c
+    # merged chapters (decision December 11, 2026): a Results chapter with a numbered Discussion section
+    # ("4.4 Discussion of the findings") covers the Discussion
+    merged = []
+    res = found.get("Results")
+    if "Discussion" not in found and res is not None:
+        sec = _numbered_section_in(ctx, res, "discussion")
+        if sec:
+            found["Discussion"] = res
+            merged.append(f"Discussion as section '{sec[:50]}' of chapter {res.number if res.number is not None else '-'}")
     missing = [r for r in CHAPTER_ROLES if r not in found]
     listing = "; ".join(f"{c.number if c.number is not None else '-'}. {t[:50]}" for c, t in titles)
     measured = {"chapters": len(titles), "roles_found": list(found), "missing": missing}
+    if merged:
+        measured["merged"] = merged
     if not missing:
-        return passed(f"{len(titles)} chapters cover Introduction to Conclusion ({listing}).", **measured)
+        extra = f" Accepted as merged: {'; '.join(merged)}." if merged else ""
+        return passed(f"{len(titles)} chapters cover Introduction to Conclusion ({listing}).{extra}", **measured)
     return failed(
         f"No chapter recognisable as {', '.join(missing)} (25.2; merged chapters accepted). Chapters: {listing}.",
         [ev(ctx.doc.pages[c.start], c.bbox) for c, _t in titles],

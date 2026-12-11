@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from ..extract.model import pt_to_mm
 from ..extract.pdf import int_to_roman
-from .base import Context, Outcome, ev, failed, not_checkable, page_list, passed, rule
+from .base import Context, Outcome, ev, failed, not_applicable, not_checkable, page_list, passed, rule
 
 KIND_NAME = {"arabic": "Arabic", "roman_lower": "lower-case Roman", "roman_upper": "upper-case Roman"}
 
@@ -83,11 +83,28 @@ def main_arabic(ctx: Context, spec):
 
 @rule("PAG-04")
 def consecutive(ctx: Context, spec):
-    numbered = _numbered(ctx)
+    # a stray number on the title or copyright page of a different kind from the preliminaries that follow
+    # ("1" on the title page, then i, ii, ...; held-out 7353) is TTL-03 / CPY-03's finding, not a break; one of the
+    # same kind ("vii" on the title page, then ii; 9165) breaks the sequence
+    allpages = _numbered(ctx)
+    skip = set()
+    for k, p in enumerate(allpages):
+        if p.index in ctx.structure.unnumbered_allowed:
+            nxt = next((q for q in allpages[k + 1 :] if q.index not in ctx.structure.unnumbered_allowed), None)
+            if nxt is not None and nxt.number.kind != p.number.kind:
+                skip.add(p.index)
+    numbered = [p for p in allpages if p.index not in skip]
     if len(numbered) < 2:
         return not_checkable("Fewer than two printed page numbers detected.")
     last_of_kind = {}
     breaks = []
+    first_arabic = next((p for p in numbered if p.number.kind == "arabic"), None)
+    if first_arabic is not None and first_arabic.number.value != 1:
+        # Arabic numbering starts at 1 (25.6): "xi" followed by "2" skips page 1 (held-out 5880). A first page left
+        # unnumbered (chapter opening page) is fine: the page that would be 1 then carries no number.
+        one = first_arabic.index - (first_arabic.number.value - 1)
+        if one < 0 or ctx.doc.pages[one].number is not None:
+            breaks.append((first_arabic, None, 1))
     for p in numbered:
         prev = last_of_kind.get(p.number.kind)
         if prev is not None:
@@ -106,12 +123,21 @@ def consecutive(ctx: Context, spec):
         return r if kind == "roman_lower" else r.upper()
 
     evidence = [
-        ev(p, p.number.bbox, note=f"expected {show(p.number.kind, expected)} after {prev.number.text} on PDF page {prev.index + 1}")
+        ev(
+            p,
+            p.number.bbox,
+            note=(
+                f"expected {show(p.number.kind, expected)} after {prev.number.text} on PDF page {prev.index + 1}"
+                if prev is not None
+                else "Arabic numbering should start at 1"
+            ),
+        )
         for p, prev, expected in breaks[:100]
     ]
     p, prev, expected = breaks[0]
+    counting = f"counting from {prev.number.text}" if prev is not None else "Arabic numbering starts at 1"
     return failed(
-        f"{len(breaks)} break(s) in the page sequence; first: PDF page {p.index + 1} is numbered {p.number.text}, expected {show(p.number.kind, expected)} (counting from {prev.number.text}).",
+        f"{len(breaks)} break(s) in the page sequence; first: PDF page {p.index + 1} is numbered {p.number.text}, expected {show(p.number.kind, expected)} ({counting}).",
         evidence,
         **measured,
     )
@@ -175,5 +201,5 @@ def title_unnumbered(ctx: Context, spec):
 @rule("CPY-03")
 def copyright_unnumbered(ctx: Context, spec):
     if ctx.structure.copyright_page is None:
-        return not_checkable("No copyright page detected after the title page (see CPY-01).")
+        return not_applicable("No copyright page detected after the title page (CPY-01 reports it).")
     return _no_number(ctx, ctx.structure.copyright_page, "copyright page", "")

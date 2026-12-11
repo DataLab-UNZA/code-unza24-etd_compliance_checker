@@ -9,7 +9,7 @@ from ..extract.model import Line
 from ..extract.structure import name_kind
 from .base import Context, ev, failed, not_checkable, passed, rule
 from .declared import with_declared
-from .spacing import SINGLE_MAX, describe, pitches
+from .spacing import ABSTRACT_SINGLE_MAX, describe_abstract, pitches
 
 WORD_RE = re.compile(r"[A-Za-z0-9À-ɏ]+(?:['’\-][A-Za-z0-9À-ɏ]+)*")
 NO_ABSTRACT = "No page headed 'Abstract' found before the main text."
@@ -142,12 +142,14 @@ def abstract_single_spaced(ctx: Context, spec):
     if len(ratios) < 3:
         return not_checkable("Too few abstract lines to measure line spacing.")
     r = round(median(ratios), 2)
-    measured = {"line_pitch_to_size": r, "spacing": describe(r), "lines_measured": len(ratios)}
+    kind = describe_abstract(r)
+    measured = {"line_pitch_to_size": r, "spacing": kind, "lines_measured": len(ratios)}
     pages = [ctx.doc.pages[i] for i in st.abstract_pages]
-    if r <= SINGLE_MAX:
+    if r <= ABSTRACT_SINGLE_MAX:
         return passed(f"Abstract is single-spaced (line pitch {r} x font size).", **measured)
+    shown = "set at Word's 'multiple 1.15', wider than single" if kind == "1.15-multiple" else f"{kind}-spaced"
     return failed(
-        f"Abstract is {describe(r)}-spaced (line pitch {r} x font size); 25.1(d) and 25.7(b) require single spacing.",
+        f"Abstract is {shown} (line pitch {r} x font size); 25.1(d) and 25.7(b) require single spacing.",
         [ev(p) for p in pages],
         **measured,
     )

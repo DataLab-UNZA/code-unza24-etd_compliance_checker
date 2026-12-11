@@ -72,6 +72,32 @@ Mostly structure detection on layouts the eight development theses did not have,
 These are fixed in a later release and the held-out set then becomes a regression set; the held-out figure stays the v0.8.3
 figure, because fixes made after seeing these errors are tuned on these theses.
 
+## Session 15: fixes, decisions and the regression check (December 11, 2026)
+v0.8.4 fixes the v0.8.3 errors above (SRS FR-59, SDD D32) and applies Lighton's rule decisions of December 11, 2026
+(FR-60, D33: TTL-06 strict; LNG-08 any outer double marks; PAG-07 page centre; ABS-04 'multiple 1.15' not single; TXT-01
+Background as Chapter One and a Discussion section inside Findings). From here on this set is a REGRESSION set: v0.8.4
+was tuned on it, so its figures below are not accuracy estimates, and the published held-out figure stays v0.8.3.
+
+`labels_session15.csv` (14 units) puts the decisions and consistency with the development labels on top of the reviewed
+labels: TTL-06 (4 units, strict), PAG-07 on 5880 (2), loan phrases and a Bemba word in roman for LNG-04 (6; the development
+labels mark 'status quo' in roman as non-compliant, so the held-out acceptance was inconsistent), and 7353's figure on p.54
+(2; first ink at 38.5 mm from the left edge). `score_heldout.py` prints a third line, "s15", with these labels.
+
+| Edition | Version | Labels | Agreement | False alarms | Missed | Not checkable |
+|---|---|---|---|---|---|---|
+| Feb 2024 | v0.8.3 | s15 | 390/424 (92.0%) | 16 | 6 | 12 |
+| Mar 2015 | v0.8.3 | s15 | 320/344 (93.0%) | 17 | 6 | 1 |
+| Feb 2024 | v0.8.4 | reviewed | 416/424 (98.1%) | 7 | 1 | 0 |
+| Mar 2015 | v0.8.4 | reviewed | 336/344 (97.7%) | 7 | 1 | 0 |
+| Feb 2024 | v0.8.4 | s15 | 423/424 (99.8%) | 0 | 1 | 0 |
+| Mar 2015 | v0.8.4 | s15 | 343/344 (99.7%) | 0 | 1 | 0 |
+
+The one remaining miss is 8154 PRE-04 (both editions): v0.8.3 flagged it for a wrong reason (chapters it took to be missing
+from the contents); with the contents read correctly, the real faults (an entry '4.2.1 Traditions/Culture' that is not in
+the text, and section 1.2 listed on page 2 where page 2 is printed twice) fall under the tolerance for one unlocated entry
+and for repeated page numbers. Regression tests: `tests/test_heldout.py` (put the PDFs in `samples/heldout/`).
+
 ## Files
 `draw_heldout.py`, `manifest.csv`, `indep_evidence.py`, `indep_deep.py`, `make_gold.py` -> `gold_heldout.csv`,
-`gold_corrections.csv`, `score_heldout.py`, `runs/v0.8.1.jsonl`, `runs/v0.8.3.jsonl` (rule and status only).
+`gold_corrections.csv`, `labels_session15.csv`, `score_heldout.py`, `runs/v0.8.1.jsonl`, `runs/v0.8.3.jsonl`,
+`runs/v0.8.4.jsonl` (rule and status only).

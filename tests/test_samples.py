@@ -46,6 +46,9 @@ Session 06 (December 8, 2026), after the accuracy spot-check on 10 annotated ETD
 - LNG-01: 8802 (behavior, artifacts), 9016 (favor), 9276 (modeling); "-ize" is not counted
   (Oxford British). LNG-05: 9180 "two (02)", 9276 "Four (4)". LNG-08: double outer quotation
   marks in 8478, 8802, 9165, 9180.
+Session 15 (December 11, 2026): CPY-02 to CPY-05 are "na" (not "not_checkable") when there is no copyright page
+or no '©' line: CPY-01 reports that, and there is nothing to compare (7245, 8802). Held-out regressions are in
+test_heldout.py.
 """
 
 from pathlib import Path
@@ -65,10 +68,10 @@ EXPECTED = {
         "ABS-05": "warning",
         "ABS-06": "pass",
         "CPY-01": "fail",
-        "CPY-02": "not_checkable",
-        "CPY-03": "not_checkable",
-        "CPY-04": "not_checkable",
-        "CPY-05": "not_checkable",
+        "CPY-02": "na",  # session 15: no copyright page / no © line
+        "CPY-03": "na",  # session 15: no copyright page / no © line
+        "CPY-04": "na",  # session 15: no copyright page / no © line
+        "CPY-05": "na",  # session 15: no copyright page / no © line
         "DEC-01": "pass",
         "DEC-02": "pass",
         "DEC-04": "pass",
@@ -171,8 +174,8 @@ EXPECTED = {
         "CPY-01": "fail",
         "CPY-02": "warning",
         "CPY-03": "fail",
-        "CPY-04": "not_checkable",
-        "CPY-05": "not_checkable",
+        "CPY-04": "na",  # session 15: no copyright page / no © line
+        "CPY-05": "na",  # session 15: no copyright page / no © line
         "DEC-01": "pass",
         "DEC-02": "pass",
         "DEC-04": "pass",

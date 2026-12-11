@@ -6,6 +6,7 @@ from collections import Counter
 from statistics import median
 
 from ..extract.model import Page, Span, pt_to_mm
+from ..extract.structure import ruled_regions
 from .base import Context, ev, failed, not_checkable, page_list, passed, rule
 from .declared import with_declared
 from .prd_names import TNR, TNR_EQUIVALENTS, font_family  # noqa: F401
@@ -61,11 +62,17 @@ def body_pages(ctx: Context) -> list[Page]:
     start = ctx.structure.main_start
     if start is None:
         start = min(3, len(ctx.doc.pages))
-    return [p for p in ctx.doc.pages[start:] if not p.scanned and not p.is_blank]
+    end = ctx.structure.main_end if ctx.structure.main_end is not None and ctx.structure.main_end >= start else len(ctx.doc.pages) - 1
+    # references and appendices excluded (held-out 5880: an 8 pt questionnaire in the appendices)
+    return [p for p in ctx.doc.pages[start : end + 1] if not p.scanned and not p.is_blank]
 
 
 def body_spans(page: Page) -> list[Span]:
     return [s for ln in page.content_lines for s in ln.spans if s.text.strip()]
+
+
+def _inside(bbox, region, pad: float = 2.0) -> bool:
+    return bbox[0] >= region[0] - pad and bbox[1] >= region[1] - pad and bbox[2] <= region[2] + pad and bbox[3] <= region[3] + pad
 
 
 def _size_key(size: float) -> float:
@@ -89,8 +96,13 @@ def body_size(ctx: Context, spec) -> object:
     off_pages = []
     for p in pages:
         c: Counter = Counter()
-        for s in body_spans(p):
-            c[_size_key(s.size)] += s.n_chars
+        tables = ruled_regions(p) if p.drawings else []
+        for ln in p.content_lines:
+            if tables and any(_inside(ln.bbox, r) for r in tables):
+                continue  # table text may be smaller (held-out 5880: 11 pt tables on 12 pt pages)
+            for s in ln.spans:
+                if s.text.strip():
+                    c[_size_key(s.size)] += s.n_chars
         overall.update(c)
         size, _share = _dominant(c)
         if size is not None and sum(c.values()) >= 300 and abs(size - target) > tol:

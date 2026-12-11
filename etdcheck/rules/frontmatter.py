@@ -11,7 +11,7 @@ from ..extract.frontmatter import page_rows
 from ..extract.model import Page, pt_to_mm
 from ..extract.structure import _is_upper, name_kind, normalise
 from ..profile import PROGRAMMES
-from .base import Context, Outcome, ev, failed, not_checkable, page_list, passed, rule
+from .base import Context, Outcome, ev, failed, not_applicable, not_checkable, page_list, passed, rule
 
 TEMPLATES = {
     "masters": "A Dissertation submitted to the University of Zambia in partial fulfilment of the requirements for the award of the degree of",
@@ -267,8 +267,10 @@ def university_and_date(ctx: Context, spec):
     else:
         if uni.bbox[1] < 0.5 * page.height:
             problems.append(f"'{uni.text}' is in the upper half of the page ({_cm(uni.bbox[1])} cm), not at the foot")
-        if not re.search(r"\bthe\s+university", uni.text, re.IGNORECASE):
-            notes.append(f"written '{uni.text}' (prescribed 'The University of Zambia')")
+        if not re.search(r"\bthe\s+university", uni.text, re.IGNORECASE):  # held-out 5880, 8550 (2024 as in 2015)
+            problems.append(f"written '{uni.text}' (prescribed 'The University of Zambia')")
+        elif _other_institution(uni.text):
+            problems.append(f"written '{uni.text}' (prescribed 'The University of Zambia' alone)")
     if ti.date_row is None:
         problems.append("no date at the foot (Month, Year)")
     elif not ti.month:
@@ -279,6 +281,18 @@ def university_and_date(ctx: Context, spec):
         )
     msg = f"'{uni.text}' and the date '{ti.date_row.text}' at the foot of the title page"
     return passed(msg + (f"; note: {notes[0]}" if notes else "") + ".", **measured)
+
+
+def _other_institution(text: str) -> bool:
+    """'The University of Zambia-Zimbabwe Open University': words after 'Zambia' other than Lusaka and a date."""
+    m = re.search(r"zambia", text, re.IGNORECASE)
+    if not m:
+        return False
+    rest = re.sub(r"(?i)\blusaka\b|\b(19|20)\d{2}\b|" + _MONTHS_ALT, " ", text[m.end() :])
+    return bool(re.search(r"[A-Za-z]{3,}", rest))
+
+
+_MONTHS_ALT = r"\b(?:january|february|march|april|may|june|july|august|september|october|november|december)\b"
 
 
 def _foot_2015(ti, page):
@@ -293,6 +307,8 @@ def _foot_2015(ti, page):
             problems.append(f"'{uni.text}' is in the upper half of the page ({_cm(uni.bbox[1])} cm), not at the foot")
         if not re.search(r"\bthe\s+university", uni.text, re.IGNORECASE):  # session 12 (Lighton): 'THE' is prescribed
             problems.append(f"written '{uni.text}' (prescribed 'THE UNIVERSITY OF ZAMBIA')")
+        elif _other_institution(uni.text):  # a joint programme's partner named on the same line (held-out 7528)
+            problems.append(f"written '{uni.text}' (prescribed 'THE UNIVERSITY OF ZAMBIA' alone)")
         below = " ".join(r.text for r in ti.rows if r.bbox[1] >= uni.bbox[1] - 2)
         if not re.search(r"\blusaka\b", below, re.IGNORECASE):
             problems.append("'LUSAKA' not found with the university name")
@@ -353,7 +369,7 @@ def copyright_line(ctx: Context, spec):
 def copyright_centred(ctx: Context, spec):
     st = ctx.structure
     if st.copyright_page is None:
-        return not_checkable("No copyright page found.")
+        return not_applicable("No copyright page found (CPY-01 reports it).")
     page = _page(ctx, st.copyright_page)
     rows = page_rows(page)
     if not rows:
@@ -383,10 +399,27 @@ def _same_name(a: str, b: str) -> float:
 def copyright_name(ctx: Context, spec):
     st = ctx.structure
     ti, ci = st.title_info, st.copyright_info
-    if ci is None or not ci.name:
-        return not_checkable("No name found on a copyright ('©') line.")
+    if ci is None or not ci.line:
+        return not_applicable("No '©' line on a copyright page, so there is no name to compare (CPY-01 reports the missing line).")
     if ti is None or not ti.name:
         return not_checkable("Candidate's name not found on the title page.")
+    if not ci.name and ci.institution:
+        return failed(
+            f"The copyright line names '{ci.institution}', not the candidate ('{ti.name}'); 25.1(b) prescribes the candidate's name.",
+            [ev(_page(ctx, ci.page), ci.line_rows[0].bbox)],
+            title_page=ti.name,
+            copyright_page=ci.institution,
+        )
+    if not ci.name:
+        # "© 2018" with the name on a line of its own further down the page (held-out 5880)
+        row = next((r for r in ci.rows if len(r.text) <= 60 and _same_name(ti.name, r.text) >= 0.9), None)
+        if row is not None:
+            return passed(
+                f"Name '{row.text.strip()}' on the copyright page (below the '©' line) matches the title page.",
+                title_page=ti.name,
+                copyright_page=row.text.strip(),
+            )
+        return not_checkable("No name found on the copyright ('©') line or below it.")
     s = _same_name(ti.name, ci.name)
     measured = {"title_page": ti.name, "copyright_page": ci.name, "similarity": round(s, 2)}
     if s >= 0.9:
@@ -402,8 +435,10 @@ def copyright_name(ctx: Context, spec):
 def copyright_year(ctx: Context, spec):
     st = ctx.structure
     ti, ci = st.title_info, st.copyright_info
-    if ci is None or not ci.year:
-        return not_checkable("No year on a copyright ('©') line.")
+    if ci is None or not ci.line:
+        return not_applicable("No '©' line on a copyright page, so there is no year to compare (CPY-01 reports the missing line).")
+    if not ci.year:
+        return not_checkable("No year on the copyright ('©') line.")
     if ti is None or not ti.year:
         return not_checkable("No year found at the foot of the title page.")
     measured = {"title_page": ti.year, "copyright_page": ci.year}
@@ -418,7 +453,8 @@ def copyright_year(ctx: Context, spec):
 
 _OWN_RE = re.compile(
     r"\b(my|own|the\s+author'?s?)\s+(own\s+)?(original\s+)?(independent\s+)?(work|research|investigation|effort)\b"
-    r"|\b(?:is|are|was)\s+(?:entirely\s+)?(?:my|the\s+candidate'?s?)\s+own\b|\boriginal\s+work\b|\bwork\s+of\s+my\s+own\b|\bown\s+work\b",
+    r"|\b(?:is|are|was)\s+(?:entirely\s+)?(?:my|the\s+candidate'?s?)\s+own\b|\boriginal\s+work\b|\bwork\s+of\s+my\s+own\b|\bown\s+work\b"
+    r"|\b(?:work|thesis|dissertation)\s+is\s+(?:entirely\s+|wholly\s+)?mine\b",
     re.IGNORECASE,
 )
 _PRIOR_RE = re.compile(
@@ -559,7 +595,7 @@ def _approval_required(ctx: Context, spec, sec, listed):
     probe = low.find("approved")
     window = low[max(0, probe - 60) : probe + 200] if probe >= 0 else low[:300]
     score = fuzz.partial_ratio(wording.lower(), window) / 100 if window else 0.0
-    signs = len(re.findall(r"(examiner|signature|signed|_{5,}|\.{8,})", low))
+    signs = len(re.findall(r"(examiner|signature|signed|_{5,}|\.{8,}|…{4,})", low))
     dated = bool(re.search(r"\bdate\b", low))
     measured = {"present": True, "similarity": round(score, 2), "signature_marks": signs, "date_space": dated}
     problems = []

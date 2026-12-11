@@ -37,6 +37,7 @@ _US = {
 }  # fmt: skip
 _SUFFIX = r"(?:s|d|ed|ing|al|ally|able|ably|ful|ist|ists|er|ers|ite|ites|ization|izations)?"
 _US_RE = re.compile(r"\b(" + "|".join(sorted(_US, key=len, reverse=True)) + r")" + _SUFFIX + r"\b", re.IGNORECASE)
+_US_FALSE = {"literal", "literals", "literally", "literalist", "literalism", "literalness"}  # "liter" + "al" (held-out 8116)
 _IZE_RE = re.compile(r"\b[a-z]{3,}(?:iz(?:e|es|ed|ing|ation|ations))\b", re.IGNORECASE)
 _IZE_EXEMPT = {
     "size",
@@ -61,6 +62,7 @@ _UNITS_RE = re.compile(
     r"acres?|°\s?F\b|fahrenheit|mph\b|psi\b|bushels?|quarts?|pints?|fl\.?\s?oz)",
     re.IGNORECASE,
 )
+_UNIT_ABBR = {"mi", "ft", "yd", "lb", "lbs", "oz", "gal", "mph", "psi"}
 _WORDS = (
     "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen".split()
 )
@@ -163,6 +165,8 @@ def british_english(ctx: Context, spec):
         words += len(t.split())
         for m in _US_RE.finditer(t):
             w = m.group(0).lower()
+            if w in _US_FALSE:
+                continue
             hits[w] += 1
             pages.setdefault(w, pi)
         for m in _IZE_RE.finditer(t):
@@ -197,7 +201,13 @@ def si_units(ctx: Context, spec):
     texts = _texts(ctx)
     if not texts:
         return not_checkable("Main text not found.")
-    hits: list[tuple[int, str]] = [(pi, m.group(0)) for pi, t in texts for m in _UNITS_RE.finditer(t)]
+    # abbreviations are lower case ("5 mi", "6 ft"); "MI" is an acronym (held-out 5880: motivation inherited)
+    hits: list[tuple[int, str]] = [
+        (pi, m.group(0))
+        for pi, t in texts
+        for m in _UNITS_RE.finditer(t)
+        if not (m.group(1).lower() in _UNIT_ABBR and m.group(1) != m.group(1).lower())
+    ]
     measured = {"non_si": len(hits)}
     if not hits:
         return passed("No imperial (non-SI) units found in the text.", **measured)
@@ -265,14 +275,17 @@ def quotation_marks(ctx: Context, spec):
     texts = _texts(ctx)
     if not texts:
         return not_checkable("Main text not found.")
-    dbl = sgl = out = inside = 0
+    dbl = sgl = out = inside = dbl_outer = 0
     first_dbl = first_out = None
     for pi, t in texts:
+        singles = [m.span() for m in _PAIR_S.finditer(t)]
         for rx, is_double in ((_PAIR_D, True), (_PAIR_S, False)):
             for m in rx.finditer(t):
                 if is_double:
                     dbl += 1
-                    first_dbl = pi if first_dbl is None else first_dbl
+                    if not any(a < m.start() and m.end() <= b for a, b in singles):  # not nested inside single marks
+                        dbl_outer += 1
+                        first_dbl = pi if first_dbl is None else first_dbl
                 else:
                     sgl += 1
                 if m.group(1).rstrip().endswith((".", "?", "!")):
@@ -280,10 +293,18 @@ def quotation_marks(ctx: Context, spec):
                 elif t[m.end() : m.end() + 1] == "." and t[m.end() : m.end() + 3] != "...":
                     out += 1  # closing mark, then the full stop ("... (Banda, 2021)." is the citation case: not counted)
                     first_out = pi if first_out is None else first_out
-    measured = {"double_quotes": dbl, "single_quotes": sgl, "full_stop_outside": out, "full_stop_inside": inside}
+    measured = {
+        "double_quotes": dbl,
+        "double_outer": dbl_outer,
+        "single_quotes": sgl,
+        "full_stop_outside": out,
+        "full_stop_inside": inside,
+    }
     problems, evidence = [], []
-    if dbl >= 3 and dbl > sgl:
-        problems.append(f"double quotation marks used as the outer marks ({dbl} double, {sgl} single)")
+    # any outer double marks are flagged, not only a double-mark majority (decision December 11, 2026); 3 or more,
+    # so that a stray straight quote or an apostrophe pair does not decide the result
+    if dbl_outer >= 3:
+        problems.append(f"double quotation marks used as the outer marks {dbl_outer} times ({sgl} single pairs)")
         evidence.append(ev(ctx.doc.pages[first_dbl], note="double quotation marks"))
     if out >= 3 and out > inside:
         problems.append(f"full stop placed after the closing quotation mark {out} times (inside {inside})")
@@ -298,4 +319,5 @@ def quotation_marks(ctx: Context, spec):
         )
     if dbl + sgl == 0:
         return passed("No quotations found in the text.", **measured)
-    return passed(f"Quotations use single outer marks ({sgl} single, {dbl} double).", **measured)
+    nested = f", {dbl} double inside them" if dbl else ""
+    return passed(f"Quotations use single outer marks ({sgl} single{nested}).", **measured)

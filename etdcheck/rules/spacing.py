@@ -13,7 +13,10 @@ from statistics import median
 
 from ..extract.model import Line, Page
 
-SINGLE_MAX = 1.38  # ratios up to this are single (incl. Word "1.15 multiple")
+SINGLE_MAX = 1.38  # ratios up to this are single (incl. Word "1.15 multiple") when telling body text from 1.5/double
+# ABS-04 (decision December 11, 2026): single spacing means Word "Single" (1.15) or LaTeX single (1.21); Word's
+# "multiple 1.15" (1.32) is wider than single and is flagged
+ABSTRACT_SINGLE_MAX = 1.26
 
 
 def _size(ln: Line) -> float:
@@ -48,6 +51,14 @@ def page_ratio(page: Page, body: float) -> tuple[float | None, int]:
     width = max(ln.bbox[2] - ln.bbox[0] for ln in lines)
     ps = pitches(lines, body, min_width=0.6 * width)
     return (median(ps) if ps else None), len(ps)
+
+
+def describe_abstract(ratio: float) -> str:
+    if ratio <= ABSTRACT_SINGLE_MAX:
+        return "single"
+    if ratio <= SINGLE_MAX:
+        return "1.15-multiple"
+    return describe(ratio)
 
 
 def describe(ratio: float) -> str:

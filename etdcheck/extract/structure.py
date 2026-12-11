@@ -33,9 +33,17 @@ HEAD_LINES = 4  # a heading must be among the first content lines of its page
 # ------------------------------------------------------------------ section names
 
 NAMES: dict[str, list[str]] = {
-    "copyright": ["copyright", "copyright declaration", "copyright page", "copyright notice", "copyright statement"],
+    "copyright": [
+        "copyright",
+        "copyright declaration",
+        "copyright page",
+        "copyright notice",
+        "copyright statement",
+        "notice of copyright",
+    ],
     "declaration": [
         "declaration",
+        "signed declaration",
         "author's declaration",
         "authors declaration",
         "declaration of originality",
@@ -146,7 +154,7 @@ _APPX_RE = re.compile(
 )
 _CAPTION_RE = re.compile(
     r"^(?P<kind>table|figure|fig\.?|map|plate|chart|graph|diagram)\s*:?\s*"
-    r"(?P<label>\d{1,2}(?:[.\-–]\d{1,3}){0,2}[a-z]?|[IVX]{1,5})\b\s*(?P<sep>[:.\-–—])?\s*(?P<text>.*)$",
+    r"(?P<label>\d{1,2}(?:\.?\s)\d{1,3}(?=\s*[:\-–—])|\d{1,2}(?:[.\-–]\d{1,3}){0,2}[a-z]?|[IVX]{1,5})\b\s*(?P<sep>[:.\-–—])?\s*(?P<text>.*)$",
     re.IGNORECASE,
 )
 _NOT_CAPTION_START = re.compile(
@@ -156,10 +164,16 @@ _NOT_CAPTION_START = re.compile(
 )
 _LEADER_RE = re.compile(r"(?:(?:\.\s?){3,}|…{1,}|_{3,}|·{3,})")
 _ENTRY_RE = re.compile(r"^(?P<title>.*?)[\s.…_·]*?(?<=[\s.…_·])(?P<page>\d{1,4}|[ivxlcIVXLC]{1,7})\s*$")
+_TRAILING_LEADER_RE = re.compile(r"(?:(?:\.\s?){3,}|…{2,}|_{3,}|·{3,})[\s.…]*$")
 _ABSTRACT_RE = re.compile(r"^abstract\s*[:.]?$", re.IGNORECASE)
 _KEYWORDS_RE = re.compile(r"^key\s?words?\s*[:\-]", re.IGNORECASE)
 _SECTION_NO_RE = re.compile(r"^(?P<num>\d{1,2}(?:\.\d{1,3}){0,4})\.?\s+")
 _INTRO_RE = re.compile(r"^(general\s+)?introduction$", re.IGNORECASE)
+
+
+def norm_label(label: str) -> str:
+    """'1. 1' and '2 1' (held-out 8839) -> '1.1' and '2.1'; '3.' -> '3'."""
+    return re.sub(r"\.?\s+", ".", label.strip()).rstrip(".")
 
 
 def normalise(text: str) -> str:
@@ -167,6 +181,7 @@ def normalise(text: str) -> str:
     t = text.lower().replace("’", "'")
     t = re.sub(r"^\s*(?:\d{1,2}(?:\.\d{1,2})*\.?|[ivx]{1,4}\.)\s+", "", t)
     t = re.sub(r"[^a-z' ]+", " ", t)
+    t = re.sub(r"\bcopy right\b", "copyright", t)  # "NOTICE OF COPY RIGHT" (held-out 4785)
     return re.sub(r"\s+", " ", t).strip(" '")
 
 
@@ -477,8 +492,8 @@ def _scan_headings(doc: Document, st: Structure) -> list[_Raw]:
         head = _head(p)
         for k, (i, ln) in enumerate(head):
             text = ln.text.strip()
-            if _LEADER_RE.search(text) and _ENTRY_RE.match(text):
-                continue  # a TOC/list entry, not a heading
+            if _LEADER_RE.search(text) and (_ENTRY_RE.match(text) or _TRAILING_LEADER_RE.search(text)):
+                continue  # a TOC/list entry (page number on the same or the next line), not a heading
             styled = _styled(ln, p, body)
             nxt = head[k + 1][1] if k + 1 < len(head) else None
             if styled and len(text) <= 160:
@@ -534,9 +549,13 @@ def _find_lists(doc: Document, st: Structure, raw: list[_Raw]) -> None:
     heads_by_page = {r.page: r for r in raw}
     for p in doc.pages[start + 1 : start + 15]:
         r = heads_by_page.get(p.index)
-        if r is not None and r.kind != "toc":
-            break
         lines = [t for t, _b in _rows(p)]
+        leaders = sum(1 for t in lines if _LEADER_RE.search(t))
+        if r is not None and r.kind != "toc":
+            # "CHAPTER TWO: LITERATURE REVIEW ....." at the top of a contents page is an entry, not a chapter
+            # (held-out 8550, 8154): a chapter's first page has no dot leaders
+            if not (r.kind in ("chapter", "numbered_top", "intro", "appendix") and lines and leaders >= 0.3 * len(lines)):
+                break
         entries = sum(1 for t in lines if _ENTRY_RE.match(t))
         if not lines or entries < 0.3 * len(lines):
             break
@@ -664,7 +683,25 @@ def _build_preliminaries(doc: Document, st: Structure, raw: list[_Raw]) -> None:
     for k, s in enumerate(secs):
         nxt = secs[k + 1].start if k + 1 < len(secs) else limit
         s.end = max(s.start, nxt - 1)
-    st.preliminaries = secs
+    # several lists set on one page ("LIST OF FIGURES ... LIST OF TABLES ... LIST OF APPENDICES" in mid-page;
+    # held-out 8154): a further list heading below the first lines of a contents/list page
+    have = {s.kind for s in secs}
+    extra: list[Section] = []
+    for s in [s for s in secs if s.kind in LIST_KINDS]:
+        for idx in range(s.start, s.end + 1):
+            p = doc.pages[idx]
+            for i, ln in _text_lines(p):
+                t = ln.text.strip()
+                if len(t) > 60 or _LEADER_RE.search(t) or not _styled(ln, p, st.body_size):
+                    continue
+                nk = name_kind(t)
+                if nk and nk[1] >= 95 and nk[0] in LIST_KINDS - {"toc"} and nk[0] not in have and normalise(t) not in WEAK_NAMES:
+                    nxt = next((l2.text for j, l2 in _text_lines(p) if j > i), "")
+                    if _LEADER_RE.search(nxt) and not re.search(r"[A-Za-z]{3}", _LEADER_RE.sub("", nxt)):
+                        continue  # "LIST OF TABLES" + ".......... xi" is a contents entry
+                    extra.append(Section(nk[0], t, idx, s.end, "heading", bbox=ln.bbox))
+                    have.add(nk[0])
+    st.preliminaries = sorted(secs + extra, key=lambda s: (s.start, s.bbox[1] if s.bbox else 0))
 
 
 def _find_abstract(doc: Document, st: Structure) -> None:
@@ -743,7 +780,7 @@ def _find_captions(doc: Document, st: Structure) -> None:
             if rest and _NOT_CAPTION_START.match(rest):
                 continue  # "Table 6. above shows ...", "Figure 2 shows ..." are references, not captions
             kind = "table" if m.group("kind").lower() == "table" else "figure"
-            cap = Caption(kind, m.group("label").rstrip("."), rest, p.index, ln.bbox, i, in_lists=p.index in list_pages)
+            cap = Caption(kind, norm_label(m.group("label")), rest, p.index, ln.bbox, i, in_lists=p.index in list_pages)
             if p.index in list_pages and not _LEADER_RE.search(t) and not _ENTRY_RE.match(t):
                 cap.in_lists = True
             st.captions.append(cap)

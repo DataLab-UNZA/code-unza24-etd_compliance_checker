@@ -137,6 +137,7 @@ rules:
     inputs: [text, programme]
     severity: error
     params: {min_similarity: 0.85, slots: [degree, programme]}
+    notes: "Decision December 11, 2026: wording is compared strictly; 'of the degree' for 'for the award of the degree' is a difference, not an accepted variant."
   - id: TTL-07
     clause: "25.1(a)"
     text: '"The University of Zambia" and the date as Month, Year appear at the foot of the title page.'
@@ -263,6 +264,7 @@ rules:
     check: deterministic
     inputs: [pdf_geometry, docx_styles]
     severity: error
+    notes: "Decision December 11, 2026: single = Word 'Single' or LaTeX single (line pitch up to about 1.25 x font size); Word 'multiple 1.15' (about 1.32) is wider than single and is flagged."
   - id: ABS-05
     clause: "25.7(b)"
     text: Abstract carries a heading indicating the author and title.
@@ -290,7 +292,7 @@ rules:
     inputs: [structure]
     applies: [masters, phd]
     severity: warning
-    notes: Synonyms allowed (e.g. "Research Methods", "Findings"); merged chapters (Discussion/Conclusion) accepted. LLM fallback maps unusual chapter titles.
+    notes: "Synonyms allowed (e.g. \"Research Methods\", \"Findings\"); merged chapters (Discussion/Conclusion) accepted. Decision December 11, 2026: \"Background\" counts as the Introduction when it is Chapter One, and a Results/Findings chapter with a numbered Discussion section counts as a merged Findings and Discussion chapter. LLM fallback maps unusual chapter titles."
   - id: TXT-02
     clause: "25.3"
     text: End matter contains references and appendices, after the main text.
@@ -378,6 +380,7 @@ rules:
     check: deterministic
     inputs: [text]
     severity: warning
+    notes: "Decision December 11, 2026: any outer double quotation marks are flagged (3 or more pairs not nested inside single marks), not only a double-mark majority."
   - id: LNG-09
     clause: "25.5(h)"
     text: The source of each table and diagram is stated beneath it.
@@ -514,6 +517,7 @@ rules:
     inputs: [pdf_geometry]
     severity: warning
     params: {from_bottom_mm: 20, tolerance_mm: 6, centre_tolerance_mm: 10}
+    notes: "Decision December 11, 2026: centred means the centre of the page, not of the text block (with 40/25 mm margins the block centre is 7.5 mm right of the page centre)."
 
   # ---------------- REF: referencing ----------------
   - id: REF-01

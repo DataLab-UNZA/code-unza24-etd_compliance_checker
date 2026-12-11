@@ -28,7 +28,9 @@ _INSTITUTION_RE = re.compile(
 )
 _STUDENT_NO_RE = re.compile(r"^\s*(\(?\s*(student|computer|sin|reg)\.?\s*(no|number|id)\.?\s*:?\s*)?\d{6,12}\s*\)?\s*$", re.IGNORECASE)
 # a "©" set in the Symbol font comes out as "Ó" (8478); accept it only at the start of the line
-_COPY_SYM_RE = re.compile(r"(©|\(c\)|^\s*Ó\s|^\s*copyright\s+(?:©\s*)?(?:19|20)\d{2})", re.IGNORECASE)
+_COPY_SYM_RE = re.compile(
+    r"(©|\(c\)|^\s*Ó\s|^\s*copyright\s+(?:©\s*)?(?:19|20)\d{2}|^\s*copyright\s*@)", re.IGNORECASE
+)  # "Copyright @ University of Zambia 2019" (held-out 8550)
 
 
 @dataclass
@@ -72,6 +74,7 @@ class CopyrightInfo:
     line_rows: list[Row] = field(default_factory=list)
     year: str | None = None
     name: str = ""
+    institution: str = ""  # the © line names an institution instead of a person ("University of Zambia")
 
 
 def page_rows(page: Page, keep: re.Pattern | None = None) -> list[Row]:
@@ -195,8 +198,11 @@ def parse_copyright_page(page: Page) -> CopyrightInfo:
         info.line, info.line_rows = re.sub(r"\s+", " ", text).strip(), line_rows
         y = _YEAR_RE.search(text)
         info.year = y.group(1) if y else None
-        name = re.sub(r"(?i)all rights reserved\.?|©|\(c\)|\bcopyright\b|\bunza\b|\bthe university of zambia\b", " ", text)
+        inst = re.search(r"(?i)\b(?:the\s+)?university\s+of\s+zambia\b|\bunza\b", text)
+        name = re.sub(r"(?i)all rights reserved\.?|©|\(c\)|@|\bcopyright\b|\bunza\b|\b(?:the\s+)?university of zambia\b", " ", text)
         name = re.sub(r"(?i)^\s*by\b|\s+by\s+", " ", name)
         info.name = clean_name(name)
+        if inst and not re.search(r"[A-Za-z]{2}", re.sub(r"(19|20)\d{2}", "", info.name or "")):
+            info.name, info.institution = "", inst.group(0).strip()
         break
     return info

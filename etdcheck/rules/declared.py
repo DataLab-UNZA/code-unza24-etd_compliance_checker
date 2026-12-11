@@ -15,7 +15,7 @@ from functools import wraps
 
 from .base import Context, Outcome, failed, passed
 from .prd_names import font_family, is_times
-from .spacing import SINGLE_MAX, describe
+from .spacing import SINGLE_MAX, describe, describe_abstract
 
 A4 = (210.0, 297.0)
 
@@ -121,7 +121,7 @@ def _body_font(info, spec, ctx):
     return failed(f"Body text is declared in {font}; Times New Roman is preferred (25.6.2 says preferred, not required).", **m)
 
 
-def _ratio_reading(paras):
+def _ratio_reading(paras, describe=describe):
     from collections import Counter
 
     c: Counter = Counter()
@@ -152,7 +152,7 @@ def _body_spacing(info, spec, ctx):
 
 def _abstract_spacing(info, spec, ctx):
     paras = info.abstract_paragraphs()
-    kind, share, dist = _ratio_reading(paras)
+    kind, share, dist = _ratio_reading(paras, describe_abstract)
     if kind is None:
         return None
     first = paras[0]

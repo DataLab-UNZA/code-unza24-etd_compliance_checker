@@ -152,7 +152,12 @@ def parse_entries(doc: Document, st: Structure) -> list[RefEntry]:
             last = prev[1].text.rstrip() if prev is not None else ""
             # APA entries often end with a DOI or URL and no full stop (session 13, proposal P03)
             finished = prev is not None and (last.endswith((".", ")", "]")) or bool(re.search(r"(https?://|doi\.org/|www\.)\S+$", last)))
-            start = prev is None or (gap is not None and gap > 1.35 * pitch) or (finished and bool(_AUTHOR_START_RE.match(r.text)))
+            # an author start has a year on the line or an initial after the comma: "Washington, Dc: Manoff Group"
+            # is a place of publication continuing the entry (held-out 8550)
+            author = bool(_AUTHOR_START_RE.match(r.text)) and (
+                bool(_YEAR_RE.search(r.text[:150])) or bool(re.match(r"^[^,]{2,60},\s*[A-ZÀ-Ý]\.", r.text))
+            )
+            start = prev is None or (gap is not None and gap > 1.35 * pitch) or (finished and author)
         if start and not use_labels and _CONT_RE.match(r.text):
             start = False  # a wrapped URL or DOI, or a line starting in lower case, continues the entry
         if start or not entries:

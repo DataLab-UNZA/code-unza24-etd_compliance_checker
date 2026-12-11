@@ -157,8 +157,9 @@ def test_skipped_number_keeps_sequence_consecutive(run):
     assert run("PAG-04", skip_numbers_on={8}).status == "pass"
 
 
-def test_copyright_missing_is_not_checkable(run):
-    assert run("CPY-03", include_copyright=False).status == "not_checkable"
+def test_copyright_missing_does_not_apply(run):
+    # session 15: no copyright page -> CPY-02 to CPY-05 do not apply (CPY-01 reports the missing page)
+    assert run("CPY-03", include_copyright=False).status == "na"
 
 
 def test_abstract_word_count(run):

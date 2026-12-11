@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.6, December 10, 2026 (software v0.8.3). Next D32. |
+| Current version | 1.7, December 11, 2026 (software v0.8.4). Next D34. |
 
 ## Change history
 
@@ -18,6 +18,7 @@
 | 1.4 | December 10, 2026 | Session 12: research proposal profile (D25), scanned preliminary pages (D26), accuracy evaluation harness and the session 12 rule changes (D27); sections 6.3 and 10 updated. |
 | 1.5 | December 10, 2026 | Session 13: proposal structure from the proposal's own headings (D28), heading and list recognition fixed on 11 real proposals and three shared reference-parser fixes (D29), evaluation data version-controlled and rebuilt (D30), proposal wording on the upload page (FR-55); sections 6.3 and 10 updated. |
 | 1.6 | December 10, 2026 | Session 14: held-out evaluation set and scoring (D31); section 10 updated. No code change. |
+| 1.7 | December 11, 2026 | Session 15: fixes for the held-out errors (D32) and the rule interpretations decided by Lighton with the session 15 regression labels (D33); section 10 updated. Software v0.8.4. |
 
 How this document is kept: every session that changes the design adds a numbered decision (next free D number, the version and FRs it serves) and updates the views it touches, in the same commit as the code.
 
@@ -151,6 +152,55 @@ theses. Labelling errors found when disagreements are reviewed go into `gold_cor
 frozen file is never edited, and `score_heldout.py` reports both. Releases made after the set's errors were seen are tuned
 on it, so their held-out scores are regression checks, not new accuracy estimates. v0.8.3: 2024 89.4% (frozen) / 90.3%
 (reviewed), 2015 89.8% / 91.0%; most errors are structure detection on layouts the development theses lacked.
+
+
+### D32. Held-out errors fixed in the shared structure and text readers (0.8.4; FR-59)
+The v0.8.3 errors on the held-out set were mostly structure detection on Word layouts the development theses lacked, so
+the fixes sit in the shared readers, each guarded by a held-out regression test (`tests/test_heldout.py`) and a unit test
+(`tests/test_session15.py`):
+- Contents pages (`structure._find_lists`): a page that starts with a chapter-like heading continues the contents when at
+  least 30% of its rows carry dot leaders (a chapter's first page has none); a line that ends in dot leaders is an entry
+  with its page number on the next line, never a heading (8550, 8154). Further list headings below the first lines of a
+  contents/list page become their own preliminary sections (8154 sets three lists on page xi).
+- Names: "signed declaration", "notice of copyright"; `normalise` reads "copy right" as "copyright" (4785). "Copyright @"
+  starts a © line; a © line that names only the University of Zambia records the institution (CPY-04 fails it); a name
+  below "© 2018" is compared with the title page (5880). CPY-02 to CPY-05 return "does not apply" when there is no
+  copyright page or no © line (CPY-01 reports that).
+- Page numbers (`pdf._detect_number`): when the two lowest lines are not a number, a centred Arabic number up to six lines
+  higher in the bottom zone is accepted (8550: '136' above diagram labels). PAG-04 checks that Arabic numbering starts at 1
+  (a first page left unnumbered is allowed) and ignores a title or copyright page number of a different kind from the
+  preliminaries that follow (7353 '1' then i; 9165 'vii' then ii still breaks).
+- Text: LNG-01 skips 'literal(ly)'; LNG-02 skips upper-case unit abbreviations (acronyms such as 'MI'); LNG-04 drops words
+  that end a capitalised name (Itezhi-tezhi, Ngumbo), words after ‟ ‛ ʼ, line-start continuations of a hyphenated word,
+  words italicised at least twice as often as they appear in roman, run-together common words and prefixed compounds.
+- References: in block (not hanging) lists an entry starts only where the author pattern has a year on the line or an
+  initial after the comma, so "Washington, Dc: Manoff Group" continues the entry (8550).
+- Captions and lists: labels written "1. 1" or "2 1" are read as 1.1 and 2.1 (`norm_label`); PRE-04 accepts any caption
+  carrying a repeated label (8839 has two Tables 4.5).
+- PRD-02 counts only main-text pages (references and appendices excluded, as for LEN-01) and skips text inside ruled table
+  regions (5880: 11 pt tables, an 8 pt questionnaire).
+- TTL-07 (2024) fails a foot without 'The' (as 2015 already did); both editions fail a partner university named on the
+  university line ('The University of Zambia-Zimbabwe Open University', 7528).
+Development set: no unit changed for the worse; 6 units improved (CPY-02 to CPY-05 'does not apply' where the labels say
+so). v0.8.4 is 423/424 (2024) and 343/344 (2015).
+
+### D33. Rule interpretations decided by Lighton; session 15 regression labels (0.8.4; FR-60)
+Lighton decided five interpretations on December 11, 2026 (one form; Claude's recommendation given for each): TTL-06
+strict (recommended accepting function-word differences; not taken), LNG-08 any outer double marks (recommended; taken),
+PAG-07 page centre (recommended either centre; not taken), ABS-04 'multiple 1.15' not single (recommended; taken), TXT-01
+Background as Chapter One and a Discussion section inside Findings (recommended; taken). Implementation: LNG-08 counts double
+pairs not nested inside a single pair and flags 3 or more; ABS-04 uses `ABSTRACT_SINGLE_MAX` = 1.26 (PDF and DOCX paths),
+while body-text spacing keeps `SINGLE_MAX` = 1.38 so 1.15-multiple body text is still not read as 1.5; TXT-01 looks for
+"N.x Discussion" in the Results chapter's contents entries or lines. TTL-06 and PAG-07 are unchanged. The decisions are in
+the rule notes of both profiles.
+The held-out labels predate the decisions, and two label sets were inconsistent: the development labels mark 'status quo'
+in roman as non-compliant (9165) while the held-out labels accepted it. To keep the development set from regressing, the
+checker keeps flagging loan phrases, and `analysis/heldout/labels_session15.csv` applies the decisions and that consistency
+on top of the reviewed labels (14 units, each with its reason and evidence, e.g. 7353's figure ink at 38.5 mm). The
+scorer prints a third line, "s15", for regression checks of later releases only. v0.8.4 on the held-out set: 99.8% / 99.7%
+(s15), 98.1% / 97.7% (reviewed); one miss remains (8154 PRE-04: a contents entry for a heading not in the text and a
+duplicated page '2', now accepted by the repeated-number tolerance). These are not accuracy estimates: the published
+held-out figure stays v0.8.3.
 
 ## 3. Context view
 
@@ -315,5 +365,7 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-56 | D28, D29 | profile.py (`kind`), engine.py, rules/proposal.py, rules/frontmatter.py (TTL-06), extract/references.py | test_proposal.py (session 13 cases); analysis/proposals/README.md (11 real proposals) |
 | FR-57 | D30 | analysis/accuracy/rebuild_gold.py, *.csv, runs/, results/, .gitignore | rebuild reproduces session 12's figures; re-scored each release |
 | FR-58 | D31 | analysis/heldout/ (draw_heldout.py, indep_*.py, make_gold.py, gold_heldout.csv, gold_corrections.csv, score_heldout.py, runs/) | v0.8.3 scored; later releases re-scored as regression |
+| FR-59 | D32 | tests/test_heldout.py (held-out theses, skipped when absent), tests/test_session15.py, tests/test_samples.py (development set) | met 0.8.4 |
+| FR-60 | D33 | tests/test_session15.py (abstract spacing, nested marks), tests/test_heldout.py (decided units), analysis/heldout/labels_session15.csv | met 0.8.4 |
 | NFR-18 | — | web/src/app/layout.tsx, components/FeedbackDialog.tsx | mock-up `docs/mockups/0.8.2-phone_header/`; built `docs/mockups/0.8.2-proposal_and_header_built/` |
 | FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

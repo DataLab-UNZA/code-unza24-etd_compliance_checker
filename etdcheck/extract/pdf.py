@@ -81,6 +81,16 @@ def _detect_number(page: Page, max_arabic: int) -> tuple[PageNumber, int] | None
             if parsed:
                 kind, value, tok = parsed
                 return PageNumber(text=tok, kind=kind, value=value, position=position, bbox=ln.bbox), i
+    # a centred number above figure text that runs lower on the page (held-out 8550, p.136 under a diagram)
+    centre = page.width / 2
+    for i, ln in sorted(nonempty, key=lambda t: -t[1].bbox[3])[2:8]:
+        if ln.bbox[1] < BOTTOM_ZONE * page.height:
+            break
+        if abs((ln.bbox[0] + ln.bbox[2]) / 2 - centre) <= 0.06 * page.width:
+            parsed = parse_page_number(ln.text, max_arabic)
+            if parsed and parsed[0] == "arabic":
+                kind, value, tok = parsed
+                return PageNumber(text=tok, kind=kind, value=value, position="bottom", bbox=ln.bbox), i
     return None
 
 

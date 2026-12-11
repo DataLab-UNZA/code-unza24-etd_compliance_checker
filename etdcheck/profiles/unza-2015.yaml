@@ -180,6 +180,7 @@ rules:
     templates:
       partial: A Dissertation submitted to the University of Zambia in partial fulfilment of the requirements of the degree of
       full: A Thesis submitted to the University of Zambia in fulfilment of the requirements for the degree of
+  notes: "Decision December 11, 2026: wording is compared strictly; 'of the degree' for 'for the award of the degree' is a difference, not an accepted variant."
 - id: TTL-07
   clause: 26.2(a)(vi), (vii)
   text: '"THE UNIVERSITY OF ZAMBIA, LUSAKA" and the date (year only) appear at the foot of the title page.'
@@ -271,6 +272,7 @@ rules:
   - pdf_geometry
   - docx_styles
   severity: error
+  notes: "Decision December 11, 2026: single = Word 'Single' or LaTeX single (line pitch up to about 1.25 x font size); Word 'multiple 1.15' (about 1.32) is wider than single and is flagged."
 - id: ABS-05
   clause: 26.9.2
   text: Abstract carries a heading indicating the author and title.
@@ -302,7 +304,7 @@ rules:
   - masters
   - phd
   severity: warning
-  notes: Synonyms allowed (e.g. "Research Methods", "Findings"); merged chapters (Discussion/Conclusion) accepted. LLM fallback maps unusual chapter titles.
+  notes: "Synonyms allowed (e.g. \"Research Methods\", \"Findings\"); merged chapters (Discussion/Conclusion) accepted. Decision December 11, 2026: \"Background\" counts as the Introduction when it is Chapter One, and a Results/Findings chapter with a numbered Discussion section counts as a merged Findings and Discussion chapter. LLM fallback maps unusual chapter titles."
 - id: TXT-02
   clause: '26.4'
   text: End matter contains references and appendices, after the main text.
@@ -392,6 +394,7 @@ rules:
   inputs:
   - text
   severity: warning
+  notes: "Decision December 11, 2026: any outer double quotation marks are flagged (3 or more pairs not nested inside single marks), not only a double-mark majority."
 - id: LNG-09
   clause: 26.6.8
   text: The source of each table and diagram is stated beneath it.
@@ -562,6 +565,7 @@ rules:
     from_bottom_mm: 20
     tolerance_mm: 6
     centre_tolerance_mm: 10
+  notes: "Decision December 11, 2026: centred means the centre of the page, not of the text block (with 40/25 mm margins the block centre is 7.5 mm right of the page centre)."
 - id: REF-01
   clause: 26.11(a), (b)
   text: Referencing uses the Harvard system (Appendix A) or a recognised discipline standard agreed with the supervisor.

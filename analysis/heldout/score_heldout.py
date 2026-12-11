@@ -2,6 +2,8 @@
 (gold_corrections.csv: labelling errors found when disagreements were reviewed). Prints Wilson 95% intervals.
 
     python analysis/heldout/score_heldout.py runs/v0.8.3.jsonl [runs/v0.8.1.jsonl ...]
+
+Three label sets: frozen, reviewed, and (session 15) s15 = reviewed + labels_session15.csv, for regression checks only.
 """
 
 import csv
@@ -24,10 +26,16 @@ def wilson(k, n, z=1.96):
     return (c - h, c + h)
 
 
-def load(corrected):
+def load(level):
+    """0 frozen; 1 reviewed (documented labelling corrections); 2 session 15 regression labels: reviewed plus
+    labels_session15.csv (Lighton's December 11, 2026 decisions and consistency with the development labels). Level 2
+    is for regression checks of later releases only; the held-out accuracy figure is v0.8.3 on levels 0 and 1."""
     g = {(r["profile"], r["file"], r["rule"]): r["gold"] for r in csv.DictReader(open(HERE / "gold_heldout.csv"))}
-    if corrected:
+    if level >= 1:
         for r in csv.DictReader(open(HERE / "gold_corrections.csv")):
+            g[(r["profile"], r["file"], r["rule"])] = r["gold"]
+    if level >= 2:
+        for r in csv.DictReader(open(HERE / "labels_session15.csv")):
             g[(r["profile"], r["file"], r["rule"])] = r["gold"]
     return g
 
@@ -56,13 +64,13 @@ def score(run, gold):
 
 
 for run in sys.argv[1:]:
-    for corrected in (False, True):
-        for prof, d in score(run, load(corrected)).items():
+    for level, name in ((0, "frozen  "), (1, "reviewed"), (2, "s15     ")):
+        for prof, d in score(run, load(level)).items():
             pr = d["tp"] / (d["tp"] + d["fa"])
             rc = d["tp"] / (d["tp"] + d["mi"])
             a = wilson(d["ok"], d["n"])
             print(
-                f"{Path(run).stem} {'reviewed' if corrected else 'frozen  '} {prof}: {d['ok']}/{d['n']} ({d['ok'] / d['n']:.1%}, 95% CI "
+                f"{Path(run).stem} {name} {prof}: {d['ok']}/{d['n']} ({d['ok'] / d['n']:.1%}, 95% CI "
                 f"{a[0]:.1%}-{a[1]:.1%}); false alarms {d['fa']}, missed {d['mi']}, not checkable {d['nc']}; precision {pr:.3f}, "
                 f"recall {rc:.3f}, F1 {2 * pr * rc / (pr + rc):.3f}"
             )

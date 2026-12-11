@@ -28,6 +28,8 @@ Human check: the 14 uncertain units plus a random 10% (77 units) are in Lighton'
 | Mar 2015 | v0.8.2 | 343/344 (99.7%) | 0 | 0 | 1 | 1.000 | 1.000 | 1.000 |
 | Feb 2024 | v0.8.3 | 417/424 (98.3%) | 0 | 0 | 7 | 1.000 | 1.000 | 1.000 |
 | Mar 2015 | v0.8.3 | 343/344 (99.7%) | 0 | 0 | 1 | 1.000 | 1.000 | 1.000 |
+| Feb 2024 | v0.8.4 | 423/424 (99.8%) | 0 | 0 | 1 | 1.000 | 1.000 | 1.000 |
+| Mar 2015 | v0.8.4 | 343/344 (99.7%) | 0 | 0 | 1 | 1.000 | 1.000 | 1.000 |
 
 The v0.8.2 figures are on the same eight theses the fixes were made on (development set); the v0.8.1 figures are the
 fair estimate. Per-rule counts: `results/per_rule-v0.8.1.csv`, `results/per_rule-v0.8.2.csv`, `results/per_rule-v0.8.3.csv`.
@@ -65,3 +67,9 @@ Lighton chose to accept Claude's labels for the 91-unit adjudication sample with
 stays blank and these figures are a single-labeller evaluation (no Cohen's kappa). A fair estimate on 8 theses not used for
 development is in `../heldout/` (v0.8.3: 89.4% of 424 units for 2024, 89.8% of 344 for 2015, against frozen labels).
 
+## Session 15: v0.8.4 (December 11, 2026)
+v0.8.4 (fixes for the held-out errors and Lighton's rule decisions of December 11, 2026; SRS FR-59, FR-60) does not
+regress on this set: no unit got worse, and 6 units improved (7245 CPY-02 to CPY-05 and 8802 CPY-04, CPY-05 now "does not
+apply", as labelled, instead of "not checkable"): 423/424 (2024) and 343/344 (2015). The remaining two not-checkable
+units are 8478 CPY-05 (a '©' line without a year) and 7245 DEC-04 (2015; scanned Approval page). Messages, not statuses, changed
+for LNG-08 (outer double marks counted), PAG-04, PRD-02 and TTL-07. `runs/v0.8.4.jsonl`, `results/per_rule-v0.8.4.csv`.

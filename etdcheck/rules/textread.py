@@ -122,15 +122,31 @@ def _bantu_like(w: str) -> bool:
 _TECHNICAL = frozenset("malware serotype serotypes pathotype pathotypes genotype phenotype metadata".split())
 
 
+def _run_together(freq, w: str, parts: int) -> bool:
+    """``w`` is 2-``parts`` common English words written without spaces."""
+    if freq[w] > 50000 and len(w) >= 2:
+        return True
+    if parts == 1:
+        return False
+    return any(freq[w[:i]] > 50000 and _run_together(freq, w[i:], parts - 1) for i in range(2, len(w) - 1))
+
+
 def _english_like(spell, w: str) -> bool:
     """A technical compound ("metadata", "foodborne", "landuse"), a known term or a one-letter slip ("showe")."""
     if w in _TECHNICAL or w.endswith("borne"):
         return True
     freq = spell.word_frequency
-    for i in range(3, len(w) - 2):  # two common English words ("meta" + "data", "land" + "use")
+    for i in range(2, len(w) - 1):  # two common English words ("meta" + "data", "land" + "use"; "ofthe", a missing space)
         a, b = w[:i], w[i:]
         if freq[a] > 20000 and freq[b] > 20000 and min(len(a), len(b)) >= 3:
             return True
+        if freq[a] > 2_000_000 and freq[b] > 2_000_000:
+            return True
+    if len(w) >= 9 and _run_together(freq, w, 3):  # "beofferedto": missing spaces (held-out 8550)
+        return True
+    pre = next((x for x in _PREFIXES if w.startswith(x) and len(w) - len(x) >= 3), None)
+    if pre and freq[w[len(pre) :]] > 20000:  # "nonlife", "postharvest"
+        return True
     if len(w) >= 5:
         near = spell.edit_distance_1(w) if hasattr(spell, "edit_distance_1") else set()
         if any(c[:3] == w[:3] and (c in spell.word_frequency) and spell.word_frequency[c] > 50000 for c in near):
@@ -168,16 +184,24 @@ def _candidates(ctx: Context) -> tuple[Counter, Counter, dict[str, int], dict[st
     roman: Counter = Counter()
     first_page: dict[str, int] = {}
     context: dict[str, str] = {}
-    italic_somewhere: set[str] = set()
+    italic_somewhere: Counter = Counter()
     capitalised: Counter = Counter()
+    name_endings: set[str] = set()
     words_seen = 0
     for pi in _pages(ctx):
+        prev_end = ""
         for line in ctx.doc.pages[pi].content_lines:
+            for tok in re.findall(r"[A-Z][A-Za-z'’‟‛ʼ]{4,}", line.text):
+                tok = re.sub(r"['’‟‛ʼ]", "", tok).lower()
+                name_endings.update(tok[i:] for i in range(1, len(tok) - 3))
+            hyphen_cont, prev_end = prev_end.endswith("-"), line.text.rstrip()
             if len(line.text.split()) < 6:  # headings, table cells, captions
                 continue
+            first_word = True
             for span in line.spans:
                 if span.italic:
                     italic_somewhere.update(w.lower() for w in _WORD_RE.findall(span.text))
+                    first_word = False
                     continue
                 for m in _LOAN_RE.finditer(span.text):
                     w = m.group(1).lower()
@@ -187,12 +211,16 @@ def _candidates(ctx: Context) -> tuple[Counter, Counter, dict[str, int], dict[st
                 for m in _WORD_RE.finditer(span.text):
                     w = m.group(0)
                     words_seen += 1
+                    at_start = first_word and not span.text[: m.start()].strip()
+                    first_word = False
                     before = span.text[m.start() - 1 : m.start()] if m.start() else ""
                     after = span.text[m.end() : m.end() + 1]
                     if before.isalpha() or after.isalpha():
                         continue  # part of a word with non-ASCII letters: "Kırmusaoğlu", "Páramo"
-                    if after == "-" or before in "'’-" and before or w.lower() in _LOAN_WORDS:
-                        continue  # "multi-", "socio-"; "Hang'ombe" (part of a name); "in vitro"
+                    if after == "-" or before in "'’‟‛ʼ`-" and before or w.lower() in _LOAN_WORDS:
+                        continue  # "multi-", "socio-"; "Hang'ombe", "Ng‟umbo" (part of a name); "in vitro"
+                    if at_start and hyphen_cont:
+                        continue  # "Itezhi-" + "tezhi" across a line break
                     if w.lower() in _PREFIXES or _ROMAN_RE.match(w.lower()):
                         continue
                     if w[0].isupper():
@@ -207,6 +235,10 @@ def _candidates(ctx: Context) -> tuple[Counter, Counter, dict[str, int], dict[st
     for w in list(roman):
         if " " not in w and capitalised[w] > roman[w]:  # mostly written as a name
             del roman[w]
+        elif " " not in w and w in name_endings:  # the end of a name ("Itezhi-tezhi", "Ngumbo"): a fragment
+            del roman[w]
+        elif italic_somewhere[w] >= 2 * roman[w] and italic_somewhere[w] >= 2:
+            del roman[w]  # set in italics nearly everywhere ("chitenge"): an occasional slip is not reported
     strong = Counter({w: n for w, n in roman.items() if " " in w or (_bantu_like(w) and not _english_like(spell, w))})
     broad = Counter({w: n for w, n in roman.items() if n >= 2 or w in strong})
     return strong, broad, first_page, context, words_seen
