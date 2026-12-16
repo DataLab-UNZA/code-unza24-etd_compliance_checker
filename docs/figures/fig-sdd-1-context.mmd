@@ -1,0 +1,9 @@
+flowchart LR
+  S[Student / supervisor<br/>browser] -->|upload, view, download| W[ETD Compliance Checker<br/>datalab.unza.zm/apps/etd-compliance]
+  R[Researcher<br/>paper track] -->|etdcheck batch| C[CLI]
+  C --> E[Engine]
+  W --> E
+  P[Profiles: unza-2024, unza-2015,<br/>unza-2024-proposal] --> E
+  G[UNZA PG regulations<br/>February 2024, March 2015] -.->|encoded as| P
+  N[netd.ac.zm] -->|sample ETDs for tests and evaluation| T[Test suite and<br/>accuracy evaluation]
+  T --> E

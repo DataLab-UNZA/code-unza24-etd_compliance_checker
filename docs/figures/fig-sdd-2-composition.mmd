@@ -1,0 +1,22 @@
+flowchart TB
+  subgraph etdcheck[Python package etdcheck]
+    X[extract/<br/>pdf.py, docx.py, structure.py, model.py] --> EN[engine.py]
+    PR[profile.py + profiles/*.yaml] --> EN
+    RU[rules/ one function per rule] --> EN
+    EN --> RP[report.py JSON, text, CSV]
+    RP --> AN[annotate.py annotated PDF]
+    CLI[cli.py check, batch, rules] --> EN
+    CLI --> AN
+    API[api.py FastAPI] --> JB[jobs.py SQLite store]
+    WK[worker.py] --> JB
+    WK --> EN
+    API --> AN
+  end
+  subgraph web[web/ Next.js static]
+    UP[app/page.tsx upload] --> JOB[app/job/page.tsx]
+    JOB --> RV[ReportView summary + PageViewer]
+    JOB --> DV[DocumentView]
+    JOB --> BT[BatchTable]
+    LIB[lib/group.ts, lib/issues.ts, lib/api.ts]
+  end
+  web -->|HTTP /api| API

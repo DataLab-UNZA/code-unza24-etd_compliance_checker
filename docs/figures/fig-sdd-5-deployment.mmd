@@ -1,0 +1,9 @@
+flowchart LR
+  U[Browser] -->|HTTPS| WS[Apache 2.4<br/>datalab.unza.zm<br/>etdcheck.conf]
+  WS -->|/apps/etd-compliance/ static| O["/opt/etdcheck/www"]
+  WS -->|/apps/etd-compliance/api/ proxy| UV[etdcheck-api.service<br/>uvicorn 127.0.0.1:8003]
+  UV --- DB[(/var/lib/etdcheck<br/>jobs.sqlite3 + jobs/<br/>mode 0700)]
+  WK[etdcheck-worker.service<br/>+ LibreOffice for DOCX] --- DB
+  TM[etdcheck-cleanup.timer<br/>every 15 minutes] --- DB
+  UV -->|SMTP 587, /etc/etdcheck/mail.env| GM[Google Workspace mail<br/>to datalab@unza.zm and lighton.phiri@unza.ac.zm]
+  WS -.->|same virtual host| DR[Drupal site, Road Condition Monitor, Pothole Labelling]

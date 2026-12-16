@@ -8,7 +8,7 @@
 | Repository | DataLab-UNZA/code-unza24-etd_compliance_checker |
 | Address | https://datalab.unza.zm/apps/etd-compliance/ (live since December 8, 2026) |
 | Owner | Lighton Phiri (Principal Investigator) |
-| Current version | 1.7, December 11, 2026 (software v0.8.4). Next FR-61, next NFR-19. |
+| Current version | 1.8, December 16, 2026 (software v0.8.4). Next FR-61, next NFR-19. |
 
 ## Change history
 
@@ -21,6 +21,7 @@
 | 1.4 | December 10, 2026 | Session 12: FR-52 (research proposals against sections 11(e), 23 and 24 of the February 2024 regulations; Lighton's urgent request, December 10, 2026), FR-53 (scanned preliminary pages reported for checking by eye), FR-54 (accuracy evaluation kept in the repository); NFR-18 (phone header on one line, mock-up 0.8.2 r1 approved). Rule decisions by Lighton, December 10, 2026: ABS-02 judges page length only; LNG-01 reports any US spelling; 2015 TTL-07 fails a date with day or month and a missing 'THE'. |
 | 1.5 | December 10, 2026 | Session 13: FR-55 (proposal wording on the upload page, mock-up 0.8.3 r1 approved by Lighton, December 10, 2026), FR-56 (proposal checks validated on 11 real proposals, with the fixes they showed), FR-57 (evaluation data version-controlled; session 12's labels rebuilt and verified). Software v0.8.3. |
 | 1.6 | December 10, 2026 | Session 14: FR-58 (held-out evaluation on 8 theses not used for development, plan approved by Lighton, December 10, 2026; v0.8.3 89.4% (2024) and 89.8% (2015) against frozen labels). Lighton accepted Claude's labels for the session 12 adjudication sample (single-labeller evaluation). No software change. |
+| 1.8 | December 16, 2026 | Session 15 (continued): Figure 1 (system context) in 2.1 and Figure 2 (use cases) in 2.2, at Lighton's request for design artefacts in the documents. No requirement changed. |
 | 1.7 | December 11, 2026 | Session 15: FR-59 (fixes for the v0.8.3 errors found on the held-out set) and FR-60 (rule interpretations decided by Lighton, December 11, 2026: TTL-06 strict wording; LNG-08 any outer double quotation marks; PAG-07 centred on the page; ABS-04 Word 'multiple 1.15' is not single; TXT-01 "Background" as Chapter One and a Discussion section inside Findings accepted). Development set v0.8.4: 99.8% (2024) and 99.7% (2015), no regression; held-out set used for regression only (the held-out figure stays v0.8.3). Software v0.8.4. |
 
 How this document is kept: every session that adds or changes behaviour adds requirements here (next free number, who decided and when, the version that meets it) and a line in this change history, in the same commit as the code. Requirements are never renumbered; a dropped requirement is struck through with the reason.
@@ -58,6 +59,10 @@ The checker reads an electronic thesis or dissertation (ETD) as a PDF or Word (.
 ### 2.1 Product perspective
 A new product, built from scratch (Lighton, December 7, 2026: the 2024 capstone code is not reused). It continues the capstone's aim with a rule catalogue, a tested engine and a web service on the DataLab server beside Road Condition Monitor. It can later act as a quality gate for the Zambia National ETD Portal (netd.ac.zm).
 
+![Figure 1. System context](figures/fig-srs-1-context.png)
+
+*Figure 1. System context: who uses the checker, its parts, and the regulations and theses it draws on. Source: `figures/fig-srs-1-context.mmd`.*
+
 ### 2.2 Stakeholders and user classes
 | User class | Needs |
 |---|---|
@@ -66,6 +71,10 @@ A new product, built from scratch (Lighton, December 7, 2026: the 2024 capstone 
 | Postgraduate coordinator / Directorate | Check several theses at once (batch table, CSV) |
 | Researcher (paper track) | Batch CLI with JSON per rule, for accuracy evaluation and repository-scale compliance trends |
 | Administrator | Deploy, monitor, clean up |
+
+![Figure 2. Use cases](figures/fig-srs-2-use_cases.png)
+
+*Figure 2. Use cases by user class (FR-17 to FR-52). Source: `figures/fig-srs-2-use_cases.mmd`.*
 
 ### 2.3 Operating environment
 Python 3.11+, PyMuPDF; LibreOffice (headless) for Word files; FastAPI + uvicorn; SQLite; a static Next.js site served by the DataLab web server (Apache per the Road Condition Monitor notes; to be confirmed in session 09). Browsers: current Chrome, Firefox, Safari and Edge, on computers and phones.

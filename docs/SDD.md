@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.7, December 11, 2026 (software v0.8.4). Next D34. |
+| Current version | 1.8, December 16, 2026 (software v0.8.4). Next D34. |
 
 ## Change history
 
@@ -18,6 +18,7 @@
 | 1.4 | December 10, 2026 | Session 12: research proposal profile (D25), scanned preliminary pages (D26), accuracy evaluation harness and the session 12 rule changes (D27); sections 6.3 and 10 updated. |
 | 1.5 | December 10, 2026 | Session 13: proposal structure from the proposal's own headings (D28), heading and list recognition fixed on 11 real proposals and three shared reference-parser fixes (D29), evaluation data version-controlled and rebuilt (D30), proposal wording on the upload page (FR-55); sections 6.3 and 10 updated. |
 | 1.6 | December 10, 2026 | Session 14: held-out evaluation set and scoring (D31); section 10 updated. No code change. |
+| 1.8 | December 16, 2026 | Session 15 (continued): the five diagrams drawn as figures (docs/figures/, PNG with their Mermaid sources) so the Google Docs copy shows pictures, not diagram code; the context view now names the three profiles and the accuracy evaluation. No software change. |
 | 1.7 | December 11, 2026 | Session 15: fixes for the held-out errors (D32) and the rule interpretations decided by Lighton with the session 15 regression labels (D33); section 10 updated. Software v0.8.4. |
 
 How this document is kept: every session that changes the design adds a numbered decision (next free D number, the version and FRs it serves) and updates the views it touches, in the same commit as the code.
@@ -204,52 +205,21 @@ held-out figure stays v0.8.3.
 
 ## 3. Context view
 
-```mermaid
-flowchart LR
-  S[Student / supervisor<br/>browser] -->|upload, view, download| W[ETD Compliance Checker<br/>datalab.unza.zm/apps/etd-compliance]
-  R[Researcher<br/>paper track] -->|etdcheck batch| C[CLI]
-  C --> E[Engine + profile]
-  W --> E
-  N[netd.ac.zm] -->|sample ETDs for tests| T[Test suite]
-  G[UNZA PG regulations 2024] -.->|encoded as| P[profiles/unza-2024.yaml]
-  P --> E
-```
+![Figure 1. Context view: users, the checker, the rule profiles and the sources of test theses](figures/fig-sdd-1-context.png)
+
+*Figure 1. Context view: users, the checker, the rule profiles and the sources of test theses. Source: `figures/fig-sdd-1-context.mmd` (Mermaid; render with `npx @mermaid-js/mermaid-cli -i FILE.mmd -o FILE.png -t neutral -b white -s 2`).*
 
 ## 4. Composition view
 
-```mermaid
-flowchart TB
-  subgraph etdcheck[Python package etdcheck]
-    X[extract/<br/>pdf.py, docx.py, structure.py, model.py] --> EN[engine.py]
-    PR[profile.py + profiles/*.yaml] --> EN
-    RU[rules/ one function per rule] --> EN
-    EN --> RP[report.py JSON, text, CSV]
-    RP --> AN[annotate.py annotated PDF]
-    CLI[cli.py check, batch, rules] --> EN
-    CLI --> AN
-    API[api.py FastAPI] --> JB[jobs.py SQLite store]
-    WK[worker.py] --> JB
-    WK --> EN
-    API --> AN
-  end
-  subgraph web[web/ Next.js static]
-    UP[app/page.tsx upload] --> JOB[app/job/page.tsx]
-    JOB --> RV[ReportView summary + PageViewer]
-    JOB --> DV[DocumentView]
-    JOB --> BT[BatchTable]
-    LIB[lib/group.ts, lib/issues.ts, lib/api.ts]
-  end
-  web -->|HTTP /api| API
-```
+![Figure 2. Composition view: packages and modules of the checker](figures/fig-sdd-2-composition.png)
+
+*Figure 2. Composition view: packages and modules of the checker. Source: `figures/fig-sdd-2-composition.mmd` (Mermaid; render with `npx @mermaid-js/mermaid-cli -i FILE.mmd -o FILE.png -t neutral -b white -s 2`).*
 
 ## 5. Logical / data view
 
-```mermaid
-erDiagram
-  JOBS ||--o{ FILES : has
-  JOBS { text id PK  real created  text programme  text profile }
-  FILES { text id PK  text job_id FK  int seq  text name  text format  int bytes  text status  text error  real created  real started  real finished }
-```
+![Figure 3. Logical data view: the job queue tables (jobs and their files)](figures/fig-sdd-3-data_model.png)
+
+*Figure 3. Logical data view: the job queue tables (jobs and their files). Source: `figures/fig-sdd-3-data_model.mmd` (Mermaid; render with `npx @mermaid-js/mermaid-cli -i FILE.mmd -o FILE.png -t neutral -b white -s 2`).*
 
 Files on disk under `ETDCHECK_DATA` (default `./var`): `jobs.sqlite3`; `jobs/<job>/<file>/` holds `upload.pdf|upload.docx`, `render.pdf` (Word), `report.json`, `pages.json` (page sizes in points), `pages/<index>.png`, `annotated/<layers>.pdf`. Everything under `jobs/<job>/` is deleted with the job.
 
@@ -295,43 +265,15 @@ Issue (web and PDF): a result with status fail or warning plus its number `n` (D
 
 ## 7. Interaction view: upload, check, explore, download
 
-```mermaid
-sequenceDiagram
-  participant B as Browser
-  participant A as API
-  participant D as SQLite + files
-  participant W as Worker
-  B->>A: POST /jobs (files, programme)
-  A->>D: job + files rows, uploads (all or nothing)
-  A-->>B: 202 {job}
-  loop every 2 s until done
-    B->>A: GET /jobs/{job}
-    A-->>B: status / report + page sizes
-  end
-  W->>D: claim next queued file
-  W->>W: extract (LibreOffice for .docx), structure, rules
-  W->>D: report.json, pages.json, status done
-  B->>A: GET pages/{i}.png (as pages near the view)
-  A->>D: render once, cache
-  B->>B: numberIssues, marks, layers (no server call)
-  B->>A: GET annotated.pdf?layers of this view
-  A->>D: annotate once per layer set, cache
-  A-->>B: thesis-annotated.pdf
-```
+![Figure 4. Interaction view: upload, check, explore and download](figures/fig-sdd-4-interaction_sequence.png)
+
+*Figure 4. Interaction view: upload, check, explore and download. Source: `figures/fig-sdd-4-interaction_sequence.mmd` (Mermaid; render with `npx @mermaid-js/mermaid-cli -i FILE.mmd -o FILE.png -t neutral -b white -s 2`).*
 
 ## 8. Deployment view (as deployed, session 09, December 8, 2026)
 
-```mermaid
-flowchart LR
-  U[Browser] -->|HTTPS| WS[Apache 2.4<br/>datalab.unza.zm<br/>etdcheck.conf]
-  WS -->|/apps/etd-compliance/ static| O[/opt/etdcheck/www]
-  WS -->|/apps/etd-compliance/api/ proxy| UV[etdcheck-api.service<br/>uvicorn 127.0.0.1:8003]
-  UV --- DB[(/var/lib/etdcheck<br/>jobs.sqlite3 + jobs/<br/>mode 0700)]
-  WK[etdcheck-worker.service<br/>+ LibreOffice for DOCX] --- DB
-  TM[etdcheck-cleanup.timer<br/>every 15 minutes] --- DB
-  UV -->|SMTP 587, /etc/etdcheck/mail.env| GM[Google Workspace mail<br/>to datalab@unza.zm and lighton.phiri@unza.ac.zm]
-  WS -.->|same virtual host| DR[Drupal site, Road Condition Monitor, Pothole Labelling]
-```
+![Figure 5. Deployment view on the DataLab server](figures/fig-sdd-5-deployment.png)
+
+*Figure 5. Deployment view on the DataLab server. Source: `figures/fig-sdd-5-deployment.mmd` (Mermaid; render with `npx @mermaid-js/mermaid-cli -i FILE.mmd -o FILE.png -t neutral -b white -s 2`).*
 Server: `datalab` (Ubuntu 26.04.1 LTS, 1 core, 1.9 GB memory, Apache 2.4.66, Python 3.14.4, LibreOffice 26.2), reached by SSH by the maintainer (access details are kept outside the repository). Files: `deploy/apache/etdcheck.conf`, `deploy/systemd/`, `deploy/install.sh`, `deploy/README.md`. Linked from https://datalab.unza.zm/apps (Drupal node 97). Decisions D16 to D19; mail D24.
 
 ## 9. Security and privacy

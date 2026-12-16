@@ -1,0 +1,4 @@
+erDiagram
+  JOBS ||--o{ FILES : has
+  JOBS { text id PK  real created  text programme  text profile }
+  FILES { text id PK  text job_id FK  int seq  text name  text format  int bytes  text status  text error  real created  real started  real finished }

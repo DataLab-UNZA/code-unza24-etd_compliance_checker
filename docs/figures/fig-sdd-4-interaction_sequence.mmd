@@ -1,0 +1,21 @@
+sequenceDiagram
+  participant B as Browser
+  participant A as API
+  participant D as SQLite + files
+  participant W as Worker
+  B->>A: POST /jobs (files, programme)
+  A->>D: job + files rows, uploads (all or nothing)
+  A-->>B: 202 {job}
+  loop every 2 s until done
+    B->>A: GET /jobs/{job}
+    A-->>B: status / report + page sizes
+  end
+  W->>D: claim next queued file
+  W->>W: extract (LibreOffice for .docx), structure, rules
+  W->>D: report.json, pages.json, status done
+  B->>A: GET pages/{i}.png (as pages near the view)
+  A->>D: render once, cache
+  B->>B: numberIssues, marks, layers (no server call)
+  B->>A: GET annotated.pdf?layers of this view
+  A->>D: annotate once per layer set, cache
+  A-->>B: thesis-annotated.pdf

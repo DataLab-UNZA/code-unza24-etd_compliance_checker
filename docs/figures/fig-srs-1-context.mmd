@@ -1,0 +1,24 @@
+flowchart LR
+  subgraph Users
+    ST([Postgraduate student])
+    SV([Supervisor / examiner])
+    PC([Postgraduate coordinator])
+    RS([Researcher, paper track])
+    AD([Administrator])
+  end
+  subgraph SYS[ETD Compliance Checker]
+    WEB[Web interface<br/>upload, results, document view,<br/>annotated PDF, batch table]
+    API[Web service and job queue]
+    CLI[Command line<br/>check, batch, rules]
+    ENG[Checking engine<br/>+ rule profiles]
+  end
+  ST --> WEB
+  SV --> WEB
+  PC --> WEB
+  RS --> CLI
+  AD -->|deploy, monitor| API
+  WEB --> API --> ENG
+  CLI --> ENG
+  REG[[UNZA PG regulations<br/>February 2024, March 2015]] -.->|rules| ENG
+  NETD[(netd.ac.zm<br/>public ETDs)] -.->|samples| CLI
+  API -->|Report a wrong result| MAIL[DataLab mailbox]

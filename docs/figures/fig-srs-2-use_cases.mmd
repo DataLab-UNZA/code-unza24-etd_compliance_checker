@@ -1,0 +1,31 @@
+flowchart LR
+  ST[/Student/]
+  SV[/Supervisor / examiner/]
+  PC[/PG coordinator/]
+  RS[/Researcher/]
+  subgraph UC[ETD Compliance Checker]
+    direction TB
+    U1([Check a thesis or<br/>dissertation])
+    U2([Check a research<br/>proposal])
+    U3([Choose the regulations<br/>2024 or 2015])
+    U4([Read findings by section<br/>and how to fix])
+    U5([Explore issues in the<br/>document view])
+    U6([Download annotated PDF<br/>or print summary])
+    U7([Check several files<br/>batch table, CSV])
+    U8([Report a wrong result])
+    U9([Batch run over a repository<br/>JSON per rule])
+    U1 ~~~ U4 ~~~ U7
+    U2 ~~~ U5 ~~~ U8
+    U3 ~~~ U6 ~~~ U9
+  end
+  ST --- U1
+  ST --- U2
+  ST --- U3
+  ST --- U4
+  ST --- U5
+  ST --- U6
+  ST --- U8
+  SV --- U4
+  SV --- U6
+  PC --- U7
+  RS --- U9

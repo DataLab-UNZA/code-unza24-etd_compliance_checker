@@ -97,7 +97,10 @@ from the contents); with the contents read correctly, the real faults (an entry 
 the text, and section 1.2 listed on page 2 where page 2 is printed twice) fall under the tolerance for one unlocated entry
 and for repeated page numbers. Regression tests: `tests/test_heldout.py` (put the PDFs in `samples/heldout/`).
 
+## Paper track's test set (December 16, 2026)
+The paper track (etdcheckpaper26) measures accuracy on its own 40 test theses with adjudicated labels; the tool must never be tuned on them. `paper_test_set.csv` copies them from the paper repo (data/sample/split.csv, set = test; handle 123456789/N is netd id unza-N; all 40 have a handle) and `draw_heldout.py` always leaves them out, together with the development theses and any earlier held-out manifest (`--exclude`). Checked: none of the 8 development or 8 first held-out theses is in the paper's test set. The paper cites no tool-internal accuracy figures.
+
 ## Files
 `draw_heldout.py`, `manifest.csv`, `indep_evidence.py`, `indep_deep.py`, `make_gold.py` -> `gold_heldout.csv`,
-`gold_corrections.csv`, `labels_session15.csv`, `score_heldout.py`, `runs/v0.8.1.jsonl`, `runs/v0.8.3.jsonl`,
+`gold_corrections.csv`, `labels_session15.csv`, `paper_test_set.csv`, `score_heldout.py`, `runs/v0.8.1.jsonl`, `runs/v0.8.3.jsonl`,
 `runs/v0.8.4.jsonl` (rule and status only).
