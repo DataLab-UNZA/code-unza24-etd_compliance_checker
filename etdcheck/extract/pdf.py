@@ -134,6 +134,73 @@ def _transform(bbox, matrix) -> tuple[float, float, float, float]:
     return (round(r.x0, 2), round(r.y0, 2), round(r.x1, 2), round(r.y1, 2))
 
 
+_NEAR_EDGE = 28 * 72 / 25.4  # images closer than 28 mm to an edge are measured by their ink, not their box
+
+
+def _ink_box(doc, pg, info) -> tuple[float, float, float, float]:
+    """An image's box shrunk to its non-white pixels when the box comes near the page edge: a logo saved with white
+    padding is not content in the margin (held-out-2 7861, title-page banner). Unrotated images only."""
+    x0, y0, x1, y1 = info["bbox"]
+    W, H = pg.rect.width, pg.rect.height
+    if not info.get("xref") or min(x0, y0, W - x1, H - y1) > _NEAR_EDGE or x1 - x0 < 20 or y1 - y0 < 20:
+        return (x0, y0, x1, y1)
+    t = info.get("transform")
+    if t and (abs(t[1]) > 1e-3 or abs(t[2]) > 1e-3 or t[0] <= 0 or t[3] <= 0):
+        return (x0, y0, x1, y1)  # rotated or flipped: keep the box
+    try:
+        pix = pymupdf.Pixmap(doc, info["xref"])
+        if pix.n - pix.alpha != 3:
+            pix = pymupdf.Pixmap(pymupdf.csRGB, pix)
+        if pix.alpha:
+            pix = pymupdf.Pixmap(pix, 0)
+        step = max(1, max(pix.width, pix.height) // 200)
+        w, h, n, buf = pix.width, pix.height, pix.n, pix.samples
+        xs, ys = [], []
+        for yy in range(0, h, step):
+            row = yy * pix.stride
+            for xx in range(0, w, step):
+                k = row + xx * n
+                if min(buf[k], buf[k + 1], buf[k + 2]) < 200:
+                    xs.append(xx)
+                    ys.append(yy)
+        if not xs:
+            return (x0, y0, x1, y1)
+        sx, sy = (x1 - x0) / w, (y1 - y0) / h
+        return (x0 + min(xs) * sx, y0 + min(ys) * sy, x0 + (max(xs) + step) * sx, y0 + (max(ys) + step) * sy)
+    except Exception:
+        return (x0, y0, x1, y1)
+
+
+def _covered_text(pg) -> set[tuple[str, int, int]]:
+    """Text in the top or bottom margin that a later opaque white box paints over (a Word footer pasted over another
+    footer's page numbers: held-out-2 7861). Returns (text, x0, y0) keys of the hidden spans; empty in most PDFs."""
+    H = pg.rect.height
+    try:
+        boxes = [
+            (dr["seqno"], dr["rect"])
+            for dr in pg.get_drawings()[:500]
+            if dr.get("fill") == (1.0, 1.0, 1.0)
+            and (dr.get("fill_opacity") or 1.0) >= 0.99
+            and (dr["rect"].y0 > 0.85 * H or dr["rect"].y1 < 0.15 * H)
+            and dr["rect"].width < 0.5 * pg.rect.width
+        ]
+        if not boxes:
+            return set()
+        out = set()
+        for t in pg.get_texttrace():
+            if t["type"] != 0 or t.get("opacity", 1) == 0:
+                continue
+            b = pymupdf.Rect(t["bbox"])
+            for seq, r in boxes:
+                if seq > t["seqno"] and r.contains(pymupdf.Point((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2)):
+                    text = "".join(chr(c[0]) for c in t["chars"]).strip()
+                    if text:
+                        out.add((text, round(t["bbox"][0]), round(t["bbox"][1])))
+        return out
+    except Exception:  # malformed drawings or text trace: keep everything
+        return set()
+
+
 def load_pdf(path: str) -> Document:
     doc = pymupdf.open(path)
     n = doc.page_count
@@ -147,6 +214,7 @@ def load_pdf(path: str) -> Document:
         except Exception:  # malformed /PageLabels
             page.pdf_label = ""
         d = pg.get_text("dict", flags=pymupdf.TEXT_PRESERVE_WHITESPACE | pymupdf.TEXT_MEDIABOX_CLIP)
+        covered = _covered_text(pg)
         for block in d["blocks"]:
             if block.get("type") != 0:
                 continue
@@ -155,6 +223,8 @@ def load_pdf(path: str) -> Document:
                 for s in ln["spans"]:
                     if not s["text"]:
                         continue
+                    if covered and (s["text"].strip(), round(s["bbox"][0]), round(s["bbox"][1])) in covered:
+                        continue  # painted over by a white box drawn later: not visible (held-out-2 7861)
                     flags = s["flags"]
                     font = s["font"].split("+", 1)[-1]  # drop subset prefix ABCDEF+
                     spans.append(
@@ -170,15 +240,17 @@ def load_pdf(path: str) -> Document:
                 if spans and any(s.text.strip() for s in spans):
                     page.lines.append(Line(spans=spans, bbox=_transform(ln["bbox"], mat)))
         page.lines.sort(key=lambda ln: (round(ln.bbox[1], 0), ln.bbox[0]))
-        for info in pg.get_image_info():
-            page.images.append(_transform(info["bbox"], mat))
+        raw_images = []
+        for info in pg.get_image_info(xrefs=True):
+            raw_images.append(_transform(info["bbox"], mat))
+            page.images.append(_transform(_ink_box(doc, pg, info), mat))
         try:
             for dr in pg.get_drawings()[:500]:
                 page.drawings.append(_transform(dr["rect"], mat))
         except Exception:
             pass
         n_chars = sum(len(ln.text) for ln in page.lines)
-        img_area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in page.images)
+        img_area = sum((b[2] - b[0]) * (b[3] - b[1]) for b in raw_images)  # a scanned page's image box, padding and all
         page.scanned = n_chars < 20 and img_area >= 0.6 * page.width * page.height
         found = _detect_number(page, max_arabic)
         if found:

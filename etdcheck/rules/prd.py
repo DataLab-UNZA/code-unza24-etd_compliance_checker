@@ -160,8 +160,18 @@ def body_font(ctx: Context, spec) -> object:
 # ---------------------------------------------------------------- margins
 
 
+def _trimmed(s) -> tuple[float, float, float, float]:
+    """A span's box without its trailing spaces (Word keeps them in the text layer; held-out-2 7861 measured 24.3 mm
+    where the ink ends at 25.4 mm)."""
+    x0, y0, x1, y1 = s.bbox
+    n, k = len(s.text), len(s.text) - len(s.text.rstrip())
+    if 0 < k < n:
+        x1 -= (x1 - x0) * k / n
+    return (x0, y0, x1, y1)
+
+
 def _content_box(p: Page) -> tuple[float, float, float, float] | None:
-    boxes = [s.bbox for s in body_spans(p)]
+    boxes = [_trimmed(s) for s in body_spans(p)]
     page_area = p.width * p.height
     # images that touch the page edge are full-bleed backgrounds or borders, not content set inside the margins (8478)
     edge = 1.0

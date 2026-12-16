@@ -58,7 +58,7 @@ _IZE_EXEMPT = {
 _QUOTED_RE = re.compile(r"[“\"][^”\"]{0,400}[”\"]|‘[^’]{0,400}’")
 
 _UNITS_RE = re.compile(
-    r"\b\d[\d,.]*\s*(?:-\s*)?(miles?|mi\b|feet|foot|ft\b|inch(?:es)?|yards?|yd\b|lbs?\b|pounds\b|ounces?|oz\b|gallons?|gal\b|"
+    r"\b\d(?:[\d,.]*\d)?\s*(?:-\s*)?(miles?|mi\b|feet|foot|ft\b|inch(?:es)?|yards?|yd\b|lbs?\b|pounds\b|ounces?|oz\b|gallons?|gal\b|"
     r"acres?|°\s?F\b|fahrenheit|mph\b|psi\b|bushels?|quarts?|pints?|fl\.?\s?oz)",
     re.IGNORECASE,
 )

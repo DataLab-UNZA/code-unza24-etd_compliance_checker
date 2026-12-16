@@ -56,8 +56,17 @@ def percent_in_text(ctx: Context, spec):
             hits.append((p, ln))
     measured = {"occurrences": len(hits), "pages": len({p.index for p, _ in hits}), "skipped_in_ruled_tables": in_tables}
     measured["pages_with_ruled_tables"] = pages_with_tables
+    signs = sum(len(_PCT_RE.findall(ln.text)) for _p, ln in hits)
+    measured["signs"] = signs
     if not hits:
         return passed("No '%' sign in running text of the main text (tables and captions excluded).", **measured)
+    minimum = int(spec.params.get("min_signs", 1))
+    if signs < minimum:  # decision December 16, 2026 (Lighton): fail on 3 or more '%' in running text
+        return passed(
+            f"'%' appears {signs} time(s) in running text (page(s) {page_list(sorted({p.index: p for p, _ in hits}.values(), key=lambda p: p.index))}); "
+            f"fewer than {minimum}, accepted as a slip. Prefer 'percent' in text.",
+            **measured,
+        )
     examples = [ln.text.strip()[:90] for _p, ln in hits[:3]]
     measured["examples"] = examples
     pages = sorted({p.index: p for p, _ in hits}.values(), key=lambda p: p.index)

@@ -108,3 +108,10 @@ The paper track (etdcheckpaper26) measures accuracy on its own 40 test theses wi
 ## Second held-out set (session 16, December 16, 2026)
 A second set of 8 theses never seen (`../heldout2/`) gives the post-fix estimate for v0.8.4: 86.3% / 87.8% frozen, 88.2% /
 90.4% reviewed. Its draw also leaves out this set (`--exclude manifest.csv`).
+
+## Session 17: v0.8.5 (December 16, 2026)
+`labels_session17.csv` (7 units) applies Lighton's December 16, 2026 decisions (CPY-01 close form: 7353, 7528, 8839; the
+1.5 mm margin tolerance: 7353 PRD-06, whose corrected 23.9 mm is within it), the strict TTL-06 wording without the old
+for/of excuse (8550) and one visible-page correction (7353's title-page '1' is painted over by a white box). The scorer
+prints it as "s17": v0.8.5 423/424 (99.8%) and 343/344 (99.7%); v0.8.4 on the same labels 417/424 and 342/344. No unit got
+worse. `runs/v0.8.5.jsonl`.

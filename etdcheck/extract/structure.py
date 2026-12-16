@@ -79,6 +79,7 @@ NAMES: dict[str, list[str]] = {
         "list of acronyms",
         "abbreviations",
         "acronyms",
+        "acronomys",  # a common misspelling (held-out-2 5888)
         "list of symbols",
         "list of symbols and terms",
         "list of symbols and abbreviations",
@@ -439,7 +440,10 @@ def detect(doc: Document) -> Structure:
     st.body_size = _body_size(doc)
     st.title_page = nonblank[0].index
     first = nonblank[0].text.lower()
-    if len(nonblank) > 1 and ("©" in first or "all rights reserved" in first) and len(first.split()) < 60:
+    looks_title = bool(
+        re.search(r"\bsubmitted\b|partial fulfil|requirements? (for|of) the", first)
+    )  # '© 2023' at a title page's foot (held-out-2 8500)
+    if len(nonblank) > 1 and ("©" in first or "all rights reserved" in first) and len(first.split()) < 60 and not looks_title:
         # 25.1(b) says the copyright page "immediately precedes the title page": accept that order too
         st.copyright_page, st.title_page = nonblank[0].index, nonblank[1].index
 
@@ -467,6 +471,15 @@ def _find_copyright(doc: Document, st: Structure) -> None:
         t = p.text.lower()
         head = [ln.text for _i, ln in _head(p, 2)]
         if "©" in t or ("copyright" in t and "reserved" in t) or any((name_kind(h) or ("",))[0] == "copyright" for h in head):
+            st.copyright_page = p.index
+            return
+    # a "COPYRIGHT DECLARATION" page further into the preliminaries, after the declaration and dedication (held-out-2 4894):
+    # only a heading counts this far from the title page
+    for p in doc.pages[st.title_page + 4 : st.title_page + 10]:
+        if p.is_blank:
+            continue
+        head = [ln.text for _i, ln in _head(p, 2)]
+        if any((name_kind(h) or ("",))[0] == "copyright" for h in head) and not any(".." in h for h in head):
             st.copyright_page = p.index
             return
 
@@ -530,7 +543,29 @@ def _scan_headings(doc: Document, st: Structure) -> list[_Raw]:
             if _INTRO_RE.match(text) and styled:
                 found.append(_Raw(p.index, "intro", text, ln.bbox, i))
                 break
+        _orphan_heading(doc, p, body, found)
     return found
+
+
+def _orphan_heading(doc: Document, p: Page, body: float, found: list[_Raw]) -> None:
+    """A preliminary heading left alone at the foot of a page, its text starting on the next page ('ABSTRACT' at the
+    foot of p.xiii, held-out-2 4894): the section starts on the next page."""
+    if p.index + 1 >= len(doc.pages) or any(
+        r.page == p.index and r.line >= 0 and r.kind in PRELIM_KINDS and r.bbox[1] > 0.7 * p.height for r in found
+    ):
+        return
+    lines = [(i, ln) for i, ln in enumerate(p.lines) if i not in p.furniture and ln.text.strip()]
+    if not lines:
+        return
+    i, ln = lines[-1]
+    text = ln.text.strip()
+    nk = name_kind(text) if len(text) <= 40 else None
+    if not nk or nk[1] < 100 or nk[0] not in PRELIM_KINDS or ln.bbox[1] < 0.75 * p.height or not _styled(ln, p, body):
+        return
+    nxt = doc.pages[p.index + 1]
+    if any(r.page == nxt.index for r in found):
+        return
+    found.append(_Raw(nxt.index, nk[0], text, ln.bbox, -1))
 
 
 def _find_lists(doc: Document, st: Structure, raw: list[_Raw]) -> None:
@@ -723,6 +758,11 @@ def _find_abstract(doc: Document, st: Structure) -> None:
         lines = _text_lines(p)
         st.abstract_pages.append(p.index)
         started = p.index != sec.start
+        if not started and not any(_ABSTRACT_RE.match(ln.text) or name_kind(ln.text) == ("abstract", 100.0) for _i, ln in lines):
+            started = True  # heading left at the foot of the previous page (held-out-2 4894): that page is part of it
+            if p.index > 0:
+                st.abstract_pages.insert(len(st.abstract_pages) - 1, p.index - 1)
+        before = len(st.abstract_lines)
         stop = False
         for i, ln in lines:
             t = ln.text
@@ -743,6 +783,8 @@ def _find_abstract(doc: Document, st: Structure) -> None:
                 break
             words.append(t)
             st.abstract_lines.append((p.index, i))
+        if p.index != sec.start and len(st.abstract_lines) == before:
+            st.abstract_pages.pop()  # a following page with no abstract text (a blank page with a number) is not part of it
         if stop:
             break
     st.abstract_text = re.sub(r"-\n(?=[a-z])", "", "\n".join(words))

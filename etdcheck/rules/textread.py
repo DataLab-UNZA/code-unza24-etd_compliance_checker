@@ -17,7 +17,8 @@ from .language import _pages
 # ------------------------------------------------------------------ DEC-03
 
 _PUB_RE = re.compile(
-    r"\b(?:has|have|had|was|were)\s+(?:been\s+)?(?:published|accepted\s+for\s+publication|submitted\s+for\s+publication|"
+    # 'has published' (active: 'the ministry has published a document', held-out-2 8806) is not a signal; 'has been published' is
+    r"\b(?:(?:has|have|had)\s+been|was|were)\s+(?:published|accepted\s+for\s+publication|submitted\s+for\s+publication|"
     r"submitted\s+to\s+(?:the\s+)?(?:journal|conference))\b|\blist\s+of\s+(?:publications|papers)\b|"
     r"\bpublications?\s+(?:arising|from\s+this\s+(?:thesis|dissertation|study|research))\b",
     re.IGNORECASE,

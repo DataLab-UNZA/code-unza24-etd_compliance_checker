@@ -90,7 +90,9 @@ def load_profile(name_or_path: str = "unza-2024") -> Profile:
                 applies=r.get("applies") or [],
                 params=r.get("params") or {},
                 status=r.get("status", "implementable"),
-                notes=r.get("notes", ""),
+                notes=" ".join(
+                    x for x in (str(r.get("notes") or ""), str(r.get("decision") or "")) if x
+                ),  # decision: Lighton's rule decisions (session 17)
                 fix=r.get("fix", ""),
             )
         )

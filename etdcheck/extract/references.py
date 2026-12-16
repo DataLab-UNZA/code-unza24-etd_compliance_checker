@@ -121,7 +121,9 @@ def parse_entries(doc: Document, st: Structure) -> list[RefEntry]:
         rows += [(pi, r) for r in prs]
     if not rows:
         return []
-    use_labels = _sequential_labels([r.text for _p, r in rows]) >= 3
+    # a numbered list counts only if the numbering starts the list: a numbered questionnaire in an unlabelled appendix
+    # read as part of the references must not turn an author-date list into a numbered one (held-out-2 7861)
+    use_labels = _sequential_labels([r.text for _p, r in rows]) >= 3 and any(_label(r.text) is not None for _p, r in rows[:3])
     # hanging indent: per page, entry starts sit at the leftmost x, continuations clearly to the right
     lefts: dict[int, float] = {}
     for pi in pages:

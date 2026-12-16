@@ -157,6 +157,8 @@ rules:
     check: fuzzy
     inputs: [text]
     severity: error
+    params: {close_form: true}
+    decision: "Decision December 16, 2026 (Lighton): a close form passes: '©', the year and the name in any order, 'by' optional, 'All rights reserved' on the line or elsewhere on the copyright page."
   - id: CPY-02
     clause: "25.1(b)"
     text: Copyright text is centred vertically and horizontally.
@@ -322,6 +324,7 @@ rules:
     severity: warning
     notes: Count US-only spellings (e.g. -ize/-ization where the regs use British forms, color, center, program for programme) against a word list; report rate and examples. The regulations themselves use "centred"/"fulfilment".
     params: {min_count: 1, max_per_1000: 0}  # session 12 (Lighton, December 10, 2026): report any US spelling (warning)
+    decision: "Decision December 16, 2026 (Lighton): any US spelling is reported (warning), not only a US majority; the annotation guide follows."
   - id: LNG-02
     clause: "25.5(a)"
     text: Measurements use metric/SI units unless the context requires otherwise.
@@ -372,6 +375,8 @@ rules:
     inputs: [text, structure]
     severity: error
     notes: Requires excluding table regions (pdfplumber table detection / DOCX tables).
+    params: {min_signs: 3}
+    decision: "Decision December 16, 2026 (Lighton): fails on 3 or more '%' in running text; one or two are accepted as slips (as LNG-08 counts 3 or more pairs)."
   - id: LNG-08
     clause: "25.5(g)"
     text: Exterior quotation marks are single and interior ones double; full stop inside the final quotation mark except when setting off a citation.
@@ -439,6 +444,7 @@ rules:
     inputs: [pdf_geometry, docx_sections]
     severity: error
     params: {min_mm: 40, tolerance_mm: 1.5}
+    decision: "Decision December 16, 2026 (Lighton): tolerance 1.5 mm, for measurement noise only (a 1.5-inch, 38.1 mm margin fails); the annotation guide follows."
   - id: PRD-06
     clause: "25.6.3"
     text: Top, bottom and outer margins are not less than 25 mm.
@@ -516,7 +522,8 @@ rules:
     check: deterministic
     inputs: [pdf_geometry]
     severity: warning
-    params: {from_bottom_mm: 20, tolerance_mm: 6, centre_tolerance_mm: 10}
+    params: {from_bottom_mm: 20, tolerance_mm: 5, centre_tolerance_mm: 10}
+    decision: "Decision December 16, 2026 (Lighton): 'about 20 mm' means 15-25 mm (tolerance 5 mm, was 6 mm)."
     notes: "Decision December 11, 2026: centred means the centre of the page, not of the text block (with 40/25 mm margins the block centre is 7.5 mm right of the page centre)."
 
   # ---------------- REF: referencing ----------------

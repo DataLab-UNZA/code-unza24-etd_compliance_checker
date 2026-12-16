@@ -516,10 +516,12 @@ def build(path: Path, spec: Spec | None = None) -> Path:
                 w.para(words, 40)
                 if spec.table:
                     _table(w, spec.table_source)
-                pct = "45%" if spec.percent_in_text else "45 percent"
+                pct, pct2, pct3 = ("45%", "30%", "25%") if spec.percent_in_text else ("45 percent", "30 percent", "25 percent")
                 w.sentence(
                     f"About {pct} of the respondents from the School of Education agreed that the formatting requirements were clear and consistently applied."
                 )
+                # three signs: LNG-07 fails on 3 or more (decision December 16, 2026)
+                w.sentence(f"A further {pct2} were unsure about the margins, while the remaining {pct3} said the rules were unclear.")
                 if spec.figure:
                     _figure(w, spec.figure_source)
             w.para(words)

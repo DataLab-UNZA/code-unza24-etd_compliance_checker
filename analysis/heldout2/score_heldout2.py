@@ -2,7 +2,10 @@
 analysis/heldout/score_heldout.py (warnings count as flags; pass and na agree with C and NA; Wilson 95% intervals),
 the reviewed labels (gold_corrections2.csv), and two sensitivity lines on the frozen labels: without the labels marked uncertain, and without the '[guide]' labels.
 
-    python analysis/heldout2/score_heldout2.py analysis/heldout2/runs/v0.8.4.jsonl [--list]
+    python analysis/heldout2/score_heldout2.py analysis/heldout2/runs/v0.8.4.jsonl [--list [--s17]]
+
+Session 17: s17 = reviewed + labels_session17.csv (Lighton's December 16, 2026 decisions and corrections found while
+fixing this set's errors). This set is SEEN from v0.8.5 on: s17 is a regression line, not an accuracy estimate.
 """
 
 import csv
@@ -29,6 +32,9 @@ FROZEN = {(r["profile"], r["file"], r["rule"]): r for r in csv.DictReader(open(H
 REVIEWED = {k: dict(v) for k, v in FROZEN.items()}
 for r in csv.DictReader(open(HERE / "gold_corrections2.csv")):  # labelling errors found when disagreements were reviewed
     REVIEWED[(r["profile"], r["file"], r["rule"])].update(gold=r["gold"], evidence=r["reason"])
+S17 = {k: dict(v) for k, v in REVIEWED.items()}
+for r in csv.DictReader(open(HERE / "labels_session17.csv")):  # session 17: decisions of December 16, 2026 + corrections
+    S17[(r["profile"], r["file"], r["rule"])].update(gold=r["gold"], evidence=r["reason"])
 GOLD = FROZEN
 
 
@@ -68,7 +74,7 @@ def line(name, prof, d):
 
 
 run = sys.argv[1]
-for GOLD, label in ((FROZEN, "frozen"), (REVIEWED, "reviewed")):
+for GOLD, label in ((FROZEN, "frozen"), (REVIEWED, "reviewed"), (S17, "s17")):
     out, _ = score(run)
     for prof, d in out.items():
         line(f"{Path(run).stem} {label:9}", prof, d)
@@ -79,7 +85,7 @@ for name, keep in (("certain  ", lambda g: not g["uncertain"]),
     for prof, d in out.items():
         line(f"{Path(run).stem} {name}", prof, d)
 if "--list" in sys.argv:
-    GOLD = REVIEWED
+    GOLD = S17 if "--s17" in sys.argv else REVIEWED
     _, wrong = score(run)
     for w in sorted(wrong, key=lambda w: (w[0], w[3], w[2], w[1])):
         g = GOLD[w[1:4]]

@@ -182,6 +182,18 @@ def _on_page(title: str, ctx: Context, idx: int, cache: dict, allow_lists: bool 
     return len(t) >= 8 and fuzz.partial_ratio(t, text) >= 90
 
 
+def _retitled(listed: str, caption: str) -> bool:
+    """The list gives the table or figure a different title from its caption: words added or dropped in the middle,
+    not a caption cut at its first line or a list entry cut short (either may be a prefix of the other)."""
+    cap = _norm(caption)
+    if len(cap) < 12 or not caption.strip()[:1].isupper():  # 'represents the ...': a sentence, not a caption
+        return False
+    a, b = sorted((listed, cap), key=len)
+    if b.startswith(a[: max(12, len(a) - 3)]):
+        return False
+    return fuzz.ratio(listed, cap) < 85 and fuzz.partial_ratio(a, b) < 85
+
+
 @rule("PRE-04")
 def toc_matches(ctx: Context, spec):
     st = ctx.structure
@@ -204,6 +216,7 @@ def toc_matches(ctx: Context, spec):
         if not c.in_lists:  # a label can be used twice (held-out 8839: two Tables 4.5); any of them may match
             caps.setdefault((c.kind, c.label), []).append(c)
     list_checked = 0
+    retitled = []
     for ents in st.list_entries.values():
         for e in ents:
             m = re.match(
@@ -221,6 +234,12 @@ def toc_matches(ctx: Context, spec):
             here = _same_number(ctx, e.target)
             if not any(c.page in here for c in found):
                 wrong.append((e, found[0].page))
+                continue
+            # the listed title must match the caption (held-out-2 4894: 'Type of Teacher One Wanted to be by Gender
+            # and Location' listed, 'Type of Teacher by Gender and Location' captioned)
+            listed = _norm(re.sub(r"^\s*[:.\-–—]\s*", "", e.title[m.end() :]))
+            if len(listed) >= 12 and all(_retitled(listed, c.text) for c in found):
+                retitled.append((e, found[0]))
     # chapters missing from the TOC
     toc_norm = [_norm(e.title) for e in st.toc_entries]
     absent = []
@@ -234,8 +253,9 @@ def toc_matches(ctx: Context, spec):
         "wrong_page": len(wrong),
         "not_located": len(unlocated),
         "chapters_missing_from_toc": len(absent),
+        "list_titles_differing": len(retitled),
     }
-    bad = bool(wrong) or bool(absent) or (len(unlocated) >= 3 and len(unlocated) > 0.25 * len(entries))
+    bad = bool(wrong) or bool(absent) or bool(retitled) or (len(unlocated) >= 3 and len(unlocated) > 0.25 * len(entries))
     if not bad:
         note = f" ({len(unlocated)} entr{'y' if len(unlocated) == 1 else 'ies'} could not be located in the text)" if unlocated else ""
         return passed(f"{len(entries)} contents entries and {list_checked} list entries point to the right pages{note}.", **measured)
@@ -256,6 +276,10 @@ def toc_matches(ctx: Context, spec):
         )
     if absent:
         parts.append(f"{len(absent)} chapter(s) missing from the table of contents")
+    if retitled:
+        e, c = retitled[0]
+        parts.append(f"{len(retitled)} list title(s) differ from the caption (first: '{e.title[:60]}' against the caption '{c.text[:60]}')")
+    evidence += [ev(pages[c.page], c.bbox, note=f"listed as '{e.title[:60]}'") for e, c in retitled[:20]]
     if unlocated and (len(unlocated) >= 3 and len(unlocated) > 0.25 * len(entries)):
         parts.append(f"{len(unlocated)} of {len(entries)} entries could not be found near their listed pages")
     return failed("Table of contents / lists do not match the text: " + "; ".join(parts) + ".", evidence, **measured)
@@ -264,7 +288,7 @@ def toc_matches(ctx: Context, spec):
 # ------------------------------------------------------------------ TXT
 
 CHAPTER_ROLES = {
-    "Introduction": ["introduction", "background"],
+    "Introduction": ["introduction", "background", "orientation"],  # 'Orientation of the Study' (held-out-2 8806)
     "Literature Review": [
         "literature",
         "related work",
@@ -325,7 +349,7 @@ def chapter_organisation(ctx: Context, spec):
         n = normalise(t)
         for role, keys in CHAPTER_ROLES.items():
             if role == "Introduction" and k > 0:
-                keys = [x for x in keys if x != "background"]  # "Background" is the Introduction only as Chapter One
+                keys = [x for x in keys if x not in ("background", "orientation")]  # Introduction only as Chapter One
             if role not in found and any(re.search(rf"\b{re.escape(x)}", n) for x in keys):
                 found[role] = c
     # merged chapters (decision December 11, 2026): a Results chapter with a numbered Discussion section

@@ -1,0 +1,16 @@
+profile,file,rule,reviewed,gold,reason
+unza-2024,unza-4894.pdf,LNG-01,C,N,"Decision December 16, 2026 (Lighton): any US spelling is reported, not only a US majority"
+unza-2024,unza-5888.pdf,LNG-01,C,N,"Decision December 16, 2026 (Lighton): any US spelling is reported, not only a US majority"
+unza-2024,unza-7861.pdf,LNG-01,C,N,"Decision December 16, 2026 (Lighton): any US spelling is reported, not only a US majority"
+unza-2024,unza-8500.pdf,LNG-01,C,N,"Decision December 16, 2026 (Lighton): any US spelling is reported, not only a US majority"
+unza-2024,unza-8806.pdf,LNG-01,C,N,"Decision December 16, 2026 (Lighton): any US spelling is reported, not only a US majority"
+unza-2024,unza-8997.pdf,LNG-01,C,N,"Decision December 16, 2026 (Lighton): any US spelling is reported, not only a US majority"
+unza-2024,unza-9157.pdf,LNG-01,C,N,"Decision December 16, 2026 (Lighton): any US spelling is reported, not only a US majority"
+unza-2024,unza-9298.pdf,LNG-01,C,N,"Decision December 16, 2026 (Lighton): any US spelling is reported, not only a US majority"
+unza-2024,unza-5888.pdf,PRD-05,C,N,"Decision December 16, 2026 (Lighton): tolerance 1.5 mm; left 38.1 mm fails"
+unza-2015,unza-5888.pdf,PRD-05,C,N,"Decision December 16, 2026 (Lighton): tolerance 1.5 mm; left 38.1 mm fails"
+unza-2024,unza-8997.pdf,TTL-03,N,C,Labelling error: the 'i' in the title page's text layer is painted over by a white box; the printed page shows no number
+unza-2024,unza-8997.pdf,PAG-04,N,C,"Labelling error: visible numbers run i (copyright page), ii, iii ...; the title page's 'i' is hidden under a white box"
+unza-2015,unza-8997.pdf,PAG-04,N,C,"Labelling error: visible numbers run i (copyright page), ii, iii ...; the title page's 'i' is hidden under a white box"
+unza-2024,unza-4894.pdf,ABS-01,N,C,"Labelling error: the abstract text (p.xiv) has 488 words (pdftotext), not about 540"
+unza-2015,unza-8806.pdf,TTL-06,N,C,"Labelling error: the 2015 'full' wording is 'requirements for the degree of', as written; the label used the 2024 wording"

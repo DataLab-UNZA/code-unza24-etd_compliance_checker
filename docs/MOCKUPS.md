@@ -19,6 +19,7 @@ From session 09 on, a mock-up of any new or changed screen is shown to Lighton a
 | 0.8.3 | `0.8.3-proposal_upload_wording` | `mockup-0.8.3-proposal_upload_wording_r1.html` (+ `-desktop.png`): the upload page now and proposed with "Research proposal" chosen (heading, introduction, drop-zone line, a note on what is checked by hand, programme hint, "Not an approval"). Shown to Lighton and approved as drawn, December 10, 2026 | — | FR-55 |
 | 0.8.3 | `0.8.3-proposal_upload_built` | — | captured on the live site with `shots13.py` (sends no messages): upload with Research proposal chosen, upload with February 2024 chosen (thesis wording unchanged), the proposal upload on a phone | FR-55 |
 | 0.8.4 | — | — (no screen added or changed: rule fixes and interpretations only, session 15) | none kept; smoke-tested on the live site after deployment, December 11, 2026: a held-out thesis (unza-8550) checked through the API (2024), its results page, Change regulations to 2015, About; no console errors | FR-59, FR-60 |
+| 0.8.5 | — | — (no screen added or changed: rule decisions and fixes only, session 17; messages and rule notes show the new wording) | none kept; smoke-tested on the live site after deployment, December 16, 2026 | FR-62, FR-63 |
 
 
 ## Gallery

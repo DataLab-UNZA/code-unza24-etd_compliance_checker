@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.9, December 16, 2026 (software v0.8.4). Next D35. |
+| Current version | 1.10, December 16, 2026 (software v0.8.5). Next D37. |
 
 ## Change history
 
@@ -18,6 +18,7 @@
 | 1.4 | December 10, 2026 | Session 12: research proposal profile (D25), scanned preliminary pages (D26), accuracy evaluation harness and the session 12 rule changes (D27); sections 6.3 and 10 updated. |
 | 1.5 | December 10, 2026 | Session 13: proposal structure from the proposal's own headings (D28), heading and list recognition fixed on 11 real proposals and three shared reference-parser fixes (D29), evaluation data version-controlled and rebuilt (D30), proposal wording on the upload page (FR-55); sections 6.3 and 10 updated. |
 | 1.6 | December 10, 2026 | Session 14: held-out evaluation set and scoring (D31); section 10 updated. No code change. |
+| 1.10 | December 16, 2026 | Session 17: D35 (rule interpretations decided by Lighton, December 16, 2026) and D36 (fixes from the second held-out set); section 10 updated. Software v0.8.5. |
 | 1.9 | December 16, 2026 | Session 16: second held-out evaluation (D34, Figure 6); section 10 updated. No software change. |
 | 1.8 | December 16, 2026 | Session 15 (continued): the five diagrams drawn as figures (docs/figures/, PNG with their Mermaid sources) so the Google Docs copy shows pictures, not diagram code; the context view now names the three profiles and the accuracy evaluation. No software change. |
 | 1.7 | December 11, 2026 | Session 15: fixes for the held-out errors (D32) and the rule interpretations decided by Lighton with the session 15 regression labels (D33); section 10 updated. Software v0.8.4. |
@@ -222,6 +223,45 @@ them makes this set seen as well, so the next fix release should be paired with 
 
 *Figure 6. Agreement with the labels on the development set and the two held-out sets, with 95% Wilson intervals. Source: `analysis/heldout2/fig_heldout_accuracy.py` (matplotlib).*
 
+### D35. The tool and the annotation guide read the rules the same way (0.8.5; FR-62; decided by Lighton, December 16, 2026)
+Session 16 found seven places where the paper's annotation guide (v1.3) and the tool read a rule differently. Lighton
+decided all seven in one form, taking Claude's recommendation each time, and the guide follows: LNG-01 (2024) any US
+spelling (a mixed thesis is not consistently British; it stays a warning); CPY-01 (2024) and DEC-04 (2015) accept close
+wording, because the elements the clauses ask for are present and a missing 'by' is not worth an error; LNG-07 fails at
+3 or more '%' in running text, like LNG-08's 3 pairs; PRD-05 keeps the 1.5 mm tolerance, which exists for measurement
+noise only (a 1.5-inch Word margin, 38.1 mm, is below 40 mm); PAG-07's 'about 20 mm' is 15-25 mm; PAG-01 (2015) exempts
+the title and copyright pages as 2024 does. Each decision is a `decision:` field in the profile, appended to the rule's
+notes by `profile.py`, so it shows wherever the notes do. Labels that the decisions change are overridden, with reasons, in
+`labels_session17.csv` for each set (development 8 units, first held-out 7, second held-out 15), which the scorers read as
+an extra line ("s17"); the frozen and reviewed labels are not changed.
+
+### D36. Fixes from the second held-out set: what is visible, and where a section really starts (0.8.5; FR-63)
+Most v0.8.4 errors on the second set came from reading the text layer where a reader sees the printed page:
+- Hidden text. Word can paint a footer's white box over another footer's numbers; PyMuPDF still returns both. `pdf.py`
+  now drops margin-zone text that a later opaque white box (in drawing order, `get_texttrace` seqno against
+  `get_drawings` seqno) covers. This fixed 7861 (PDF-page numbers under the visible ones) and showed that 9276, 7353 and
+  8997 have no visible title-page number: their labels were corrected (the labeller had read the text layer).
+- Margins measured by ink: trailing spaces are trimmed from span boxes, and images within 28 mm of an edge are measured by
+  their non-white pixels (a logo saved with white padding is not content in the margin); scanned-page detection still uses
+  the full image box.
+- Structure: a '©' line at the foot of a page that carries a submission statement is a title page, not a copyright page
+  (8500); a "COPYRIGHT DECLARATION" heading up to 10 pages after the title page is found (4894); a preliminary heading alone
+  at the foot of a page starts its section on the next page and counts that page in the abstract (4894, whose abstract was
+  not found at all); 'Orientation of the Study' is the Introduction as Chapter One (8806); 'ACRONOMYS' is a list of
+  acronyms (5888); a numbered list counts in the references only if the numbering starts the list (7861's appendix
+  questionnaire had turned its author-date list into a 12-entry numbered one).
+- Rules: PAG-04 fails Arabic numbering that continues the preliminary count (13 after xii); PAG-07 leaves landscape pages
+  out; TTL-06 no longer excuses a 'for'/'of' swap, which the strict decision of December 11 had left in place (8806, 8500,
+  and development/first-set theses whose labels are updated to the decision); DEC-03 needs 'has been published', not
+  'has published'; DEC-02 accepts dashed lines; DEC-04 finds '____Date:____'; LNG-02 no longer reads '(2011, Miles' as
+  miles; PRE-04 compares list titles with captions (only real retitlings, not a caption cut at its first line); REF-02
+  reports initials with and without full stops.
+Result (regression lines, session 17 labels): development 99.8% / 99.7%, first held-out 99.8% / 99.7%, second held-out
+98.6% / 98.3% (v0.8.4 on the same labels: 89.9% / 90.7%); no unit got worse on any set. Remaining disagreements on the
+second set are labels marked uncertain (LNG-04 loan words and species names, TTL-02, PAG-06, ABS-01 2015) and CPY-02 on
+4894 (text block centred at 38% of the page height, labelled not centred). These are not accuracy estimates: the second
+set is now seen, and the next estimate needs a third draw.
+
 ## 3. Context view
 
 ![Figure 1. Context view: users, the checker, the rule profiles and the sources of test theses](figures/fig-sdd-1-context.png)
@@ -328,6 +368,8 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-58 | D31 | analysis/heldout/ (draw_heldout.py, indep_*.py, make_gold.py, gold_heldout.csv, gold_corrections.csv, score_heldout.py, runs/) | v0.8.3 scored; later releases re-scored as regression |
 | FR-59 | D32 | tests/test_heldout.py (held-out theses, skipped when absent), tests/test_session15.py, tests/test_samples.py (development set) | met 0.8.4 |
 | FR-60 | D33 | tests/test_session15.py (abstract spacing, nested marks), tests/test_heldout.py (decided units), analysis/heldout/labels_session15.csv | met 0.8.4 |
-| FR-61 | D34 | analysis/heldout2/ (manifest.csv, make_gold.py, gold_heldout2.csv, FROZEN.txt, gold_corrections2.csv, score_heldout2.py, runs/, fig_heldout_accuracy.py) | v0.8.4 scored; errors reported, not fixed |
+| FR-61 | D34 | analysis/heldout2/ (manifest.csv, make_gold.py, gold_heldout2.csv, FROZEN.txt, gold_corrections2.csv, score_heldout2.py, runs/, fig_heldout_accuracy.py) | v0.8.4 scored; seen from v0.8.5 (regression only) |
+| FR-62 | D35 | profiles/unza-2024.yaml, unza-2015.yaml (`decision:`, params `close_form`, `min_signs`, `tolerance_mm`), profile.py, rules/frontmatter.py, rules/lng.py | tests/test_heldout2.py (decided units), analysis/*/labels_session17.csv |
+| FR-63 | D36 | extract/pdf.py, extract/structure.py, extract/references.py, rules/pag.py, prd.py, frontmatter.py, sections.py, textread.py, language.py, refs.py | tests/test_heldout2.py, tests/test_heldout.py, tests/test_samples.py; met 0.8.5 |
 | NFR-18 | — | web/src/app/layout.tsx, components/FeedbackDialog.tsx | mock-up `docs/mockups/0.8.2-phone_header/`; built `docs/mockups/0.8.2-proposal_and_header_built/` |
 | FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

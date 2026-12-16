@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import re
+
 from rapidfuzz import fuzz
 
 from ..extract.references import Citations, RefEntry, fold, parse_citations, parse_entries, style_counts
@@ -74,6 +76,20 @@ def referencing_consistent(ctx: Context, spec):
         minority = min(paren, len(dated) - paren)
         if dated and minority >= 3 and minority >= 0.15 * len(dated):
             issues.append(f"year in brackets after the authors in {paren} entries but not in {len(dated) - paren}")
+        # initials with and without full stops ('Alexander, C (2013)' beside 'Best, E. and Khan, J. V. (1993)';
+        # held-out-2 7861)
+        dotted = undotted = 0
+        for e in entries:
+            lead = e.text.split("(", 1)[0][:80] if "(" in e.text[:80] else ""
+            if not lead:
+                continue
+            if re.search(r"\b[A-Z]\.", lead):
+                dotted += 1
+            elif re.search(r",\s*[A-Z](?:[\s,]+[A-Z])*[\s,]*$", lead.rstrip()):
+                undotted += 1
+        few = min(dotted, undotted)
+        if few >= 5 and few >= 0.25 * (dotted + undotted):
+            issues.append(f"initials with full stops in {dotted} entries and without in {undotted}")
     if issues:
         return failed("Referencing is not consistent: " + "; ".join(issues) + ".", **measured)
     return passed(f"One referencing method ({style}) used consistently.", **measured)

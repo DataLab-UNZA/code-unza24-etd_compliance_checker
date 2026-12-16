@@ -301,7 +301,8 @@ def test_statement_tolerates_spelling_and_preposition(run):
         "Doctor of Philosophy in Computer Science"
     )
     res = run("TTL-06", programme="phd", statement=phd_for)
-    assert res.status == "pass" and "missing 'of'" in res.message
+    # session 17: a for/of swap is no longer excused (strict wording, decision December 11, 2026)
+    assert res.status == "fail" and "missing 'of'" in res.message
 
 
 def test_declaration_neither_nor_wording(run):

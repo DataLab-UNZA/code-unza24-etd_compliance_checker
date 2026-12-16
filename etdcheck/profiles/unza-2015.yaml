@@ -249,6 +249,8 @@ rules:
   params:
     required: true
     wording: has been approved as fulfilling the requirements or partial fulfilment of the requirements for the award of
+    close_form: true
+  decision: "Decision December 16, 2026 (Lighton): an approval statement worded differently (e.g. 'recommend', 'approves') passes if it approves the thesis or dissertation for the degree and the page has spaces to sign and date."
 - id: ABS-01
   clause: 26.2(e), 26.9.1
   text: Abstract is not more than 500 words or one page in length.
@@ -385,6 +387,9 @@ rules:
   - structure
   severity: error
   notes: Requires excluding table regions (pdfplumber table detection / DOCX tables).
+  params:
+    min_signs: 3
+  decision: "Decision December 16, 2026 (Lighton): fails on 3 or more '%' in running text; one or two are accepted as slips."
 - id: LNG-08
   clause: 26.6.7
   text: Exterior quotation marks are single and interior ones double; full stop inside the final quotation mark except when setting off a citation.
@@ -471,6 +476,7 @@ rules:
   params:
     min_mm: 40
     tolerance_mm: 1.5
+  decision: "Decision December 16, 2026 (Lighton): tolerance 1.5 mm, for measurement noise only (a 38.1 mm margin fails)."
 - id: PRD-06
   clause: 26.7.3
   text: Top, bottom and outer margins are not less than 25 mm.
@@ -505,6 +511,7 @@ rules:
   - pdf_geometry
   - pdf_page_labels
   severity: error
+  decision: "Decision December 16, 2026 (Lighton): the title and copyright pages may be unnumbered, although 26.8.1 states no exception; the annotation guide follows."
 - id: PAG-02
   clause: 26.8.1
   text: Preliminaries are numbered in lower-case Roman numerals.
@@ -563,9 +570,10 @@ rules:
   severity: warning
   params:
     from_bottom_mm: 20
-    tolerance_mm: 6
+    tolerance_mm: 5
     centre_tolerance_mm: 10
   notes: "Decision December 11, 2026: centred means the centre of the page, not of the text block (with 40/25 mm margins the block centre is 7.5 mm right of the page centre)."
+  decision: "Decision December 16, 2026 (Lighton): 'about 20 mm' means 15-25 mm (tolerance 5 mm, was 6 mm)."
 - id: REF-01
   clause: 26.11(a), (b)
   text: Referencing uses the Harvard system (Appendix A) or a recognised discipline standard agreed with the supervisor.

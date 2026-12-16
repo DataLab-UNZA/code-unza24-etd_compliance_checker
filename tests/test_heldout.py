@@ -43,8 +43,8 @@ EXPECTED = {
     ("unza-7353.pdf", "unza-2024"): {
         "DEC-01": "pass",  # "this work is mine"
         "ABS-04": "fail",  # pitch 1.32 (decision)
-        "PAG-04": "pass",  # the stray '1' on the title page is TTL-03's finding
-        "TTL-03": "fail",
+        "PAG-04": "pass",
+        "TTL-03": "pass",  # session 17: the text layer's '1' is painted over by a white box; no visible number
     },
     ("unza-7353.pdf", "unza-2015"): {"TTL-06": "fail"},  # 'for the award of': strict wording (decision)
     ("unza-7528.pdf", "unza-2015"): {"TTL-07": "fail", "LNG-08": "warning"},  # 'Zambia-Zimbabwe Open University'

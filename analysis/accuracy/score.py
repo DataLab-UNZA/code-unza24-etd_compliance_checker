@@ -55,8 +55,11 @@ def freeze(baseline: str, overrides: str, gold_out: str) -> None:
         w.writerows(rows)
 
 
-def main(results: str, gold_file: str, out: str) -> None:
+def main(results: str, gold_file: str, out: str, overrides: str | None = None) -> None:
     gold = {(g["profile"], g["file"], g["rule"]): g for g in csv.DictReader(open(gold_file, newline=""))}
+    if overrides:  # session 17: labels_session17.csv (Lighton's December 16, 2026 decisions; regression checks only)
+        for r in csv.DictReader(open(overrides, newline="")):
+            gold[(r["profile"], r["file"], r["rule"])] = dict(gold[(r["profile"], r["file"], r["rule"])], gold=r["gold"])
     units = []
     for line in open(results):
         rep = json.loads(line)
@@ -133,4 +136,4 @@ def main(results: str, gold_file: str, out: str) -> None:
 
 
 if __name__ == "__main__":
-    {"freeze": freeze, "score": main}[sys.argv[1]](*sys.argv[2:5])
+    {"freeze": freeze, "score": main}[sys.argv[1]](*sys.argv[2:6])

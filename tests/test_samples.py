@@ -158,7 +158,7 @@ EXPECTED = {
         "TTL-03": "pass",
         "TTL-04": "pass",
         "TTL-05": "pass",
-        "TTL-06": "pass",
+        "TTL-06": "fail",  # session 17: 'requirements for the degree' is a difference (strict; the for/of swap is no longer excused)
         "TTL-07": "fail",
         "TXT-01": "pass",
         "TXT-02": "pass",
@@ -275,7 +275,7 @@ EXPECTED = {
         "ABS-04": "fail",
         "ABS-05": "warning",
         "ABS-06": "pass",
-        "CPY-01": "fail",
+        "CPY-01": "pass",  # session 17 decision: a close copyright form passes
         "CPY-02": "warning",
         "CPY-03": "fail",
         "CPY-04": "pass",
@@ -327,7 +327,7 @@ EXPECTED = {
         "ABS-04": "fail",
         "ABS-05": "warning",
         "ABS-06": "pass",
-        "CPY-01": "fail",
+        "CPY-01": "pass",  # session 17 decision: a close copyright form passes
         "CPY-02": "warning",
         "CPY-03": "fail",
         "CPY-04": "pass",
@@ -379,7 +379,7 @@ EXPECTED = {
         "ABS-04": "pass",
         "ABS-05": "warning",
         "ABS-06": "pass",
-        "CPY-01": "fail",
+        "CPY-01": "pass",  # session 17 decision: a close copyright form passes
         "CPY-02": "pass",
         "CPY-03": "fail",
         "CPY-04": "pass",
@@ -415,7 +415,7 @@ EXPECTED = {
         "REF-04": "warning",
         "TTL-01": "warning",
         "TTL-02": "fail",
-        "TTL-03": "fail",
+        "TTL-03": "pass",  # session 17: the text layer's '1' is under a white box; no visible number
         "TTL-04": "pass",
         "TTL-05": "pass",
         "TTL-06": "pass",

@@ -77,3 +77,10 @@ for LNG-08 (outer double marks counted), PAG-04, PRD-02 and TTL-07. `runs/v0.8.4
 ## Session 16: second held-out set (December 16, 2026)
 The post-fix estimate for v0.8.4 is in `../heldout2/` (8 theses never seen, labels frozen before the run): 86.3% (2024) and
 87.8% (2015) against frozen labels, 88.2% and 90.4% reviewed. The development-set figures above are not accuracy estimates.
+
+## Session 17: v0.8.5 (December 16, 2026)
+Lighton's December 16, 2026 decisions (CPY-01 close form, DEC-04 2015 close wording), the strict TTL-06 wording without the
+old for/of excuse, and one visible-page correction (9276's title-page '1' is painted over by a white box) change 8 labels,
+listed with reasons in `labels_session17.csv`; `gold_labels.csv` is not changed. Score with
+`python score.py score runs/v0.8.5.jsonl gold_labels.csv out/ labels_session17.csv`: v0.8.5 423/424 (99.8%) and 343/344
+(99.7%), the same units as v0.8.4 on the original labels; no unit got worse. `runs/v0.8.5.jsonl`, `results/per_rule-v0.8.5.csv`.

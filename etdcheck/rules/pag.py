@@ -103,7 +103,9 @@ def consecutive(ctx: Context, spec):
         # Arabic numbering starts at 1 (25.6): "xi" followed by "2" skips page 1 (held-out 5880). A first page left
         # unnumbered (chapter opening page) is fine: the page that would be 1 then carries no number.
         one = first_arabic.index - (first_arabic.number.value - 1)
-        if one < 0 or ctx.doc.pages[one].number is not None:
+        # ... but not when that page lies among the preliminaries: '13' after xii continues the preliminary count (held-out-2 8500)
+        prelim_after = any(q.number.kind != "arabic" and q.index >= one for q in numbered)
+        if one < 0 or ctx.doc.pages[one].number is not None or prelim_after:
             breaks.append((first_arabic, None, 1))
     for p in numbered:
         prev = last_of_kind.get(p.number.kind)
@@ -149,6 +151,13 @@ def number_position(ctx: Context, spec):
     numbered = _numbered(ctx)
     if not numbered:
         return not_checkable("No printed page numbers detected (see PAG-01).")
+    # landscape pages (wide tables) are not judged: the rule describes portrait pages, and Word keeps the number where a
+    # portrait page has it (held-out-2 8500)
+    landscape = [p for p in numbered if p.width > p.height * 1.05]
+    skipped = 0
+    if landscape and len(landscape) < len(numbered):
+        numbered = [p for p in numbered if p not in landscape]
+        skipped = len(landscape)
     bad = []
     offsets, heights = [], []
     for p in numbered:
@@ -172,6 +181,7 @@ def number_position(ctx: Context, spec):
         "misplaced": len(bad),
         "median_mm_above_bottom": round(sorted(heights)[len(heights) // 2], 1),
         "median_mm_from_centre": round(sorted(offsets)[len(offsets) // 2], 1),
+        "landscape_not_judged": skipped,
     }
     if not bad:
         return passed(

@@ -37,6 +37,9 @@ def load(level):
     if level >= 2:
         for r in csv.DictReader(open(HERE / "labels_session15.csv")):
             g[(r["profile"], r["file"], r["rule"])] = r["gold"]
+    if level >= 3:  # session 17: Lighton's December 16, 2026 decisions and visible-number corrections
+        for r in csv.DictReader(open(HERE / "labels_session17.csv")):
+            g[(r["profile"], r["file"], r["rule"])] = r["gold"]
     return g
 
 
@@ -64,7 +67,7 @@ def score(run, gold):
 
 
 for run in sys.argv[1:]:
-    for level, name in ((0, "frozen  "), (1, "reviewed"), (2, "s15     ")):
+    for level, name in ((0, "frozen  "), (1, "reviewed"), (2, "s15     "), (3, "s17     ")):
         for prof, d in score(run, load(level)).items():
             pr = d["tp"] / (d["tp"] + d["fa"])
             rc = d["tp"] / (d["tp"] + d["mi"])

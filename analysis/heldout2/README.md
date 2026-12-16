@@ -89,3 +89,22 @@ session (fixing them would make this set seen too).
 ## Files
 `manifest.csv`, `make_gold.py` -> `gold_heldout2.csv`, `FROZEN.txt`, `gold_corrections2.csv`, `score_heldout2.py`,
 `runs/v0.8.4.jsonl` (rule and status only), `fig_heldout_accuracy.py` -> `docs/figures/fig-sdd-6-heldout_accuracy.png`.
+
+## Session 17: decisions, fixes and v0.8.5 (December 16, 2026)
+Lighton decided the seven guide-vs-tool differences (SRS FR-62, SDD D35; Claude's recommendation each time): LNG-01 any US
+spelling; CPY-01 (2024) and DEC-04 (2015) close wording passes; LNG-07 fails at 3 or more '%'; PRD-05 tolerance 1.5 mm; PAG-07
+15-25 mm; PAG-01 (2015) title and copyright pages exempt. The checker errors listed above were fixed (FR-63, D36), so this
+set is now SEEN: from v0.8.5 it is a regression set, and the published estimate stays v0.8.4 (table above).
+`labels_session17.csv` (15 units) applies the decisions (LNG-01 x8, PRD-05 x2) and five labelling corrections found while
+fixing: 8997's title-page 'i' is painted over by a white box (TTL-03; PAG-04 x2, visible numbers run i, ii, ...), 4894's
+abstract has 488 words (ABS-01 2024), and the 2015 'full' wording of TTL-06 is 'requirements for the degree of' (8806).
+The scorer prints it as "s17" (`--list --s17` lists the remaining disagreements).
+
+| Release | Labels | 2024 | 2015 |
+|---|---|---|---|
+| v0.8.4 | s17 | 381/424 (89.9%) | 312/344 (90.7%) |
+| v0.8.5 | s17 | 418/424 (98.6%) | 338/344 (98.3%) |
+
+Remaining (12 units): 11 on labels marked uncertain (LNG-04 x6, TTL-02 x2, PAG-06 x2, ABS-01 2015) and CPY-02 on 4894
+(the copyright text block is centred at 38% of the page height; labelled not centred). `runs/v0.8.5.jsonl`.
+Regression tests: `tests/test_heldout2.py` (PDFs in `samples/heldout2/`, skipped when absent).
