@@ -5,7 +5,7 @@
 |---|---|
 | Document | SDD, structured per IEEE 1016-2009 |
 | Requirements | docs/SRS.md (FR-n, NFR-n) |
-| Current version | 1.8, December 16, 2026 (software v0.8.4). Next D34. |
+| Current version | 1.9, December 16, 2026 (software v0.8.4). Next D35. |
 
 ## Change history
 
@@ -18,6 +18,7 @@
 | 1.4 | December 10, 2026 | Session 12: research proposal profile (D25), scanned preliminary pages (D26), accuracy evaluation harness and the session 12 rule changes (D27); sections 6.3 and 10 updated. |
 | 1.5 | December 10, 2026 | Session 13: proposal structure from the proposal's own headings (D28), heading and list recognition fixed on 11 real proposals and three shared reference-parser fixes (D29), evaluation data version-controlled and rebuilt (D30), proposal wording on the upload page (FR-55); sections 6.3 and 10 updated. |
 | 1.6 | December 10, 2026 | Session 14: held-out evaluation set and scoring (D31); section 10 updated. No code change. |
+| 1.9 | December 16, 2026 | Session 16: second held-out evaluation (D34, Figure 6); section 10 updated. No software change. |
 | 1.8 | December 16, 2026 | Session 15 (continued): the five diagrams drawn as figures (docs/figures/, PNG with their Mermaid sources) so the Google Docs copy shows pictures, not diagram code; the context view now names the three profiles and the accuracy evaluation. No software change. |
 | 1.7 | December 11, 2026 | Session 15: fixes for the held-out errors (D32) and the rule interpretations decided by Lighton with the session 15 regression labels (D33); section 10 updated. Software v0.8.4. |
 
@@ -203,6 +204,24 @@ scorer prints a third line, "s15", for regression checks of later releases only.
 duplicated page '2', now accepted by the repeated-number tolerance). These are not accuracy estimates: the published
 held-out figure stays v0.8.3.
 
+### D34. A second held-out set for an honest post-fix estimate (0.8.4; FR-61; draw approved by Lighton, December 16, 2026)
+Once v0.8.4 was tuned on the first held-out set's errors, that set could only show regressions. A second set of 8 theses
+(seed 20261216) gives the estimate the paper and the About page can rely on. `draw_heldout.py --exclude` leaves out the
+development theses, the first set and the paper track's 40 test theses, so the tool is never tuned or evaluated on the
+paper's test set. Labels follow Lighton's December 11, 2026 decisions and the paper's annotation guide v1.3 where it is more
+specific; units where the guide reads a rule differently from the profile text are marked '[guide]' so the scorer can show
+both views. The labels were frozen (09:05, SHA-256 01f60c0a...2cd1f, committed locally) before the first run.
+Result for v0.8.4 (Figure 6): 86.3% / 87.8% (2024 / 2015) against the frozen labels and 88.2% / 90.4% after 17 documented
+labelling corrections, against 90.3% / 91.0% for v0.8.3 on the first set and 99.8% / 99.7% on the development set. The fixes
+of D32 did not raise accuracy measurably on unseen theses; the remaining errors are again mostly structure detection on new
+layouts (an abstract heading alone at the foot of a page, '©' on the title page, a hidden text layer of page numbers,
+unusual headings), plus one wording miss against the strict TTL-06 decision (8806). Errors are reported, not fixed: fixing
+them makes this set seen as well, so the next fix release should be paired with a third draw.
+
+![Figure 6. Agreement with the labels on the development set and the two held-out sets, with 95% Wilson intervals](figures/fig-sdd-6-heldout_accuracy.png)
+
+*Figure 6. Agreement with the labels on the development set and the two held-out sets, with 95% Wilson intervals. Source: `analysis/heldout2/fig_heldout_accuracy.py` (matplotlib).*
+
 ## 3. Context view
 
 ![Figure 1. Context view: users, the checker, the rule profiles and the sources of test theses](figures/fig-sdd-1-context.png)
@@ -309,5 +328,6 @@ Unguessable job ids (128 bits) are the only access control (NFR-2); file names a
 | FR-58 | D31 | analysis/heldout/ (draw_heldout.py, indep_*.py, make_gold.py, gold_heldout.csv, gold_corrections.csv, score_heldout.py, runs/) | v0.8.3 scored; later releases re-scored as regression |
 | FR-59 | D32 | tests/test_heldout.py (held-out theses, skipped when absent), tests/test_session15.py, tests/test_samples.py (development set) | met 0.8.4 |
 | FR-60 | D33 | tests/test_session15.py (abstract spacing, nested marks), tests/test_heldout.py (decided units), analysis/heldout/labels_session15.csv | met 0.8.4 |
+| FR-61 | D34 | analysis/heldout2/ (manifest.csv, make_gold.py, gold_heldout2.csv, FROZEN.txt, gold_corrections2.csv, score_heldout2.py, runs/, fig_heldout_accuracy.py) | v0.8.4 scored; errors reported, not fixed |
 | NFR-18 | — | web/src/app/layout.tsx, components/FeedbackDialog.tsx | mock-up `docs/mockups/0.8.2-phone_header/`; built `docs/mockups/0.8.2-proposal_and_header_built/` |
 | FR-49 | D17 | api.py, web/src/app/page.tsx, web/src/lib/api.ts | test_api.py::test_too_large_together_is_rejected_and_removed |

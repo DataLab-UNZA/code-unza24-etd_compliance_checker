@@ -73,3 +73,7 @@ regress on this set: no unit got worse, and 6 units improved (7245 CPY-02 to CPY
 apply", as labelled, instead of "not checkable"): 423/424 (2024) and 343/344 (2015). The remaining two not-checkable
 units are 8478 CPY-05 (a '©' line without a year) and 7245 DEC-04 (2015; scanned Approval page). Messages, not statuses, changed
 for LNG-08 (outer double marks counted), PAG-04, PRD-02 and TTL-07. `runs/v0.8.4.jsonl`, `results/per_rule-v0.8.4.csv`.
+
+## Session 16: second held-out set (December 16, 2026)
+The post-fix estimate for v0.8.4 is in `../heldout2/` (8 theses never seen, labels frozen before the run): 86.3% (2024) and
+87.8% (2015) against frozen labels, 88.2% and 90.4% reviewed. The development-set figures above are not accuracy estimates.

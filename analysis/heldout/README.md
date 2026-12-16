@@ -104,3 +104,7 @@ The paper track (etdcheckpaper26) measures accuracy on its own 40 test theses wi
 `draw_heldout.py`, `manifest.csv`, `indep_evidence.py`, `indep_deep.py`, `make_gold.py` -> `gold_heldout.csv`,
 `gold_corrections.csv`, `labels_session15.csv`, `paper_test_set.csv`, `score_heldout.py`, `runs/v0.8.1.jsonl`, `runs/v0.8.3.jsonl`,
 `runs/v0.8.4.jsonl` (rule and status only).
+
+## Second held-out set (session 16, December 16, 2026)
+A second set of 8 theses never seen (`../heldout2/`) gives the post-fix estimate for v0.8.4: 86.3% / 87.8% frozen, 88.2% /
+90.4% reviewed. Its draw also leaves out this set (`--exclude manifest.csv`).

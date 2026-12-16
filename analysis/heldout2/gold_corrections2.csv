@@ -1,0 +1,18 @@
+profile,file,rule,frozen,gold,reason
+unza-2024,unza-4894.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF p.105 right 19.0 mm (more than 2 mm under 25 mm)"
+unza-2015,unza-4894.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF p.105 right 19.0 mm (more than 2 mm under 25 mm)"
+unza-2024,unza-5888.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.85, 168-171: figure 12.7 mm, right 17.1-22.9 mm (more than 2 mm under 25 mm)"
+unza-2015,unza-5888.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.85, 168-171: figure 12.7 mm, right 17.1-22.9 mm (more than 2 mm under 25 mm)"
+unza-2024,unza-8500.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.38, 66 right 15.3, 17.7 mm (more than 2 mm under 25 mm)"
+unza-2015,unza-8500.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.38, 66 right 15.3, 17.7 mm (more than 2 mm under 25 mm)"
+unza-2024,unza-8997.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.69-71 right 21.0 mm (more than 2 mm under 25 mm)"
+unza-2015,unza-8997.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.69-71 right 21.0 mm (more than 2 mm under 25 mm)"
+unza-2024,unza-9157.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.63, 66 right 11.4, 17.7 mm; figures to 15 mm (more than 2 mm under 25 mm)"
+unza-2015,unza-9157.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.63, 66 right 11.4, 17.7 mm; figures to 15 mm (more than 2 mm under 25 mm)"
+unza-2024,unza-9298.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.29, 97 right 21.0, 12.4 mm; figure 10 mm (more than 2 mm under 25 mm)"
+unza-2015,unza-9298.pdf,PRD-06,C,N,"Labelling error: the three sampled pages passed, but PDF pp.29, 97 right 21.0, 12.4 mm; figure 10 mm (more than 2 mm under 25 mm)"
+unza-2024,unza-5888.pdf,PRD-01,C,N,"Labelling error: 20 pages are US Letter (and landscape), only PDF p.1 was checked"
+unza-2015,unza-5888.pdf,PRD-01,C,N,"Labelling error: 20 pages are US Letter (and landscape), only PDF p.1 was checked"
+unza-2015,unza-4894.pdf,TTL-07,C,N,"Labelling error: 'University of Zambia' without 'THE', as labelled for unza-5880 in the first held-out set"
+unza-2024,unza-8500.pdf,REF-04,C,N,Labelling error: 'Central Statistics Office' after 'Cook'
+unza-2015,unza-8500.pdf,REF-04,C,N,Labelling error: 'Central Statistics Office' after 'Cook'
